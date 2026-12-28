@@ -16,12 +16,14 @@
  * for, or the answer is nothing: it is only small words; or the whole of a wording (askSettingsWordings.ts,
  * askSettingsShownWordings.ts), a command or a question ("where is ...", "how do I ...") that only ever takes you
  * there (`canBeAsked()` says which commands may stand behind "how do I"); or something that may stand beside a
- * request (askSettingsBeside.ts), at most one of them. A part that ends in "?" without being either a question of
+ * request (askSettingsBeside.ts): filler, and at most one reason or complaint, which must belong to the setting
+ * asked for. Anything else, a plea or a feeling among them, sends the whole sentence to the AI. A part that ends in "?" without being either a question of
  * that shape or a polite "can you ..." is doubt. Two different requests are doubt. Then where the setting stands now
  * decides: already there, or a move that would show more spoilers, only takes you there; "no spoilers" switches the
- * covers on, or sets "Hide more" when they are on already.
+ * covers on, or sets "Hide more" when they are on already. A name that games use too (chips, a character, the
+ * cache) counts only where the words point to bonsAI, "in bonsai" among them.
  */
-import { followUps, isHarmless, isWhereTail, mentionIn, type AskMention } from "./askSettingsBeside";
+import { asideIn, followUps, mentionIn, whereTail, type AskAside, type AskMention } from "./askSettingsBeside";
 import { askSetting, showsMoreSpoilers, type AskSettingValue } from "./askSettingsList";
 import { halves, readParts, type AskPart } from "./askSettingsSentence";
 import { NOUNS, SHOWN_COMMANDS } from "./askSettingsShownWordings";
@@ -59,7 +61,6 @@ export type AskSettingsResult =
 const HOW =
   /^(?:how (?:do|can|would) i|how does (?:a person|one|someone)|how to|where (?:do|can) i|can i|is there (?:a way|some way|somewhere|a setting)(?: i can| to| that lets me)?|there is (?:a way|some way)(?: to)?|is it possible to|which (?:screen|menu|tab) lets me) /;
 
-const THE = writeOut("{the}");
 const PART = "(?: (?:setting|settings|option|options|switch|toggle|button))";
 const IN_SETTINGS = "(?: in (?:the )?settings)?";
 
@@ -67,15 +68,28 @@ const STEMS =
   "(?:where (?:is|are|did)|(?:where|how) (?:do|can|would) i (?:find|change|set|see|get to|open|put|type|enter)|how to (?:find|change|set)" +
   "|which (?:screen|menu|tab|page) (?:lets me|do i|can i) (?:pick|change|set|choose|find)|point me to|(?:show|tell) me where)";
 
-const WHERE = NOUNS.map(([setting, noun]) => ({
-  setting,
-  say: new RegExp(
-    `^(?:${STEMS} ${THE}(?:${writeOut(noun)})${PART}?(?: (?:is|are))?(?: (?:go|gone|at))?` +
-      `|(?=.*(?:setting|option)s?$)(?:take me to|open|go to|show me) ${THE}(?:${writeOut(noun)})${PART}?)${IN_SETTINGS}$`,
-  ),
-}));
+/** Every wording as a pattern; `pointed` is for a part that says it means bonsAI (askSettingsWordings.ts). */
+function compile(pointed: boolean) {
+  const the = writeOut("{the}");
+  return {
+    where: NOUNS.map(([setting, noun]) => {
+      const named = `${the}(?:${writeOut(noun, pointed)})${PART}?`;
+      return {
+        setting,
+        say: new RegExp(
+          `^(?:${STEMS} ${named}(?: (?:is|are))?(?: (?:go|gone|at))?` +
+            `|(?=.*(?:setting|option)s?$)(?:take me to|open|go to|show me) ${named})${IN_SETTINGS}$`,
+        ),
+      };
+    }),
+    say: [...CHANGE_COMMANDS, ...SHOWN_COMMANDS].map((c) => ({ ...c, say: new RegExp(`^(?:${writeOut(c.say, pointed)})$`) })),
+  };
+}
 
-const SAY = [...CHANGE_COMMANDS, ...SHOWN_COMMANDS].map((c) => ({ ...c, say: new RegExp(`^(?:${writeOut(c.say)})$`) }));
+const PLAIN = compile(false);
+const POINTED = compile(true);
+/** The small words take these off a part's end (askSettingsSentence.ts), so they are read off the part as said. */
+const IN_BONSAI = / in (?:bonsai|the plugin|this plugin)\b/;
 
 type Found = { setting: string; act: AskAct; asked: boolean };
 
@@ -89,11 +103,11 @@ function canBeAsked(setting: string, command: string): boolean {
 }
 
 /** Every wording the tidied sentence is the whole of. */
-function found(words: string): Found[] {
-  const out: Found[] = WHERE.filter((w) => w.say.test(words)).map((w) => ({ setting: w.setting, act: "open", asked: true }));
+function found(words: string, { where, say }: ReturnType<typeof compile>): Found[] {
+  const out: Found[] = where.filter((w) => w.say.test(words)).map((w) => ({ setting: w.setting, act: "open", asked: true }));
   const how = HOW.exec(words);
   const command = how ? words.slice(how[0].length).replace(/ myself$/, "") : words;
-  for (const c of SAY) {
+  for (const c of say) {
     if (c.say.test(command) && (!how || canBeAsked(c.setting, command))) out.push({ setting: c.setting, act: c.act, asked: how !== null });
   }
   return out;
@@ -138,7 +152,9 @@ function decide({ setting, act, asked }: Found, now: AskSettingsNow): AskSetting
 }
 
 type Reading =
-  | { as: "small" | "tail" | "harmless" | "other"; part: AskPart }
+  | { as: "small" | "other"; part: AskPart }
+  | { as: "tail"; part: AskPart; tail: "any" | "asked" }
+  | { as: "aside"; part: AskPart; aside: AskAside }
   | { as: "mention"; part: AskPart; mention: AskMention }
   /* `mention` is set where the request is itself a complaint ("your writing is too small"). */
   | { as: "request"; part: AskPart; found: Found[]; mention: AskMention | null }
@@ -146,14 +162,17 @@ type Reading =
 
 function read(part: AskPart): Reading {
   if (!part.words) return { as: "small", part };
-  if (isWhereTail(part.words)) return { as: "tail", part };
-  const matches = [...found(part.words), ...(part.wish === part.words ? [] : found(part.wish))];
+  const tail = whereTail(part.words);
+  if (tail) return { as: "tail", part, tail };
+  const patterns = IN_BONSAI.test(part.said) ? POINTED : PLAIN;
+  const matches = [...found(part.words, patterns), ...(part.wish === part.words ? [] : found(part.wish, patterns))];
   const mention = mentionIn(part.words);
   if (matches.length > 0) return { as: "request", part, found: matches, mention };
   const follows = followUps(part.words);
   if (follows.length > 0) return { as: "follow", part, found: follows.map((f) => ({ ...f, asked: false })) };
   if (mention) return { as: "mention", part, mention };
-  return { as: isHarmless(part.words) ? "harmless" : "other", part };
+  const aside = asideIn(part.words);
+  return aside ? { as: "aside", part, aside } : { as: "other", part };
 }
 
 /** Every part read, a part that is nothing as a whole cut at an "and" or a "but"; null when a piece stays unknown. */
@@ -183,7 +202,8 @@ function direction(act: AskAct): number {
 
 /** The one thing the parts ask for, or null when they ask for none, for two, or leave doubt. */
 function oneAsked(readings: Reading[]): Found | null {
-  if (readings.filter((r) => r.as === "harmless" || r.as === "mention").length > 1) return null;
+  const asides = readings.flatMap((r) => (r.as === "aside" && r.aside.beside ? [r.aside] : []));
+  if (asides.length + readings.filter((r) => r.as === "mention").length > 1) return null;
   const politeTag = readings.some((r) => r.as === "small" && r.part.polite);
 
   const mentions: AskMention[] = [];
@@ -211,8 +231,13 @@ function oneAsked(readings: Reading[]): Found | null {
   for (const said of mentions) {
     if (matches.some((m) => m.setting !== said.setting || (said.by !== null && direction(m.act) === -said.by))) return null;
   }
-  if (readings.some((r) => r.as === "tail")) {
+  for (const { beside, by } of asides) {
+    if (matches.some((m) => !beside!.includes(m.setting) || (by !== null && direction(m.act) === -by))) return null;
+  }
+  const tails = readings.flatMap((r) => (r.as === "tail" ? [r.tail] : []));
+  if (tails.length > 0) {
     if (matches.some((m) => askSetting(m.setting).row === null)) return null;
+    if (!tails.includes("any") && matches.some((m) => !m.asked)) return null;
     matches = matches.map((m) => ({ ...m, asked: true }));
   }
 

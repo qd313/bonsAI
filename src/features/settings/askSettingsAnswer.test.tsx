@@ -74,6 +74,34 @@ function askScreen() {
   }).result;
 }
 
+describe("a plea beside an order", () => {
+  it.each(["no spoilers, this is so hard", "no spoilers. im struggling", "quick answers. short on time", "bigger letters, i am sick"])(
+    "%s reaches the AI with all its words",
+    async (words) => {
+      const screen = askScreen();
+      act(() => screen.current.setWords(words));
+      await act(async () => void (await screen.current.ask.onAskOllama()));
+      expect(sent()).toEqual([words]);
+      expect(setChatTextSize).not.toHaveBeenCalled();
+      expect(screen.current.line).toBeNull();
+    },
+  );
+});
+
+describe("a name that games use too", () => {
+  it.each(["turn off the chips", "where are the character settings", "choose your character", "clear cache"])(
+    "%s reaches the AI",
+    async (words) => {
+      const screen = askScreen();
+      act(() => screen.current.setWords(words));
+      await act(async () => void (await screen.current.ask.onAskOllama()));
+      expect(sent()).toEqual([words]);
+      expect(screen.current.line).toBeNull();
+      expect(takeHeldLogQuestion()).toBeNull();
+    },
+  );
+});
+
 describe("a question all the same", () => {
   it.each<[string, (s: ReturnType<typeof askScreen>["current"]) => unknown]>([
     ["with a picture", (s) => (s.setWords(BIGGER), s.setPicture(SHOT))],

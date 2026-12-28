@@ -35,6 +35,8 @@ _CANNOT_BE_TOLD_RE = re.compile(
     r"(?:`{3,}|~{3,})[ \t]*bonsai[-_]spoiler[\w-]*:?[ \t]*`|`{6,}(?![ \t]*bonsai[-_])", re.IGNORECASE
 )
 _BLOCK_MARK_RE = re.compile(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[-_]spoiler[\w-]*:?)?", re.IGNORECASE)
+# A mark alone on its line, behind a list or quote mark or not: it opens a plain code box.
+_BOX_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*(`{3,}|~{3,})[ \t]*")
 # What the plugin puts at the end of an answer: its lines under a dash, and what it says about a picture.
 _PLUGINS_OWN_RE = re.compile(
     r"(?:\n\n(?:Attachment path is empty\.|The picture could not be found|Unsupported image type '|Image is too large \("
@@ -55,16 +57,32 @@ def _closes(line: str, mark: str, any_indent: bool) -> bool:
 
 
 def _readable(text: str, any_indent: bool) -> Counter:
-    """How often each word of ``text`` can be read, outside every cover."""
+    """How often each word of ``text`` can be read, outside every cover. Once a cover has stood above it, a plain code
+    box counts as read only if its own mark ends it: the screen keeps one left open shut."""
     shown: list[str] = []
-    mark = ""
+    boxed: list[str] = []
+    mark = box = ""
+    covered = False
     for line in spell_cover_names(text).split("\n"):
         if mark:
             if _closes(line, mark, any_indent):
                 mark = ""
             continue
+        if box:
+            if _closes(line, box, any_indent):
+                shown += boxed
+                boxed, box = [], ""
+                continue
+            if not _OPENER_RE.search(line):
+                boxed.append(line)
+                continue
+            boxed, box = [], ""  # a cover's mark ends the box, and nothing says the box was ever drawn
+        if covered and (opened := _BOX_RE.fullmatch(line)):
+            box = opened.group(1)
+            continue
         at = 0
         while found := _OPENER_RE.search(line, at):
+            covered = True
             shown.append(line[at : found.start()])
             run = re.escape(found.group(1)[0]) + "{%d}" % len(found.group(1))
             end = re.compile(rf"(?<![`~]){run}(?![`~])").search(line, found.end())
@@ -123,6 +141,16 @@ def _all_under_one_cover(text: str, writing: bool) -> str:
     return f"```bonsai-spoiler shut\n{body.rstrip()}\n```{lines}"
 
 
+def _up_to_a_full_line(text: str, ends: Sequence[int]) -> str:
+    """The most lines of ``text`` that end with a sentence, a mark or an empty line: a name broken over two lines
+    stands in the middle of a sentence, so none of it is left at the end."""
+    for end in reversed(ends):
+        last = text[: end - 1].rsplit("\n", 1)[-1].rstrip(" \t*_")
+        if not last or last[-1] in ".!?:`~":
+            return text[:end]
+    return ""
+
+
 def cover_opening_nothing(
     text: str, names: Sequence[str], cover: Cover, writing: bool, listed: frozenset = frozenset()
 ) -> str:
@@ -137,7 +165,7 @@ def cover_opening_nothing(
     if not text.endswith("\n") and opens(text, names, writing=True):
         # Only the line being typed does it: keep that line back, so no cover is put up that may come down again.
         # A word it uses as a name still counts as one above it.
-        above, marked = text[: ends[-1]] if ends else "", as_this_answer_uses_them(text, names)
+        above, marked = _up_to_a_full_line(text, ends), as_this_answer_uses_them(text, names)
         if opens(above, marked, writing=True):
             return _all_under_one_cover(text, writing)
         return cover(above, marked, True)

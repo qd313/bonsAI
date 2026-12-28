@@ -529,6 +529,38 @@ class ALineHeldBackStillSaysTheWordIsAName(unittest.TestCase):
         self.assertNotIn("Bear", _readable(shown).title(), shown)
 
 
+class WhatTheRandomRunsFoundBesideHisName(unittest.TestCase):
+    F = "`" * 3
+    UNFOUND = [UnfoundBossName("Pale Warden")]
+
+    def test_a_code_box_left_open_below_a_hidden_part_is_not_ended_for_him(self) -> None:
+        """The screen keeps such a box shut. Covering his sentence would end it and show what it holds."""
+        f = self.F
+        written = f"1. {f}bonsai-spoiler He dies.{f} Go.\n1. {f}\n    The king {f} Then the Pale Warden!\n> {f}bonsai-spoiler x{f}"
+
+        shown = cover_named_spoilers(written, self.UNFOUND)
+
+        self.assertTrue(shown.startswith(f"{f}bonsai-spoiler shut\n"), shown)
+
+    def test_a_held_line_leaves_no_first_half_of_his_name_above_it(self) -> None:
+        f = self.F
+        written = f"| {f}bonsai-spoiler qq{f} word Pale\nWarden word | more? |{f}{f}`bonsai-spoiler Qgk qpq Bear.~"
+        names = [UnfoundBossName("Pale Warden"), UnfoundBossName("Bear")]
+
+        shown = cover_named_spoilers(written, names, hold_back_incomplete_trailing=True, answer_is_whole=False)
+
+        self.assertNotIn("pale", _readable(shown), shown)
+
+    def test_a_letter_of_a_forming_name_right_after_a_mark_is_left(self) -> None:
+        """Cut off, the line would read as ending in a mark, and be drawn differently from how it was written."""
+        written = f"> Go.\n`{self.F}Look: {self.F}b"
+
+        shown = cover_named_spoilers(written, [UnfoundBossName("Bear")], hold_back_incomplete_trailing=True,
+                                     answer_is_whole=False)
+
+        self.assertEqual(shown, written)
+
+
 class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):
     def test_boss_notes_only_of_the_turns_game(self) -> None:
         found = boss_titles_of_game(self.settings, **HK)

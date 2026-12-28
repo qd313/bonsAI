@@ -96,7 +96,8 @@ def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str
     words = _TRAILING_MARKS_RE.sub("", handed_on)
     found = forming_letters(split(words), waiting)
     kept = words[: len(words) - found]
-    if not found or _MARK_ON_THEIR_LINE_RE.search(kept):
+    # Nor right behind a mark: with the letter gone the line would end in it, and be drawn another way.
+    if not found or _MARK_ON_THEIR_LINE_RE.search(kept) or kept.endswith(("```", "~~~")):
         return 0
     kept = _CODE_MARK_RE.sub("", kept)  # "`" or "``" right before them goes too: alone it would stand there as a tick
     return len(handed_on) - len(kept)

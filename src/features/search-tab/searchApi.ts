@@ -7,7 +7,7 @@
  * without its list, throws with the real error, never an empty list: the tab must be able to tell "nothing
  * there" from "not read". A failed save comes back with the back end's own plain words so the tab can show them.
  *
- * Used for: useSearchIndex.ts, useGameNotes.ts, useUserNotes.ts (the notes) and this file's own test.
+ * Used for: useSearchIndex.ts, useGameNotes.ts, the notes sheet (through useUserNotes.ts) and this file's own test.
  *
  * Solves: Keeps the call names and the answer shapes of the back end's search calls in one file.
  *

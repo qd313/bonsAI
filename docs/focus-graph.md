@@ -499,6 +499,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   popup rebuilds the tab, the Left count). While the answer is written the line already stands there and is no stop
   (`MainTabChatTranscript.linesAbove.test.tsx`). The sheet is a Steam popup: a note's switch and its Remove bin are one row,
   Right goes switch to bin, Left back, both ends hold, Up and Down go note to note, and the last note's Down is Close.
+  When the notes cannot be read, the list's place holds a line, the real error and one stop, "Try again"
+  (`UserNotesNotRead.tsx`): the ring starts on it, Down goes to Close and Up from Close comes back, Left and Right hold.
+  It stays drawn while it asks again; a try that works draws the notes with the ring on the first. Pinned by
+  `UserNotesSheet.failed.test.tsx`.
   Pinned by `UserNotesSheet.test.tsx`. *Why the ring returns to the line:* closing the popup rebuilds the tab, so the turn's
   key is written into `userNotesStore.ts` when the sheet opens (rule 20), and the claim ends at the person's next press.
 - **The Show reasoning line and its open block** (one line, then a block that is a stop when open). Down from the open

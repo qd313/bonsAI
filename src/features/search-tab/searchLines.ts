@@ -6,7 +6,7 @@
  * the one line of the real error that goes under them. The board draws the case where the chats and the notes
  * both fail; the other lines name what was not searched in the same words.
  *
- * Used for: SearchTab.tsx.
+ * Used for: SearchTab.tsx, and the notes sheet's UserNotesNotRead.tsx.
  *
  * Solves: An unfinished or failed read looked like an empty one: "Nothing has …", "You have not kept any notes
  * yet."

@@ -12,6 +12,10 @@
  * off or removed through that row. Opened with no ids, with none, or when none of them is still there (the
  * notes were removed since), it lists every note newest first and draws no such row.
  *
+ * When the notes cannot be read, the list's place holds a plain line, the real error and "Try again"
+ * (UserNotesNotRead.tsx), never "You have no notes." The ring goes to Try again, which is one step above
+ * Close; a try that works draws the notes and the ring goes to the first.
+ *
  * Used for: NotesReadLine.tsx, through `openUserNotesSheet()`.
  *
  * Solves: The way to switch a note off, or remove it, from where the person noticed it was read. The
@@ -32,11 +36,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Focusable, ModalRoot, showModal } from "@decky/ui";
 
 import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
+import { formatDeckyRpcError } from "../../shared/deckyCall";
 import { TrashBinIcon } from "../../shared/icons/icons";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import type { UserNote } from "../search-tab/searchTypes";
 import { NotePinIcon } from "./NotePinIcon";
+import { UserNotesNotRead } from "./UserNotesNotRead";
 import { listUserNotes, removeNote, switchNote } from "./useUserNotes";
 import { endSheetOpen, getUserNotesState } from "./userNotesStore";
 
@@ -146,19 +152,53 @@ export function UserNotesSheet({ onClose, load = listUserNotes, readIds }: UserN
   const removingIds = useRef(new Set<string>());
   const [removing, setRemoving] = useState<ReadonlySet<string>>(new Set());
 
-  useEffect(() => {
-    let alive = true;
-    void load().then((list) => {
-      if (!alive) return;
-      const asked = readIdsRef.current;
-      /* None of the notes the answer read is still there: a short list would be empty, so show them all. */
-      if (asked && asked.length > 0 && !list.some((n) => asked.includes(n.id))) setShowAll(true);
-      setNotes(list);
-    });
-    return () => {
-      alive = false;
-    };
+  /* The real error of a read that failed; `reading` while a read has not answered. */
+  const [failed, setFailed] = useState("");
+  const [reading, setReading] = useState(true);
+  const retryEl = useRef<HTMLElement | null>(null);
+  const landedOnRetry = useRef(false);
+  const readingNow = useRef(false);
+  const alive = useRef(true);
+  const read = useCallback(() => {
+    if (readingNow.current) return;
+    readingNow.current = true;
+    setReading(true);
+    void load().then(
+      (list) => {
+        readingNow.current = false;
+        if (!alive.current) return;
+        const asked = readIdsRef.current;
+        /* None of the notes the answer read is still there: a short list would be empty, so show them all. */
+        if (asked && asked.length > 0 && !list.some((n) => asked.includes(n.id))) setShowAll(true);
+        setFailed("");
+        setReading(false);
+        setNotes(list);
+      },
+      (reason) => {
+        readingNow.current = false;
+        const error = formatDeckyRpcError(reason);
+        console.error("[bonsAI] The notes sheet: your notes could not be read", error);
+        if (!alive.current) return;
+        setFailed(error);
+        setReading(false);
+      },
+    );
   }, [load, setNotes]);
+
+  useEffect(() => {
+    alive.current = true;
+    read();
+    return () => {
+      alive.current = false;
+    };
+  }, [read]);
+
+  /* The read failed: the ring goes on Try again, once; after a second try it is still there, or where the person put it. */
+  useEffect(() => {
+    if (!failed || landedOnRetry.current) return;
+    landedOnRetry.current = true;
+    retryEl.current?.focus();
+  }, [failed]);
 
   const closeOnce = useCallback(() => {
     if (done.current) return;
@@ -280,7 +320,18 @@ export function UserNotesSheet({ onClose, load = listUserNotes, readIds }: UserN
           </div>
           <div style={{ fontSize: textPx(11), color: "#8fa8c4", marginBottom: 8 }}>{SHEET_SAY}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "46vh", overflowY: "auto", ...LIST_RING_ROOM }}>
-            {notes === null ? <div style={{ color: "#8fa8c4" }}>Loading your notes…</div> : null}
+            {notes === null && !failed ? <div style={{ color: "#8fa8c4" }}>Loading your notes…</div> : null}
+            {notes === null && failed ? (
+              <UserNotesNotRead
+                error={failed}
+                reading={reading}
+                onRetry={read}
+                buttonRef={(el) => {
+                  retryEl.current = el;
+                }}
+                onDown={to(() => closeEl.current)}
+              />
+            ) : null}
             {notes !== null && notes.length === 0 ? <div style={{ color: "#8fa8c4" }}>{SHEET_EMPTY}</div> : null}
             {shown.map((note) => (
               <div
@@ -358,7 +409,7 @@ export function UserNotesSheet({ onClose, load = listUserNotes, readIds }: UserN
           <Focusable
             className="bonsai-settings-focus-btn-host"
             style={{ width: "100%" }}
-            {...moves(to(() => (more ? moreEl.current : toggleEls.current.get(ids[ids.length - 1]!))), hold, hold, hold)}
+            {...moves(to(() => retryEl.current ?? (more ? moreEl.current : toggleEls.current.get(ids[ids.length - 1]!))), hold, hold, hold)}
           >
             <Button
               className={FOCUS_RING_BTN_CLASS}

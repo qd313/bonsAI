@@ -130,11 +130,11 @@ class NewestThinkingLines:
 
     def _lines_of(self, part: str) -> list[str]:
         """The lines of ``part`` as they may stand under the question, covered."""
-        held: list[str] = []
+        held = ""  # the words of the held lines, a line each
         if self._covers_on:
             lines = part.split("\n")
             back, waits = _held_back_lines(lines)
-            held = [_words_of(line) for line, is_held in zip(lines, back) if is_held]
+            held = "\n".join(_words_of(line) for line, is_held in zip(lines, back) if is_held)
             # Cut off the end, so none of it can be the newest line, under a cover's placeholder either.
             while lines and (back[len(lines) - 1] or waits[len(lines) - 1] or not _words_of(lines[-1])):
                 lines.pop()
@@ -151,7 +151,7 @@ class NewestThinkingLines:
         return kept[::-1]
 
 
-def _is_one_of(line: str, held: list[str]) -> bool:
+def _is_one_of(line: str, held: str) -> bool:
     """True when words of ``line``, what a cover's placeholders leave of it, are words of a line in ``held``."""
     pieces = [" ".join(piece.split()) for piece in line.split(HIDDEN_WORDS)]
-    return any(re.search(r"[^\W\d_]", piece) and piece in words for piece in pieces for words in held)
+    return any(piece in held for piece in pieces if re.search(r"[^\W\d_]", piece))

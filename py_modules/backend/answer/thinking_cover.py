@@ -60,9 +60,13 @@ def cover_thinking_text(
         # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
         # changed the marks left behind, and the words of a cover the AI had written came into view.
         found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
-        shown = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
-        shown = _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
-        return _without_named_sentences(shown, text, protected_names)
+        first = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
+        shown = _without_the_names(first, protected_names, hold_back_incomplete_trailing)
+        # Only a name in two parts can lose one of them, and only where the first step hid something.
+        in_parts = [name for name in protected_names if re.search(r"\W", name.strip())]
+        if not in_parts or HIDDEN_WORDS not in first:
+            return shown
+        return _without_named_sentences(shown, text, in_parts)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
     text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))

@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from unittest import mock
 
 from backend_module_stubs import install_fcntl_and_decky_stubs
@@ -171,13 +172,85 @@ class OrderAndDamageTests(_Base):
         self.assertNotEqual(a["id"], b["id"])
         self.assertEqual([n["text"] for n in notes.load_notes(self.dir)], ["b", "a"])
 
-    def test_a_corrupt_file_reads_as_no_notes_and_the_next_save_writes_a_good_one(self):
-        with open(notes.notes_path(self.dir), "w", encoding="utf-8") as fh:
-            fh.write("{ this is not json")
-        self.assertEqual(notes.load_notes(self.dir), [])
+    def _write_raw(self, raw: bytes) -> None:
+        with open(notes.notes_path(self.dir), "wb") as fh:
+            fh.write(raw)
+
+    def _set_aside(self) -> list:
+        """The contents of every file in the folder other than the notes file itself."""
+        out = []
+        for name in sorted(os.listdir(self.dir)):
+            if name != notes.USER_NOTES_FILE:
+                with open(os.path.join(self.dir, name), "rb") as fh:
+                    out.append(fh.read())
+        return out
+
+    def test_a_broken_file_is_an_error_never_no_notes(self):
+        for raw in (b"{ this is not json", b"", b"[1, 2]", b'{"notes": "gone"}', b"\xff\xfe not text"):
+            self._write_raw(raw)
+            with self.assertRaises(notes.UserNotesUnreadable, msg=repr(raw)):
+                notes.load_notes(self.dir)
+            self.assertEqual(self._file_bytes(), raw, "reading changes nothing")
+            self.assertEqual(self._set_aside(), [])
+
+    def test_a_switch_and_a_remove_never_write_over_a_broken_file(self):
+        raw = b"{ broken, but my notes are in here"
+        self._write_raw(raw)
+        with self.assertRaises(notes.UserNotesUnreadable):
+            notes.save_note(self.dir, {"id": "n-1", "on": False})
+        with self.assertRaises(notes.UserNotesUnreadable):
+            notes.delete_note(self.dir, "n-1")
+        self.assertEqual(self._file_bytes(), raw)
+        self.assertEqual(self._set_aside(), [])
+
+    def test_a_new_note_puts_the_broken_file_aside_whole_before_writing(self):
+        raw = b"{ broken, but my notes are in here"
+        self._write_raw(raw)
         self._add("fresh start")
-        with open(notes.notes_path(self.dir), encoding="utf-8") as fh:
-            self.assertEqual(json.load(fh)["notes"][0]["text"], "fresh start")
+        self.assertEqual([n["text"] for n in notes.load_notes(self.dir)], ["fresh start"])
+        self.assertEqual(self._set_aside(), [raw])
+
+    def test_a_second_broken_file_does_not_replace_the_first_one_put_aside(self):
+        for n, raw in enumerate((b"first broken", b"second broken")):
+            self._write_raw(raw)
+            self._add(f"note {n}")
+        self.assertEqual(sorted(self._set_aside()), [b"first broken", b"second broken"])
+
+    def test_a_refused_new_note_leaves_the_broken_file_where_it_is(self):
+        self._write_raw(b"{ broken")
+        self._refused({"id": "", "text": "  "}, "empty")
+        self._refused({"id": ""}, "empty")
+        self.assertEqual(self._set_aside(), [])
+
+    def test_nothing_is_written_when_the_broken_file_cannot_be_put_aside(self):
+        self._write_raw(b"{ broken")
+        with patch.object(notes, "_put_aside", side_effect=OSError(28, "No space left on device")):
+            with self.assertRaises(UserNoteError):
+                self._add("fresh start")
+        self.assertEqual(self._file_bytes(), b"{ broken")
+
+    def test_a_file_that_may_not_be_read_is_an_error_and_is_never_written_over(self):
+        self._add("Steel Soul run")
+        before = self._file_bytes()
+        real_open = open
+
+        def no_permission(path, mode="r", *args, **kwargs):
+            if str(path) == notes.notes_path(self.dir) and "r" in mode:
+                raise PermissionError(13, "Permission denied", str(path))
+            return real_open(path, mode, *args, **kwargs)
+
+        with patch("builtins.open", side_effect=no_permission):
+            with self.assertRaises(notes.UserNotesUnreadable):
+                notes.load_notes(self.dir)
+            for write in (
+                lambda: notes.save_note(self.dir, {"id": "", "text": "new one"}),
+                lambda: notes.save_note(self.dir, {"id": "n-1", "on": False}),
+                lambda: notes.delete_note(self.dir, "n-1"),
+            ):
+                with self.assertRaises(notes.UserNotesUnreadable):
+                    write()
+        self.assertEqual(self._file_bytes(), before)
+        self.assertEqual(self._set_aside(), [])
 
     def test_unusable_rows_are_skipped_not_fatal(self):
         rows = [

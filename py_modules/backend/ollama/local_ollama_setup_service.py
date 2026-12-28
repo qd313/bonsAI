@@ -65,6 +65,7 @@ How it works:
    version now answering and one plain result sentence into the status for the tab to show.
    "Repair the AI" (profile "repair") is the program only: it is downloaded and put in place anew, the running
    server is stopped and started whatever version it says (`replace_every_server()`), and no model is touched.
+   "Install" with the starter models unticked (profile "ollama_only") is the program only too: no model is touched.
 5. Cancelling is checked constantly throughout every stage (including once more before the restart), and anything that goes wrong, or gets
    cancelled, is caught by one wrapping try/except and turned into a plain status a person can
    read on the tab, rather than an unhandled error. After a person's Cancel, once that status is
@@ -875,12 +876,14 @@ async def run_local_setup(
         await emit_stage("check")
         is_update_installed = prof == "update_installed"
         is_repair = prof == "repair"  # the program only: no model is downloaded, updated or removed
+        is_ollama_only = prof == "ollama_only"  # Install without the starter models: models on the disk stay as they are
+        program_only = is_repair or is_ollama_only
         is_custom = prof == "custom"
         if is_custom:
             tags = [str(t).strip() for t in (state.get("pull_tags") or []) if str(t).strip()]
             if not tags:
                 raise RuntimeError("Custom pull profile requires pull_tags.")
-        elif is_update_installed or is_repair:
+        elif is_update_installed or program_only:
             tags = []
         else:
             tags = setup_recommended_pull_tags(prof)
@@ -900,6 +903,8 @@ async def run_local_setup(
             log("[bonsAI] Profile 'update_installed': refresh Ollama binary, then re-pull each locally installed tag.")
         elif is_repair:
             log("[bonsAI] Profile 'repair': download the Ollama program again and start it. No model is touched.")
+        elif is_ollama_only:
+            log("[bonsAI] Profile 'ollama_only': download Ollama and start it. No model is touched.")
         elif is_custom:
             log(f"[bonsAI] Profile 'custom': {len(tags)} selected pull(s).")
         else:
@@ -918,7 +923,7 @@ async def run_local_setup(
                 state=state,
                 log=log,
                 cancelled=cancelled,
-                force_reinstall=is_update_installed or is_repair,
+                force_reinstall=is_update_installed or program_only,
             )
             mark_piece(state, "ollama", "done")
         installed_now = state.get("stage") == "install"
@@ -937,7 +942,7 @@ async def run_local_setup(
 
         state["stage"] = "service"
         await emit_stage("service")
-        if is_update_installed:
+        if is_update_installed or is_ollama_only:
             await asyncio.to_thread(lambda: stop_stuck_server(log, _serve_control(log, ollama_bin)))
         if not probe_ollama_http_ok(DEFAULT_BASE):
             log("[bonsAI] Ollama not responding on localhost:11434; trying user systemd unit…")
@@ -969,13 +974,13 @@ async def run_local_setup(
             else:
                 log(f"[bonsAI] Re-pulling {len(tags)} installed tag(s) for updates…")
 
-        if is_repair or (is_update_installed and not tags):  # the program was the whole job
+        if program_only or (is_update_installed and not tags):  # the program was the whole job
             state["stage"] = "complete"
             state["phase"] = "done"
             state["done"] = True
             state["current_tag"] = ""
             record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
-            log(f"[bonsAI] Local Ollama {'repair' if is_repair else 'update'} finished (program only).")
+            log(f"[bonsAI] Local Ollama {'repair' if is_repair else 'install' if is_ollama_only else 'update'} finished (program only).")
             await emit_stage("complete")
             return
 

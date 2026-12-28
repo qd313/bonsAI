@@ -340,7 +340,8 @@ unticked. Switch on **Internet downloads** and press **OK, install on this Deck*
 | **On a PC on your home network** | Much faster, especially with a graphics card. The PC has to be on |
 
 **On the Deck:** on the **AI** tab, under **AI and models**, make sure **Run the AI on this Deck** is on (it
-starts on) and press **Install Ollama**. Say yes when it offers the starter set. **Start the AI with the
+starts on) and press **Install Ollama**. In the box, keep **Starter models** ticked and press **Install**.
+Unticked, you get Ollama alone. **Cancel** downloads nothing. **Start the AI with the
 Deck** starts it each time the Deck turns on, so the first answer comes sooner. Later, the same button
 reads **Update the AI**.
 

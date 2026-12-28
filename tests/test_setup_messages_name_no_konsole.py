@@ -57,7 +57,7 @@ class SetupMessagesNameNoKonsoleTests(unittest.TestCase):
         self.assertEqual(
             state["error"],
             "The AI is not installed on this Deck. Press Install Ollama on the AI tab, then try again."
-            "\n\nThe ollama program was not found.",
+            "\n\nOllama was not found.",
         )
 
     def test_an_ai_that_installed_but_cannot_be_found_says_to_restart_the_deck(self) -> None:
@@ -66,7 +66,7 @@ class SetupMessagesNameNoKonsoleTests(unittest.TestCase):
         self.assertEqual(
             error,
             "The AI was installed but could not be found. Restart the Deck and try again."
-            "\n\nThe installer finished, but the ollama program was not found on PATH.",
+            "\n\nThe installer finished, but Ollama was not found on PATH.",
         )
 
     def test_a_download_that_cannot_make_the_key_file_says_to_restart_the_deck(self) -> None:

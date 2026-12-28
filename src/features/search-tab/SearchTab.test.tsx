@@ -182,7 +182,7 @@ describe("picking a word", () => {
     api.searchRagCorpusNotes.mockResolvedValue({ installed: true, notes: [], reason: "" });
     const { container } = await mountLoaded();
     fireEvent.change(screen.getByLabelText("Search for a word"), { target: { value: "zzzz" } });
-    expect(container.querySelector(".bonsai-search__count-text")?.textContent).toBe("Nothing has “zzzz”");
+    await waitFor(() => expect(container.querySelector(".bonsai-search__count-text")?.textContent).toBe("Nothing has “zzzz”"));
     expect(screen.getByLabelText("Clear the search")).toBeTruthy();
   });
 

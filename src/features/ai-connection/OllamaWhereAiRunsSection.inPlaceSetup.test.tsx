@@ -155,6 +155,6 @@ describe("Update the AI, in place", () => {
     // The installer's own lines go to the plugin's log only (plan 105, small question 2).
     expect(screen.queryByLabelText("Local Ollama setup log")).toBeNull();
     expect(screen.queryByText(/Re-running official Ollama installer/)).toBeNull();
-    expect(screen.queryByLabelText("Update AI engine and installed models")).toBeNull();
+    expect(screen.queryByLabelText("Update Ollama and installed models")).toBeNull();
   });
 });

@@ -5,7 +5,8 @@
  * itself or updates it: the press behind "Install Ollama" / "Update AI &
  * models", which runs in place on the tab after one box that asks first (an
  * update: "Update the AI?" with the size and the sites; on a
- * Deck with no models, whether to also install the starter models; and while
+ * Deck with no models, "Install the AI on this Deck?", Ollama with or without the starter models (InstallAiBox.tsx),
+ * whose Cancel starts nothing; and while
  * Internet downloads are off, the failed line plus the "Turn on internet
  * downloads?" box, which for an update carries the same words), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
  * that runs a connection test automatically once a setup finishes cleanly and says "Setup finished" (or "Update finished" and so on) once for a run this person started, never for a model pull or a tab built again over an old finish (and, quietly, when a run ends
@@ -40,9 +41,11 @@ import {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
   LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+  LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY,
 } from "./OllamaWhereAiRunsSection.constants";
 import { startLocalOllamaSetup, starterSetBox, starterSetNotices } from "../models/localOllamaStarterSet";
 import { readStarterLeftOut, type StarterLeftOut } from "../models/starterSetLeftOut";
+import { InstallAiBox } from "../models/InstallAiBox";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
 import type { ModalReturnFocusId } from "../../shared/dpad/modalReturnFocusRegistry";
 import {
@@ -153,8 +156,6 @@ export function useLocalOllamaSetupFlow({
       // A start still unanswered counts as busy too: a tab just built again may not show the run yet.
       if (localSetupBusy || Date.now() < startingUntil) return;
       void (async () => {
-        // A Deck with no models: one box asks whether to also install the starter models. Cancel (or B)
-        // installs the engine only, as before.
         let chosen: string = profile;
         let leaveOut: StarterLeftOut[] = [];
         if (!opts?.offerStarterModels) {
@@ -175,19 +176,31 @@ export function useLocalOllamaSetupFlow({
           if (!go) return;
         }
         if (opts?.offerStarterModels) {
-          // With downloads off this box reads "Turn on internet downloads?" and Cancel installs nothing:
-          // nothing starts and the status line stays as it was.
+          // A Deck with no models: "Install the AI on this Deck?", Ollama with or without the starter models. With
+          // downloads off the box is "Turn on internet downloads?" and its yes takes both. Cancel (or B) in either
+          // stops everything: nothing starts and the status line stays as it was.
           // What the person left out on the first-time setup stays out here too, and the box says so.
-          const askedToTurnOn = internetDownloadsAreOff();
           const leftOut = readStarterLeftOut();
-          const wantsStarter = await rememberReturnWhileBoxOpens(returnId, () =>
-            confirmDownload(starterSetNotices({ withOllama: true, leftOut }), starterSetBox(true, askedToTurnOn, leftOut))
+          let withStarter = true;
+          const go = await rememberReturnWhileBoxOpens(returnId, () =>
+            confirmDownload(starterSetNotices({ withOllama: true, leftOut }), {
+              ...starterSetBox(true, leftOut),
+              ownBox: (onCancel, onInstall) => (
+                <InstallAiBox
+                  leftOut={leftOut}
+                  onCancel={onCancel}
+                  onInstall={(ticked) => {
+                    withStarter = ticked;
+                    onInstall();
+                  }}
+                />
+              ),
+            })
           );
-          if (!wantsStarter && askedToTurnOn) return;
-          if (wantsStarter) {
-            chosen = LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS;
-            leaveOut = leftOut;
-          }
+          if (!go) return;
+          // Unticked is Ollama and nothing else: the update run would also fetch newer copies of models still on the disk.
+          chosen = withStarter ? LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS : LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY;
+          if (withStarter) leaveOut = leftOut;
         }
         setRefusal("");
         setupAutoTestRanRef.current = false;

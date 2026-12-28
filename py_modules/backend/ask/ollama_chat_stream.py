@@ -299,6 +299,9 @@ def _stream_ollama_chat_once(
                     _visible = hide_incomplete_strategy_branch_fence(_visible)
                     _reasoning_buf = reasoning_prefix + "".join(thinking_deltas)
                     _reasoning_partial = _reasoning_buf[-REASONING_LIVE_CHARS:] if _reasoning_buf else None
+                    note_thinking = getattr(on_delta, "note_thinking", None)  # all of it, for its newest lines
+                    if note_thinking:
+                        note_thinking(_reasoning_buf)
                     _reasoning_seconds: Optional[int] = None
                     if local_frozen_seconds is not None:
                         _reasoning_seconds = local_frozen_seconds

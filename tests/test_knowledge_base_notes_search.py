@@ -159,5 +159,24 @@ class NotesSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(log.warning.call_count, 1)
 
 
+    async def test_a_broken_library_hands_the_screen_the_real_error(self) -> None:
+        # The Search tab shows it under its plain sentence; the sentence alone tells an advanced person nothing.
+        settings = self._library()
+        notes_search._last_fault = ""
+        with patch.object(notes_search, "search_notes", side_effect=sqlite3.DatabaseError("malformed")), patch.object(
+            notes_search, "logger"
+        ):
+            out = await self._ask(settings, "mantis")
+        self.assertEqual(out["real_error"], "DatabaseError: malformed")
+
+    async def test_a_file_error_does_not_hand_the_screen_a_folder_path(self) -> None:
+        settings = self._library()
+        notes_search._last_fault = ""
+        gone = FileNotFoundError(2, "No such file or directory", "/home/deck/homebrew/data/bonsAI/notes.sqlite")
+        with patch.object(notes_search, "search_notes", side_effect=gone), patch.object(notes_search, "logger"):
+            out = await self._ask(settings, "mantis")
+        self.assertEqual(out["real_error"], "FileNotFoundError: No such file or directory")
+
+
 if __name__ == "__main__":
     unittest.main()

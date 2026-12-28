@@ -77,7 +77,7 @@ export function setupButtonWords(state: DeckAiState): { name: string; aria: stri
     };
   }
   if (needsRepair(state)) return { name: "Repair the AI", aria: "Repair the AI on this Deck", help: REPAIR_WORDS };
-  return { name: "Update the AI", aria: "Update AI engine and installed models" };
+  return { name: "Update the AI", aria: "Update Ollama and installed models" };
 }
 
 /* The red line's second row for an AI that is there and does not work. */

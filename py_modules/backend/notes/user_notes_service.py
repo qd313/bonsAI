@@ -10,8 +10,12 @@ Used for: The three note calls the screen makes (list_user_notes, save_user_note
 delete_user_note), whose bodies are in user_notes_rpc.py.
 
 Solves: Gives notes one place to be stored crash-safely (a temporary file, then a replace, the
-way chats are), so a power cut mid-save leaves the old notes whole. A missing or unreadable file
-reads as no notes at all, and the next save writes a good one.
+way chats are), so a power cut mid-save leaves the old notes whole. Only a file that is not
+there is "no notes". One that is there and cannot be read (no permission, broken contents) is an
+error (``UserNotesUnreadable``), and it is never written over: a switch or a removal is refused,
+and so is a new note while the file may not be read. A new note with a broken file first puts a
+whole copy of it aside under another name (``user_notes.broken-<time>.json``), which nothing
+removes but "Clear all plugin data".
 
 Also here: the rule for which notes one Ask question reads (``pick_notes_for_turn``): the ones
 that are on and are for the question's game or for every game, newest first, at most 8 notes and
@@ -52,6 +56,7 @@ ERROR_WORDS = {
     "empty": "A note needs some words.",
     "not_found": "That note is gone.",
     "invalid": "That note could not be saved.",
+    "unreadable": "Your notes could not be read.",
 }
 
 
@@ -61,6 +66,15 @@ class UserNoteError(Exception):
     def __init__(self, code: str) -> None:
         super().__init__(ERROR_WORDS[code])
         self.code = code
+
+
+class UserNotesUnreadable(UserNoteError):
+    """The notes file is there and cannot be read. ``broken``: it was read and its contents are no notes
+    file (rather than the disk refusing the read). The cause is the error itself."""
+
+    def __init__(self, broken: bool) -> None:
+        super().__init__("unreadable")
+        self.broken = broken
 
 
 def notes_path(settings_dir: str) -> str:
@@ -97,20 +111,23 @@ def _clean_stored_note(raw: Any) -> Optional[dict[str, Any]]:
 
 
 def load_notes(settings_dir: str, logger: Any = None) -> list[dict[str, Any]]:
-    """Every saved note, newest first. A missing, unreadable or odd file is no notes."""
+    """Every saved note, newest first; no file is no notes.
+
+    Raises ``UserNotesUnreadable`` for a file that is there and cannot be read.
+    """
     path = notes_path(settings_dir)
     try:
         with open(path, "r", encoding="utf-8") as fh:
             data = json.load(fh)
+        rows = data.get("notes") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            raise ValueError("the notes file does not hold a list of notes")
     except FileNotFoundError:
         return []
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
         if logger is not None:
-            logger.warning("user_notes: %s could not be read; treating it as no notes", path)
-        return []
-    rows = data.get("notes") if isinstance(data, dict) else None
-    if not isinstance(rows, list):
-        return []
+            logger.warning("user_notes: %s could not be read: %s", path, exc)
+        raise UserNotesUnreadable(broken=isinstance(exc, ValueError)) from exc
     seen: set[str] = set()
     notes: list[dict[str, Any]] = []
     for raw in rows:
@@ -136,6 +153,24 @@ def _write_notes(settings_dir: str, notes: list[dict[str, Any]], logger: Any = N
         if logger is not None:
             logger.exception("user_notes: could not write %s", path)
         raise UserNoteError("invalid") from exc
+
+
+def _put_aside(path: str, moment: float) -> str:
+    """A whole copy of a broken file under a new name, flushed to disk. Never over an earlier one."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    stem, ending = os.path.splitext(path)
+    stamp = int(moment * 1000)
+    while True:
+        aside = f"{stem}.broken-{stamp}{ending}"
+        try:
+            with open(aside, "xb") as out:
+                out.write(raw)
+                out.flush()
+                os.fsync(out.fileno())
+            return aside
+        except FileExistsError:
+            stamp += 1
 
 
 def _checked_text(value: Any) -> str:
@@ -189,7 +224,8 @@ def save_note(
 ) -> dict[str, Any]:
     """Add a note (empty ``id``) or change the keys sent for an existing one. Returns the note.
 
-    Raises ``UserNoteError`` with one of ERROR_WORDS' codes and writes nothing when refused.
+    Raises ``UserNoteError`` with one of ERROR_WORDS' codes and writes nothing when refused. A new note
+    with a broken file starts a new list, after the broken one has been copied aside.
     """
     if not isinstance(payload, dict):
         raise UserNoteError("invalid")
@@ -198,7 +234,13 @@ def save_note(
         raise UserNoteError("invalid")
     note_id = raw_id.strip()
     fields = _checked_fields(payload)
-    notes = load_notes(settings_dir, logger)
+    broken = False
+    try:
+        notes = load_notes(settings_dir, logger)
+    except UserNotesUnreadable as exc:
+        if note_id or not exc.broken:
+            raise
+        notes, broken = [], True
     if note_id:
         note = next((n for n in notes if n["id"] == note_id), None)
         if note is None:
@@ -220,6 +262,13 @@ def save_note(
             "source_turn_id": fields.get("source_turn_id", ""),
         }
         notes.append(note)
+    if broken:
+        try:
+            aside = _put_aside(notes_path(settings_dir), time.time())
+        except OSError as exc:
+            raise UserNoteError("invalid") from exc
+        if logger is not None:
+            logger.warning("user_notes: the broken notes file was put aside as %s", aside)
     _write_notes(settings_dir, notes, logger)
     return dict(note)
 

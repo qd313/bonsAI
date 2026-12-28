@@ -270,7 +270,7 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     plain words, ready to put on screen.
 
     What can go wrong, in the order this checks for it: the local AI is not
-    installed at all; the AI's own program is somehow not under the home folder,
+    installed at all; Ollama itself is somehow not under the home folder,
     which is refused and never written; the Deck has no per-user startup
     services to hook into; the startup folder cannot be created or written to;
     the entry file itself cannot be written; or the entry is written but the
@@ -286,7 +286,7 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     if not ollama_bin.is_file():
         return {"ok": False, "changed": False, "reason": "The local AI isn't installed on this Deck yet."}
     if not _path_within_home(ollama_bin, home):
-        return {"ok": False, "changed": False, "reason": "Refused: the AI program is not under the home folder."}
+        return {"ok": False, "changed": False, "reason": "Refused: Ollama is not under the home folder."}
 
     # Checked before touching the filesystem, so a Deck with no per-user startup
     # services never gets an empty startup folder created on it for nothing.

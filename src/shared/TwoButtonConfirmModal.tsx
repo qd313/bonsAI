@@ -24,7 +24,8 @@
  * the starter set's included), KnowledgeBaseSection.tsx (Remove), KbLoweredNotesRow.tsx (Clear lowered notes),
  * PullModelsTryOrder.tsx, usePullModelDeleteConfirm.tsx, usePullModelSubmitSelected.tsx,
  * usePullModelTier2Confirm.tsx, usePullModelToggleSelection.tsx, ChatSlotDeleteModal.tsx (Delete chat),
- * useMdnsOllamaDiscovery.tsx (Find LAN), useThinkingNoticeGate.tsx (Show thinking / Keep it off) and
+ * useMdnsOllamaDiscovery.tsx (Find LAN), InstallAiBox.tsx (Install the AI on this Deck?, with a row to tick above
+ * the buttons, `stopAbove`), useThinkingNoticeGate.tsx (Show thinking / Keep it off) and
  * PluginHelpModal.tsx (the quick-start box, "Using bonsAI"; Steam's own ConfirmModal has no height limit and
  * opens with its title under Steam's top bar), each through showModal.
  *
@@ -54,6 +55,9 @@
  *   Up and Down scroll the words one step (WORDS_STEP_PX) through the box's own ref and keep the ring where it
  *   is. The words are no stop of their own, so the ring never leaves the two buttons; words that fit do not
  *   scroll, show no "More below" row, and there Up and Down hold still as they always did.
+ * - A caller with a stop of its own above the buttons (`stopAbove`, the Install box's tick row) takes Up from the
+ *   buttons for the ring, so its words get no height limit and never scroll: the caller keeps them short enough to
+ *   fit (InstallAiBox.fit.test.tsx).
  * - The "More below" row stays, empty, once the words reach their end, so the buttons never jump under the ring.
  * - The words box scrolls, so a bottom margin on the caller's last block stays inside it and adds to the
  *   10-point gap above the buttons instead of merging with it: a caller's words end with no margin of their
@@ -104,6 +108,12 @@ export type TwoButtonConfirmModalProps = {
    * (the quick-start box's Got it).
    */
   ringStartsOn?: "cancel" | "action";
+  /**
+   * A stop of the caller's own above the two buttons (the Install box's tick row, in `body`): Up from either button
+   * moves the ring to `nav`, and the box fills `actionNav` with the action button's node so the stop's Down can come
+   * back to it. With it the words never scroll.
+   */
+  stopAbove?: { nav: NavRefHolder; actionNav: NavRefHolder };
 };
 
 /** How many frames the box waits, after its first two, for the starting button's nav node before giving up. */
@@ -268,6 +278,7 @@ export function TwoButtonConfirmModal({
   onCancel,
   onAction,
   ringStartsOn = "cancel",
+  stopAbove,
 }: TwoButtonConfirmModalProps) {
   const done = useRef(false);
   const [working, setWorking] = useState(false);
@@ -283,11 +294,14 @@ export function TwoButtonConfirmModal({
     if (actionBusyLabel !== undefined) setWorking(true);
     once(onAction)();
   };
-  const actionNav = useRef<NavRefHolder["current"]>(null);
+  const ownActionNav = useRef<NavRefHolder["current"]>(null);
+  const actionNav = stopAbove?.actionNav ?? ownActionNav;
   const cancelNav = useRef<NavRefHolder["current"]>(null);
   const startNav = useRef(ringStartsOn === "action" ? actionNav : cancelNav);
   const words = useScrollingWords();
-  const { up, down } = words;
+  const { down } = words;
+  // Up goes to the caller's own stop when it has one; else it scrolls the words.
+  const up = stopAbove ? () => takeHolderFocus(stopAbove.nav) || true : words.up;
 
   // The ring starts on Cancel (or the action, when asked). Two frames: the box mounts, then Steam finishes its
   // own first focus pass (which lands on the action, the first button); then the starting button's nav node is
@@ -315,7 +329,7 @@ export function TwoButtonConfirmModal({
         <div className="bonsai-prose" style={{ fontSize: textPx(12), lineHeight: 1.45, color: "#cdd9e6", textAlign: "left" }}>
           <div style={{ fontSize: textPx(16), fontWeight: 700, color: "#ffffff", marginBottom: 10 }}>{title}</div>
           {/* The title above and the buttons below stay put; only the words scroll, from their top when it opens. */}
-          <div ref={words.ref} style={wordsStyle(words.view)}>
+          <div ref={words.ref} style={stopAbove ? { marginBottom: 10 } : wordsStyle(words.view)}>
             {body}
           </div>
           {words.view === "fits" ? null : <div style={MORE_ROW_STYLE}>{words.view === "below" ? MORE_BELOW : null}</div>}

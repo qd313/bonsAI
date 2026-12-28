@@ -35,7 +35,7 @@ mid-game, ask how to beat a boss or why the game stutters and keep playing.
 **What does reach the internet**, so you can check the claim instead of trusting it:
 
 - **Installing Ollama** (the program that runs the AI) **and its models**: from **ollama.com**, which
-  hands the program itself over from **GitHub** and the model files from **Cloudflare's storage**.
+  hands Ollama itself over from **GitHub** and the model files from **Cloudflare's storage**.
 - **The knowledge base**: from **Hugging Face**, with **GitHub** as backup.
 - **Voice input**: the speech engine from **GitHub**, the tools to build it from **Ubuntu's servers**
   and the speech model from **Hugging Face**.
@@ -205,8 +205,8 @@ The **[user guide](docs/guide.md)** covers everything.
 
 - A Steam Deck with **[Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader)** installed.
   Decky is a free add-on that lets plugins like bonsAI into the Quick Access Menu.
-- Somewhere to run the AI: the Deck itself, or a PC on your home network. bonsAI installs the
-  program it needs, **Ollama**, on the Deck for you.
+- Somewhere to run the AI: the Deck itself, or a PC on your home network. bonsAI installs
+  **Ollama**, which it needs, on the Deck for you.
 - About 8 GB free on the Deck, if the AI runs on the Deck. The first-run screen shows the total as you tick.
 
 ## Install

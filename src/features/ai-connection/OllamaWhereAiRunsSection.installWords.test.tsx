@@ -5,8 +5,9 @@
  * "Install Ollama on this Deck" opens "Turn on internet downloads?"; Cancel starts nothing and leaves
  * the status line as it was (no "Failed (check the Internet downloads permission?)"), Turn on starts
  * the install. F13: when the install finishes, the "isn't installed on this Deck yet" line under the
- * autostart switch goes (the tab re-reads it), the Install box names ollama.com, and its Cancel
- * sentence is true in both states (downloads on: engine only; downloads off: nothing installed).
+ * autostart switch goes (the tab re-reads it), the Install box names ollama.com. With downloads on
+ * the box is "Install the AI on this Deck?" (board 28, way C), whose Cancel stops everything, so it says nothing about
+ * Cancel; with downloads off it still says Cancel installs nothing.
  *
  * Used for: the vitest run only.
  *
@@ -75,10 +76,12 @@ const setupProfiles = () =>
     .filter((c) => c.method === "start_local_ollama_setup")
     .map((c) => (c.args[0] as { profile: string }).profile);
 
+/** The words of the box handed to Steam: the two-button box's own body, or the whole of Install's own box. */
 function boxText(modal: { props: Record<string, unknown> }): string {
   const host = document.createElement("div");
   document.body.appendChild(host);
-  return render(modal.props.body as React.ReactElement, { container: host }).container.textContent ?? "";
+  const drawn = (modal.props.body as React.ReactElement | undefined) ?? (modal as unknown as React.ReactElement);
+  return render(drawn, { container: host }).container.textContent ?? "";
 }
 
 async function pressInstall() {
@@ -113,6 +116,15 @@ describe("Install Ollama with Internet downloads off (F10)", () => {
     expect(screen.queryByText(FAILED_LINE)).toBeNull();
   });
 
+  it("the box stays as it was: the question, then one line a site, with Cancel said to install nothing", async () => {
+    bridge(false);
+    drawOnDeck();
+    await pressInstall();
+    const text = boxText(hoisted.modals[0]);
+    expect(text).toContain("About 6.9 GB in all:");
+    expect(text).toContain("ollama.com, github.com, githubusercontent.com · Ollama · about 1.5 GB");
+  });
+
   it("Turn on and download runs the install", async () => {
     bridge(false);
     drawOnDeck();
@@ -129,8 +141,7 @@ describe("The words around the install (F13)", () => {
     drawOnDeck();
     await pressInstall();
     const text = boxText(hoisted.modals[0]);
-    // The short box (plan 107, board 6 tab 9): one line a site, "sites · what · size".
-    const ollama = text.indexOf("ollama.com, github.com, githubusercontent.com · Ollama");
+    const ollama = text.indexOf("ollama.com, github.com, githubusercontent.com");
     const registry = text.indexOf("registry.ollama.ai, cloudflarestorage.com · the models");
     const speech = text.indexOf("huggingface.co · speech models");
     expect(ollama).toBeGreaterThanOrEqual(0);
@@ -142,11 +153,11 @@ describe("The words around the install (F13)", () => {
     expect(text).toContain("The voice engine downloads even with microphone permission off.");
   });
 
-  it("with downloads on, Cancel is said to install Ollama only", async () => {
+  it("with downloads on, the box no longer says Cancel installs Ollama only", async () => {
     bridge(true);
     drawOnDeck();
     await pressInstall();
-    expect(boxText(hoisted.modals[0])).toContain("Cancel or B installs Ollama only.");
+    expect(boxText(hoisted.modals[0])).not.toContain("Cancel or B");
   });
 
   it("with downloads off, the box says Cancel installs nothing and never 'Ollama only'", async () => {
@@ -171,7 +182,10 @@ describe("The words around the install (F13)", () => {
     drawOnDeck();
     await screen.findByText(NOT_INSTALLED);
     await pressInstall();
-    (hoisted.modals[0].props.onAction as () => void)();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const box = render(hoisted.modals[0] as unknown as React.ReactElement, { container: host });
+    await act(async () => void fireEvent.click(box.getByText("Install")));
     await later(50);
     installed = true;
     setupPhase = "done";

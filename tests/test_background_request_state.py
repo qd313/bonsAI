@@ -312,6 +312,8 @@ class TestPartialStreamSnapshot(unittest.TestCase):
                 # Plan 57: the model's own thinking, live.
                 "reasoning_partial",
                 "reasoning_seconds",
+                # Plan 118: that thinking's newest whole lines, for the line under the question.
+                "reasoning_newest",
                 # Plan 58 phase 1: published before the model call, same reason as asked_entity.
                 "kb_attached_notes",
                 # Plan 117: what the lines between the question and the answer say, before the first word.
@@ -331,6 +333,7 @@ class TestPartialStreamSnapshot(unittest.TestCase):
         self.assertEqual(snap["last_flush_monotonic"], 0.0)
         self.assertIsNone(snap["reasoning_partial"])
         self.assertIsNone(snap["reasoning_seconds"])
+        self.assertIsNone(snap["reasoning_newest"])
         self.assertEqual(snap["kb_attached_notes"], [])
         self.assertIsNone(snap["thinking_phase_key"])
 

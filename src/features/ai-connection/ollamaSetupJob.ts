@@ -28,7 +28,11 @@ import { sitesLine } from "../downloads/siteLine";
 import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
-import { LOCAL_OLLAMA_SETUP_PROFILE_REPAIR, LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
+import {
+  LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
+  LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
+} from "./OllamaWhereAiRunsSection.constants";
 import type { DeckAiState } from "./deckAiState";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 
@@ -83,14 +87,15 @@ function leftOutOf(st: LocalOllamaSetupStatus): StarterLeftOut[] {
 /**
  * Every site an Ollama install or update reaches: ollama.com, github.com, githubusercontent.com (where github hands the program
  * file), registry.ollama.ai and cloudflarestorage.com (where the registry hands the model files). The same five are named in
- * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. A repair pulls no model and names the first three only.
+ * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. A repair and an Ollama-only install pull no model and
+ * name the first three only.
  * The status does not say a run pulls only models, so every other kind names all five; sitesLine ends "and N more" rather
  * than leave a name out silently.
  */
 const OLLAMA_RUN_SITES = [...OLLAMA_PROGRAM_SITES.split(", "), ...OLLAMA_REGISTRY_SITES.split(", ")];
 
 function sitesOf(st: LocalOllamaSetupStatus, kind: RunKind): string {
-  if (kind === "repair") return sitesLine(OLLAMA_PROGRAM_SITES.split(", "));
+  if (kind === "repair" || st.profile === LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY) return sitesLine(OLLAMA_PROGRAM_SITES.split(", "));
   const ollama = OLLAMA_RUN_SITES;
   if (kind !== "setup" || leftOutOf(st).includes("voice")) return sitesLine(ollama);
   /* The voice build adds its image's site and its two Ubuntu servers (one "ubuntu.com" here; downloadSites.ts names
@@ -164,7 +169,7 @@ export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before:
   lastStatus = st;
   if (st?.phase === "running") {
     if (!runningJob(OLLAMA_SETUP_JOB)) {
-      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : st.profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : before === "missing" ? "install" : "update";
+      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : st.profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : st.profile === LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY || before === "missing" ? "install" : "update";
     }
     publishJob(OLLAMA_SETUP_JOB, ollamaSetupFace(st, kind), cancelOllamaSetup);
   } else {
@@ -178,7 +183,7 @@ export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before:
  * has one name. Install and Update run the same profile, so which it was is what the run's card was drawn as.
  */
 export function setupFinishedTitle(profile: string | undefined): string {
-  const run = profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : kind === "install" ? "install" : "update";
+  const run = profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : profile === LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY || kind === "install" ? "install" : "update";
   return `${TITLES[run][2]} finished`;
 }
 

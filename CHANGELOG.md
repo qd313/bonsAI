@@ -114,7 +114,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 
 **Hidden words and spoilers**
 
-- Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written. A hidden part on step 10 of a list, or in a bullet inside a bullet, ends where it should, and none opens for a name that stands further down.
+- Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written. A hidden part on step 10 of a list, or in a bullet inside a bullet, ends where it should. One whose end the AI forgot or stuck to a word no longer opens because the answer names your boss further down.
 - A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
 - Asking about a place no longer gives away the boss who lives there, and a boss you have not named is hidden in the step list too.
 - bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.
@@ -157,6 +157,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - After you close and reopen Quick Access, the menus at the question box and the Accent menu work, and the highlight shows again on sliders, opened reasoning, "Sum up", underlined words and covers.
 - Down after Ask goes to Stop, one Left in the Session box no longer throws you out of bonsAI, and "Which step goes wrong?" is easier to walk.
 - The white frame goes with a question when you open it, and bonsAI now tries to keep the last lines of the opened thinking above "Show details".
+- Going up through an answer with an underlined word above a hidden part no longer goes round in a circle.
 - Opening or closing the newest question with A no longer loses the highlight, and opening it shows the start of its answer.
 - A long note under "From the notes" can be read to its end with the D-pad.
 - The Accent menu no longer throws the Settings page to the top.

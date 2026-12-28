@@ -31,7 +31,7 @@ _MOST_WORDS = 24
 _WORDS = frozenset(
     "which what who whats whos boss bosses list name names show give tell are there the all every each this game "
     "first next after how many they them their does have comes come called fight face meet beat optional complete "
-    "full main order please can could you".split()
+    "full main other order should any please can could you".split()
 )
 # Real words one letter away from one of those: left as typed.
 _REAL = frozenset(
@@ -39,12 +39,12 @@ _REAL = frozenset(
     "were why now new same came gate give live five wave has had shop slow snow tall call fall ball hall wall will "
     "well sell best test rest nest net one not far for from its her his him she some any off too two hey".split()
 )
-_SLIPS = {"teh": "the", "hte": "the", "wat": "what", "wht": "what", "ar": "are", "r": "are", "u": "you", "al": "all"}
+_SLIPS = {"ther": "there", "teh": "the", "hte": "the", "wat": "what", "wht": "what", "ar": "are", "r": "are", "u": "you", "al": "all"}
 
 _GAME = r"(?:this game|the game|zzgame)"
 _IN_GAME = rf"(?: (?:in|of|from|for|on) (?:{_GAME}|it))?"
 _THE = r"(?:(?:all )?(?:of )?(?:the )?)"
-_KIND = r"(?:(?:optional|main) )?"
+_KIND = r"(?:(?:optional|main|other) )?"
 _NOUN = (
     rf"(?:{_THE}(?:zzgame )?{_KIND}bosses(?: names?)?|{_THE}boss names?|(?:every|each) boss(?: name)?|"
     rf"(?:a |the )?(?:full |complete |whole )?(?:list|names?) of (?:{_THE}{_KIND}bosses|(?:every|each) boss)|"
@@ -57,12 +57,14 @@ _SHAPES = tuple(
     re.compile(shape)
     for shape in (
         rf"(?:(?:list|name|show|give|tell)(?: me| us)? )?{_NOUN}{_IN_GAME}",
-        rf"(?:which|what) (?:optional )?bosses (?:are there|are optional|are|exist|are there to (?:fight|beat)|"
+        rf"(?:which|what) {_KIND}bosses (?:are there|are optional|are|exist|are there to (?:fight|beat)|"
         rf"does (?:{_GAME}|it) have|there are|(?:do|will|can) {_I} (?:have to |need to |got to )?(?:fight|face|meet|beat)|"
         rf"are there){_IN_GAME}(?: there)?",
-        rf"(?:which|what) (?:optional )?bosses (?:are )?in {_GAME}",
+        rf"(?:which|what) {_KIND}bosses (?:are )?in {_GAME}",
         rf"(?:who|what|which) are {_THE}(?:zzgame )?{_KIND}bosses(?: names| called)?{_IN_GAME}",
-        rf"(?:{_ASK} )?(?:the )?(?:order of {_THE}bosses|boss order){_IN_GAME}",
+        rf"(?:(?:give|show|tell)(?: me| us)? )?(?:{_ASK} )?(?:the )?(?:order of {_THE}bosses|boss order){_IN_GAME}",
+        rf"which boss (?:should|do) {_I} fight first{_IN_GAME}",
+        rf"(?:are there )?any (?:other )?bosses{_IN_GAME}",
         rf"(?:what|who) are the names of {_THE}bosses{_IN_GAME}",
         rf"tell(?: me| us)? (?:who|what|which) {_THE}bosses (?:are|there are){_IN_GAME}",
         rf"how many bosses(?: are there| are in {_GAME}| does (?:{_GAME}|it) have)?{_IN_GAME} and "
@@ -164,4 +166,5 @@ def asks_for_the_boss_list(question: str, game_titles: Iterable[str] = (), boss_
     words = _asked_first([_mended(word) for word in said.split()])
     said = " ".join(_with_the_boss_after(words, boss_names))
     said = _TRAILING.sub("", _LEADING.sub("", said))
-    return any(shape.fullmatch(said) for shape in _SHAPES)
+    # The word alone asks for nothing in particular.
+    return said not in ("bosses", "the bosses") and any(shape.fullmatch(said) for shape in _SHAPES)

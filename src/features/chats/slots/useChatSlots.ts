@@ -34,7 +34,6 @@ import {
   keepChatTitle,
   listChatSlots,
   renameChatSlot,
-  type ChatMemorySummary,
   type ChatSlot,
   type ChatSlotSummary,
 } from "./chatSlotsApi";
@@ -45,22 +44,15 @@ import {
   turnsAfterSummary,
   type ChatListRow,
 } from "../sum-up/chatSumUpModel";
+import { NO_CHAT_MEMORY, rowsWithOpenChatSumUp, type OpenChatMemory } from "../sum-up/openChatSumUpRow";
 import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { chatListToStartWith, keepChatList } from "./keptChatList";
+import { leaveUnsavedChat, noteNewChatNotSaved, screenHoldsUnsaved } from "./chatNotSaved";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
 import { noteQuestionPictures } from "../../ask/flow/questionPictures";
-
-type OpenChatMemory = {
-  slotId: string | null;
-  summary: ChatMemorySummary | null;
-  canSumUp: boolean;
-  questionsAfterSummary: number;
-};
-
-const NO_CHAT_MEMORY: OpenChatMemory = { slotId: null, summary: null, canSumUp: false, questionsAfterSummary: 0 };
 
 /**
  * What a caller that picks a chat FROM the new-chat spot hands to `selectSlot`: the chat underneath
@@ -211,6 +203,8 @@ export function useChatSlots({
    */
   const setActiveSlot = useCallback(
     (id: string | null) => {
+      /* No chat, or another one, takes the screen. The panel coming back to its own chat is neither. */
+      if (id === null || id !== activeSlotIdRef.current) leaveUnsavedChat();
       activeSlotIdRef.current = id;
       saveActiveChatSlotId(id);
       patchPendingSessionActiveSlot(id);
@@ -225,14 +219,17 @@ export function useChatSlots({
    * keeps the mapper honest about where the guess comes from.
    */
   const applySlotTranscript = useCallback(
-    (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "") => {
+    (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "", keepLive = false) => {
       const { collapsed, pendingQuestion, pendingPictures } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
       if (pendingQuestion) noteQuestionPictures(pendingPictures, pendingQuestion);
       /* A pending question counts: a slot whose first answer is still being written is in use. */
       activeSlotTurnCountRef.current = collapsed.length + (pendingQuestion ? 1 : 0);
-      setAskThreadCollapsed(collapsed);
-      setAskThreadDisplayQuestion(pendingQuestion ?? "");
-      setExpandedTurnKey(pendingQuestion ? "live" : collapsed.length > 0 ? collapsed[collapsed.length - 1]!.id : "live");
+      /* `keepLive`: some of what is shown is in no file, so the file's rows never take rows away, and the live
+         question and answer stay under them. */
+      setAskThreadCollapsed(keepLive ? (shown) => (shown.length > collapsed.length ? shown : collapsed) : collapsed);
+      const pending = pendingQuestion ?? "";
+      setAskThreadDisplayQuestion(keepLive ? (live) => live || pending : pending);
+      setExpandedTurnKey(keepLive || pendingQuestion || !collapsed.length ? "live" : collapsed[collapsed.length - 1]!.id);
       return { collapsed, pendingQuestion };
     },
     [setAskThreadCollapsed, setAskThreadDisplayQuestion, setExpandedTurnKey],
@@ -314,6 +311,8 @@ export function useChatSlots({
      */
     void refreshSummaries();
     const sid = activeSlotIdRef.current;
+    /* Words no file holds: the screen is the only place they are, so nothing is read over them. */
+    if (screenHoldsUnsaved(sid)) return;
     if (!sid) {
       activeSlotTurnCountRef.current = -1;
       setAskThreadCollapsed([]);
@@ -339,13 +338,15 @@ export function useChatSlots({
    */
   const presentSlot = useCallback(
     (slot: ChatSlot, slotId: string) => {
+      const keepLive = screenHoldsUnsaved(slotId);
       const { collapsed, pendingQuestion } = applySlotTranscript(
         slot.turns,
         slot.origin_app_id ?? "",
         slot.origin_app_name ?? "",
+        keepLive,
       );
       applySlotMemory(slot);
-      if (!pendingQuestion && activeSlotIdRef.current === slotId && newestSavedAnswerIsFinished(slot.turns)) {
+      if (!keepLive && !pendingQuestion && activeSlotIdRef.current === slotId && newestSavedAnswerIsFinished(slot.turns)) {
         const exchange = lastExchangeFromSavedTurn(collapsed[collapsed.length - 1]);
         if (exchange) restoreLastExchange?.(exchange);
       }
@@ -565,11 +566,20 @@ export function useChatSlots({
         return existing;
       }
       const running = Router.MainRunningApp;
-      const slot = await createChatSlot({
-        originAppId: running?.appid?.toString() ?? "",
-        appName: running?.display_name ?? "",
-        firstQuestion: question,
-      });
+      let slot: ChatSlot | null;
+      try {
+        slot = await createChatSlot({
+          originAppId: running?.appid?.toString() ?? "",
+          appName: running?.display_name ?? "",
+          firstQuestion: question,
+          keepUnsaved: screenHoldsUnsaved(null) || undefined,
+        });
+      } catch (e) {
+        /* Storage full, chat folder locked: the question is still asked, and the person is told. */
+        unsavedAskOnScreenRef.current = true;
+        noteNewChatNotSaved(e);
+        return null;
+      }
       if (!slot) {
         /*
          * No new chat is not always a failure: at ten chats the back end refuses, and a
@@ -605,35 +615,16 @@ export function useChatSlots({
     [clearJustSummedUp, refreshSummaries, setActiveSlot],
   );
 
-  /*
-   * The open chat's summary and the button's job ride on that chat's own row of the list: the list
-   * is already handed all the way to the Main tab, and no new value may be.
-   */
-  const rows = useMemo<ChatListRow[]>(() => {
-    if (!activeSlotId) return summaries;
-    const memory = chatMemory.slotId === activeSlotId ? chatMemory : { ...NO_CHAT_MEMORY, slotId: activeSlotId };
-    return summaries.map((row) =>
-      row.id !== activeSlotId
-        ? row
-        : {
-            ...row,
-            sumUp: {
-              summary: memory.summary,
-              canSumUp: memory.canSumUp,
-              questionsAfterSummary: memory.questionsAfterSummary,
-              summingUp: runningSlotId === activeSlotId,
-              summingUpSeconds: runningSlotId === activeSlotId ? sumUpSeconds : null,
-              justSummedUp,
-              otherJobRunning: runningSlotId != null && runningSlotId !== activeSlotId,
-              startSumUp: () => startSumUpJob(activeSlotId, ollamaPcIp),
-              stopSumUp: stopSumUpJob,
-              renameToSuggestedTitle: (title: string) =>
-                void renameSlot(activeSlotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
-              keepTitle: () => void keepSlotTitle(activeSlotId),
-            },
-          },
-    );
-  }, [
+  const rows = useMemo<ChatListRow[]>(() => rowsWithOpenChatSumUp(summaries, activeSlotId, chatMemory, {
+    runningSlotId,
+    seconds: sumUpSeconds,
+    justSummedUp,
+    start: (slotId) => startSumUpJob(slotId, ollamaPcIp),
+    stop: stopSumUpJob,
+    rename: (slotId, title) =>
+      void renameSlot(slotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
+    keepTitle: (slotId) => void keepSlotTitle(slotId),
+  }), [
     activeSlotId,
     chatMemory,
     justSummedUp,

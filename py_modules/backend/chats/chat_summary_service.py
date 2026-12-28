@@ -561,7 +561,11 @@ async def decide_and_write_chat_summary(
     if outcome.status == "written" and outcome.summary is not None:
         # Saved only now that the call has actually returned -- a Stop above already left the
         # chat untouched, and nothing before this point could have saved early.
-        await chat_turn_recorder.save_chat_summary(plugin, chat_id, outcome.summary)
+        try:
+            await chat_turn_recorder.save_chat_summary(plugin, chat_id, outcome.summary)
+        except Exception:  # a full disk must not cost the answer, which still reads the new notes
+            logger.exception("chat summary written but not saved")
+            return turns, outcome.summary, failed_mark(""), False
         return turns, outcome.summary, "written", False
     logger.warning(
         "ask_ollama: chat summary %s -- answering with today's memory instead (%s: %s)",

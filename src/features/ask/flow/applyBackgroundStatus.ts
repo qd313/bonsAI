@@ -93,6 +93,7 @@ import { readAnswerWay } from "./answerWay";
 import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 import { isListedChat } from "../../chats/slots/keptChatList";
+import { followUnsavedChat } from "../../chats/slots/chatNotSaved";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -279,7 +280,9 @@ export function applyBackgroundStatus(
    * refused. Only when the hook was given the chat pointer at all.
    */
   if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow && !isListedChat(payloadSlotId)) return;
-  const paintsForeignSlot = Boolean(
+  /* A chat that could not be saved has no id, so it says for itself when its new chat has been left. */
+  const leftUnsaved = followUnsavedChat(status, args.activeSlotIdRef ? activeSlotIdNow : undefined);
+  const paintsForeignSlot = leftUnsaved || Boolean(
     payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
 

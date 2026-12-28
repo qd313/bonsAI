@@ -17,6 +17,8 @@ service it already calls. Recording a turn *into* an already-open chat while a q
 answered is a different job from the five calls that list, open, start, delete and rename
 a chat from outside one -- those stay in `chat_slot_rpc.py`.
 
+A question or answer the disk refuses raises, and is kept (unsaved_turns.py) to go in before the next one.
+
 Does not: Own the on-disk shape of a chat slot or the list/open/start/delete/rename calls
 -- both are `chat_slot_service.py` and `chat_slot_rpc.py`. Does not decide *whether* a
 question belongs to a chat; the caller has already resolved that before calling here.
@@ -27,6 +29,7 @@ from typing import Any, Optional
 
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, summary_mark_of_a_stopped_answer
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
+from backend.chats import unsaved_turns
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
     ensure_slot as chat_ensure_slot,
@@ -68,8 +71,8 @@ async def record_user_turn(
     app_name: str,
     display_question: str = "",
 ) -> None:
-    sid = str(slot_id or "").strip()
-    if not sid or not str(question or "").strip():
+    sid = str(slot_id or "").strip()  # "" for a new chat that could not be made: held, not written
+    if not str(question or "").strip():
         return
     settings_dir = self._chat_slots_settings_dir()
     refs = [
@@ -82,10 +85,10 @@ async def record_user_turn(
         if isinstance(a, dict) and str(a.get("path", "") or "").strip()
     ]
 
-    def _run() -> None:
+    def _run(chat_id: str) -> None:
         chat_ensure_slot(
             settings_dir,
-            sid,
+            chat_id,
             origin_app_id=app_id,
             first_question=question,
             app_name=app_name,
@@ -93,7 +96,7 @@ async def record_user_turn(
         )
         chat_append_turn(
             settings_dir,
-            sid,
+            chat_id,
             role="user",
             text=question,
             request_id=request_id,
@@ -104,8 +107,7 @@ async def record_user_turn(
             logger=logger,
         )
 
-    async with self._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+    await unsaved_turns.write_in_order(self, sid, _run)
 
 
 def reasoning_payload_for_chat_slot(result: dict) -> Optional[dict]:
@@ -143,17 +145,17 @@ async def record_assistant_turn(
     rest_missing: Optional[str] = None,
 ) -> str:
     """Save an answer into its chat and give back the answer's id there. "" when it is not in the saved
-    chat: an empty answer, no chat, or a chat that is gone. A write that fails raises."""
+    chat: an empty answer, no chat (held, as its question is), or a chat that is gone. A write that fails raises."""
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
-    if not sid or not body:
+    if not body:
         return ""
     settings_dir = self._chat_slots_settings_dir()
 
-    def _run() -> str:
+    def _run(chat_id: str) -> str:
         saved = chat_append_turn(
             settings_dir,
-            sid,
+            chat_id,
             role="assistant",
             text=body,
             transparency=transparency,
@@ -173,8 +175,7 @@ async def record_assistant_turn(
         )
         return str(saved["turns"][-1]["id"]) if saved is not None else ""
 
-    async with self._chat_slots_store_lock:
-        return await asyncio.to_thread(_run)
+    return await unsaved_turns.write_in_order(self, sid, _run)
 
 
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
@@ -183,12 +184,13 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     cancelled.", with what "Show details" holds for those words. Call it under ``_background_lock`` *before* the clear resets the waiting state:
     once that state is idle, neither Stop's own save nor the answer task's save runs, and the chat
     on disk ends on a question with no answer. ``None`` when nothing is waiting in a chat."""
+    unsaved_turns.drop_new_chat(plugin)  # Clear empties the screen, so a new chat with no file is left
     state = plugin._background_state
     rid = state.get("request_id")
     if state.get("status") != "pending" or not isinstance(rid, int):
         return None
     slot_id = plugin._chat_slot_by_request.pop(rid, None)
-    if slot_id is None:
+    if not slot_id:
         return None
     note_model_at_stop(plugin)  # the clear stops the AI only after this, so the model is still named
     words = plugin._cancelled_response_text(rid, "")
@@ -211,7 +213,10 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
 async def save_answer_a_clear_stopped(plugin, stopped: Optional[dict]) -> None:
     """Write what ``take_answer_a_clear_will_stop`` kept into its chat, once the answer is stopped."""
     if stopped:
-        await record_assistant_turn(plugin, **stopped)
+        try:
+            await record_assistant_turn(plugin, **stopped)
+        except Exception:  # Clear must still finish; the answer is held for the chat's next question
+            logger.exception("chat_slots: the answer a clear stopped could not be saved")
 
 
 async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> None:
@@ -232,7 +237,8 @@ async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> No
 
 async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> None:
     """Set a chat's own remembered follow-up subject. Same blank-slot-id guard
-    as ``save_chat_summary`` above."""
+    as ``save_chat_summary`` above. A write that fails is only logged: it is made while a question is being
+    answered, and the subject is kept in memory all the same."""
     sid = str(slot_id or "").strip()
     if not sid:
         return
@@ -241,5 +247,8 @@ async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> No
     def _run() -> None:
         chat_save_slot_subject(settings_dir, sid, subject, logger=logger)
 
-    async with plugin._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+    try:
+        async with plugin._chat_slots_store_lock:
+            await asyncio.to_thread(_run)
+    except (OSError, RuntimeError):
+        logger.exception("chat_slots: the chat's subject could not be saved")

@@ -162,6 +162,96 @@
       "finished": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal. Go right.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench."
     }
   ],
+  "words_behind_a_one_line_cover": [
+    {
+      "name": "a sentence behind a cover written on one line",
+      "written": "Go left.\n\nLook: ```bonsai-spoiler The boss is your father.``` Then heal up.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Look:",
+        "Then heal up."
+      ],
+      "finished": "Go left.\n\nLook: ```bonsai-spoiler The boss is your father.```\nThen heal up.\n\nThen rest at the bench."
+    },
+    {
+      "name": "the same behind a list number",
+      "written": "Go left.\n\n1. ```bonsai-spoiler The boss is your father.``` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\n1. ```bonsai-spoiler The boss is your father.```\nThen heal.\n\nThen rest at the bench."
+    },
+    {
+      "name": "the same behind a bullet",
+      "written": "Go left.\n\n- ```bonsai-spoiler The boss is your father.``` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\n- ```bonsai-spoiler The boss is your father.```\nThen heal.\n\nThen rest at the bench."
+    },
+    {
+      "name": "the same behind a quote mark",
+      "written": "Go left.\n\n> ```bonsai-spoiler The boss is your father.``` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\n> ```bonsai-spoiler The boss is your father.```\nThen heal.\n\nThen rest at the bench."
+    },
+    {
+      "name": "two covers on one line with nothing between them",
+      "written": "Go left.\n\n```bonsai-spoiler The boss is your father.``` ```bonsai-spoiler The boss is your father.``` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\n```bonsai-spoiler The boss is your father.``` ```bonsai-spoiler The boss is your father.```\nThen heal.\n\nThen rest at the bench."
+    },
+    {
+      "name": "a longer mark on one line",
+      "written": "Go left.\n\nLook: ````bonsai-spoiler The boss is your father.```` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Look:",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\nLook: ````bonsai-spoiler The boss is your father.````\nThen heal.\n\nThen rest at the bench."
+    },
+    {
+      "name": "bold round a one-line cover and what follows",
+      "written": "Go left.\n\n**```bonsai-spoiler The boss is your father.``` Then heal.**\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ],
+      "finished": "Go left.\n\n**```bonsai-spoiler The boss is your father.```\n**Then heal.**\n\nThen rest at the bench."
+    }
+  ],
+  "words_behind_two_covers_on_one_line": {
+    "about": "Kept apart: a second cover on the line stands inside the first one in the live text, which the other checks of this file read more strictly than the screen does. Read by tests/test_words_behind_a_one_line_cover.py and coversBesideBrokenMarks.test.tsx.",
+    "cases": [
+      {
+        "name": "two covers on one line, a sentence behind each",
+        "written": "Go left.\n\n```bonsai-spoiler The boss is your father.``` Then heal. ```bonsai-spoiler The boss is your father.``` Then dodge.\n\nThen rest at the bench.",
+        "shown": [
+          "Go left.",
+          "Then rest at the bench.",
+          "Then heal.",
+          "Then dodge."
+        ],
+        "finished": "Go left.\n\n```bonsai-spoiler The boss is your father.```\nThen heal. ```bonsai-spoiler The boss is your father.```\nThen dodge.\n\nThen rest at the bench."
+      }
+    ]
+  },
   "cover_in_a_list": [
     {
       "name": "a cover on step 10, its end mark where the step's words start",

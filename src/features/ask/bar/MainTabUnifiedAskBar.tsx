@@ -467,8 +467,10 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         overflow: askModeMenuOpen || attachMenuOpen ? "visible" : undefined,
       }}
     >
-      {showAiCharacterChrome ? (
-        <div className="bonsai-unified-input-text-row">
+      {/* The same two frames with a character and without: a box drawn in another one is a new box, and the
+          highlight on the old one is gone. */}
+      <div className={showAiCharacterChrome ? "bonsai-unified-input-text-row" : undefined}>
+        {showAiCharacterChrome ? (
           <div
             className="bonsai-ai-character-avatar-slot"
             onKeyDownCapture={(ev) => {
@@ -542,13 +544,11 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
               </div>
             ) : null}
           </div>
-          <div className="bonsai-unified-input-text-box">
-            {unifiedTextFieldBody}
-          </div>
+        ) : null}
+        <div className={showAiCharacterChrome ? "bonsai-unified-input-text-box" : "bonsai-unified-input-text-plain"}>
+          {unifiedTextFieldBody}
         </div>
-      ) : (
-        unifiedTextFieldBody
-      )}
+      </div>
       <div
         ref={attachActionHostRef}
         className="bonsai-unified-input-bottom-actions"

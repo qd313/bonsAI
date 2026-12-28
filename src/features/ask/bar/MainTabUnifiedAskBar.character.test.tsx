@@ -2,6 +2,8 @@
  * Title: Between the paperclip and the character picture, with the page's focus and without it
  * Purpose: With a character answering, its picture stands at the left of the question box, over the paperclip. Up from the
  *          paperclip goes to it, Down comes back, and Right goes on to the box. Every press must move Steam's ring.
+ *          Turning a character on or off keeps the box itself, and the highlight on it: asked for with "answer as a
+ *          character", it happens while the box holds the highlight.
  * Used for: focusAiCharacterAvatar in useMainTabAskBarFocus.ts, and the paperclip's Up in MainTabUnifiedAskBar.tsx.
  * Solves: The page is lostFocusPanel.tsx's, where a plain focus() moves nothing while the page lacks the browser's focus.
  *         A Decky Button here keeps no Up or Down, as on the Deck (docs/focus-graph.md, rule 3).
@@ -37,15 +39,16 @@ const STOPS = {
 };
 const ringOn = () => Object.entries(STOPS).find(([, selector]) => stop(selector) === page.ring())?.[0] ?? "something else";
 
-function mount() {
+function mount(aiCharacterPadClass = true) {
   const ref = () => ({ current: null });
   const props = {
     fullBleedRowStyle: {}, presetCarouselHostRef: ref(), unifiedInputHostRef: ref(), unifiedInputFieldLayerRef: ref(),
     unifiedInputMeasureRef: ref(), attachActionHostRef: ref(), askBarHostRef: ref(), unifiedInputSurfacePx: 60, unifiedInput: "",
-    usesNativeMultilineField: true, aiCharacterPadClass: "bonsai-pad", aiCharacterAvatarPresetId: "random", onOpenCharacterPicker: () => {},
+    usesNativeMultilineField: true, aiCharacterPadClass, aiCharacterAvatarPresetId: "random", onOpenCharacterPicker: () => {},
     answerMenu: { control: "auto", onPick: () => {} }, setSelectedAttachment: () => {}, setUnifiedInput: () => {}, setIsUnifiedInputFocused: () => {}, mediaError: "",
   } as unknown as React.ComponentProps<typeof MainTabUnifiedAskBar>;
-  render(<MainTabUnifiedAskBar {...props} />, { container: page.host });
+  const { rerender } = render(<MainTabUnifiedAskBar {...props} />, { container: page.host });
+  return (pad: boolean) => rerender(<MainTabUnifiedAskBar {...props} aiCharacterPadClass={pad} />);
 }
 
 /** A press; Steam's own step from here leaves the panel, so a press nobody claims is a press that moved nothing. */
@@ -78,5 +81,18 @@ describe.each([
       "picture", "paperclip", "picture", "box",
     ]);
     expect(page.active()).toBe(page.ring());
+  });
+
+  it("the highlight stays on the box when a character comes and when it goes", () => {
+    const withPad = mount(false);
+    const box = stop(STOPS.box);
+    act(() => page.steamMove(box));
+    page.setFocused(focused);
+    for (const pad of [true, false]) {
+      act(() => withPad(pad));
+      expect(Boolean(stop(STOPS.picture))).toBe(pad);
+      expect(stop(STOPS.box), "the same box, not a new one").toBe(box);
+      expect(ringOn()).toBe("box");
+    }
   });
 });

@@ -81,13 +81,13 @@ export function buildSection5Section(): string {
           Same declarations without :has(), so the fix does not depend on it. An unsupported :has()
           invalidates the whole selector list above and CEF drops that rule silently.
 
-          These reach the wrapper by position instead: direct child of the field layer (plain
-          layout) or of .bonsai-unified-input-text-box (AI character layout). The popovers are
+          These reach the wrapper by position instead: direct child of .bonsai-unified-input-text-plain
+          (plain layout) or of .bonsai-unified-input-text-box (AI character layout). The popovers are
           excluded either way — .bonsai-ask-mode-menu-floater / .bonsai-attach-menu-floater are the
           direct children there, and their own .Panel.Focusable sits a level deeper inside them.
         */
-        .bonsai-scope .bonsai-unified-input-host > div > .Panel.Focusable,
-        .bonsai-scope .bonsai-unified-input-host > div > .Panel.Focusable > div,
+        .bonsai-scope .bonsai-unified-input-text-plain > .Panel.Focusable,
+        .bonsai-scope .bonsai-unified-input-text-plain > .Panel.Focusable > div,
         .bonsai-scope .bonsai-unified-input-text-box > .Panel.Focusable,
         .bonsai-scope .bonsai-unified-input-text-box > .Panel.Focusable > div {
           width: 100% !important;

@@ -493,6 +493,7 @@ class GatedSession:
 
     events: list[str] = []
     gate = threading.Event()
+    ended = threading.Event()
 
     def __init__(self, *_a, **_k) -> None:
         pass
@@ -505,10 +506,11 @@ class GatedSession:
         GatedSession.events.append("stop begins")
         GatedSession.gate.wait(30)
         GatedSession.events.append("stop ends")
+        GatedSession.ended.set()
         return {"stopped": True, "finalized_transcript": "final", "status": "stopped"}
 
     def force_stop(self) -> None:
-        GatedSession.gate.wait(30)
+        GatedSession.ended.wait(30)  # as the real one: it waits for the stop under way to be over
 
     def status(self) -> dict:
         return {"recording": False, "status": "finishing"}
@@ -529,8 +531,9 @@ class StartWaitsForStopTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
         self.plugin._persist_input_transparency = mock.AsyncMock()
         self._write_settings({"capabilities": {"microphone_access": True}, "voice_stt_model": "tiny.en"})
         GatedSession.events = []
-        GatedSession.gate = threading.Event()
+        GatedSession.gate, GatedSession.ended = threading.Event(), threading.Event()
         self.addCleanup(GatedSession.gate.set)
+        self.addCleanup(GatedSession.ended.set)
 
     async def test_a_start_during_finishing_waits_for_the_stop_to_end(self) -> None:
         ready = {"binary_ready": True, "model_ready": True}

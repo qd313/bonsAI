@@ -152,11 +152,25 @@ class StandInAsk(PluginSettingsFileMixin):
             while not any("now saying nothing" in line for line in server.lines):
                 self.assertLess(time.monotonic(), until, server.lines)
                 await asyncio.sleep(0.02)
-            await asyncio.sleep(1.0)  # the words are on the wire; give the plugin time to read them
+            await self._until_the_words_are_in(replies[-1]["words"])
             await self.plugin.abort_background_game_ai()
         done, _pending = await asyncio.wait([task], timeout=60)
         self.assertTrue(done, "the Ask did not end")
         return await self.plugin.get_background_game_ai_status()
+
+    async def _until_the_words_are_in(self, words: str) -> None:
+        """The words are on the wire. Wait until the plugin has read them, however busy the PC is: the first plain
+        line of the last reply is on screen (or never will be, 8 seconds on), and for a second nothing new came."""
+        lines = [line.strip() for line in words.split("\n")]
+        first = next((line for line in lines if len(line) > 3 and line[0] not in "`~<{"), "")
+        began = time.monotonic()
+        while first and time.monotonic() - began < 8 and not any(first in frame for frame in self.frames):
+            await asyncio.sleep(0.02)
+        seen, since = len(self.frames), time.monotonic()
+        while time.monotonic() - since < 1.0:
+            await asyncio.sleep(0.05)
+            if len(self.frames) != seen:
+                seen, since = len(self.frames), time.monotonic()
 
     def shown(self, state: dict) -> str:
         """The answer on screen, which the saved chat must hold too."""

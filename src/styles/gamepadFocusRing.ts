@@ -111,7 +111,10 @@ export function buildGamepadFocusRingStylesheet(): string {
            instead). Needed because with its own fill a button never shows Steam's white focus
            fill, so without this rule the ring on Cancel would be invisible. */
         .bonsai-scope button.bonsai-settings-focus-btn.gpfocus,
-        .bonsai-scope button.bonsai-settings-focus-btn:focus-visible {
+        .bonsai-scope button.bonsai-settings-focus-btn:focus-visible,
+        /* A popup button whose Steam frame is off because it moves under the highlight (the Install box's
+           "Starter models" row), should Steam mark the layer around the button rather than the button. */
+        .bonsai-scope .bonsai-own-frame.gpfocus {
           outline: 2px solid rgba(255, 255, 255, 0.88) !important;
           outline-offset: 2px !important;
           box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45) !important;

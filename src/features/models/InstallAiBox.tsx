@@ -120,6 +120,8 @@ export function InstallAiBox({
         stop={rowStop}
         look="row"
         rowStyle={wideRow}
+        /* Unticking makes the box shorter, so the row moves under the highlight. */
+        ownFrame
         ariaLabel="Starter models"
         ariaChecked={starter}
         onPress={() => setStarter((on) => !on)}

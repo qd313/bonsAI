@@ -333,6 +333,9 @@ What Install downloads                  about 6.9 GB in all
   nodes, so they work with the page's focus gone.
 - **The words never scroll** here (Up and Down move the ring), so the box has to fit as it is: the gaps are drawn
   closer when the "Left out" line is in it. **Cancel and B start nothing**, and nothing is saved.
+- **The Starter models row draws its own white frame, and Steam's is off** (`ownFrame` on `PopupButton`). *Why:*
+  unticking makes the box shorter, and Steam's frame stayed where the row had been (plan 118, 2026-12-28). The buttons of
+  the line about a setting (`AskSettingLine.tsx`) do the same: "Change it" moves them. The rule is in section 4.
 - **Pinned by** `InstallAiBox.walk.test.tsx` (focus there and lost), `InstallAiBox.fit.test.tsx` and
   `OllamaWhereAiRunsSection.starterOffer.test.tsx`.
 
@@ -505,6 +508,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Steam's is off** (`noFocusRing`, `questionBubble.ts`). *Why:* Steam places its frame once, on a layer above the panel,
   and A folds the question above, so the row moves and the frame stayed where it had been, over the answer (plan 118,
   2026-12-27). Pinned by `MainTabChatTranscript.rowFrame.test.tsx`.
+  **The same for any control a press moves while the highlight is on it:** the Install box's Starter models row and the
+  buttons of the line about a setting (`AskSettingLine.frame.test.tsx`, `InstallAiBox.walk.test.tsx`).
   **A on the newest question while it is closed hands the ring to the words beside Retry, in the commit that opens it**
   (`landOnOpenedQuestion`, `openedQuestion.ts`, Steam's transfer). *Why:* opened, its row is no stop any more. Steam takes
   the row's tabindex away, the browser drops the page's focus from it at once, and Steam lets the ring go: no highlight

@@ -21,6 +21,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Focusable: withPanelNav(stubs.Focusable) };
 });
 
+import { buildGamepadFocusRingStylesheet } from "../../styles/gamepadFocusRing";
 import { InstallAiBox } from "./InstallAiBox";
 
 let page: PanelPage;
@@ -119,5 +120,28 @@ describe.each([
     await open(focused);
     await pressA();
     expect(pressed).toEqual({ cancel: 1, install: [] });
+  });
+});
+
+/* Unticking makes the box shorter, so the row moves under the highlight, and Steam's frame stayed where it had been (Deck,
+   2026-12-28). The row draws the frame itself. Which of its two layers Steam marks is not measured: either draws it. */
+describe("the frame round the Starter models row", () => {
+  it("is the row's own, with Steam's off, whichever of the row's two layers Steam marks", async () => {
+    await open(true);
+    const button = page.doc.querySelector<HTMLElement>('[aria-label="Starter models"]')!;
+    const stop = button.parentElement!;
+    button.closest("[data-decky-ui='Focusable']")!.parentElement!.classList.add("bonsai-scope");
+    const css = buildGamepadFocusRingStylesheet().replace(/\/\*[\s\S]*?\*\//g, "");
+    const framing = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+      .filter(([, , body]) => /outline:\s*2px solid/.test(body!))
+      .flatMap(([, selector]) => selector!.split(",").map((s) => s.trim()))
+      .filter((s) => !s.includes(":focus"));
+    for (const layer of [stop, button]) {
+      expect(layer.getAttribute("data-no-focus-ring")).toBe("true");
+      expect(framing.some((s) => layer.matches(s))).toBe(false);
+      layer.classList.add("gpfocus");
+      expect(framing.some((s) => layer.matches(s))).toBe(true);
+      layer.classList.remove("gpfocus");
+    }
   });
 });

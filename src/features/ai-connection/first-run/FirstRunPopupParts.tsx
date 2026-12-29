@@ -66,6 +66,7 @@ export function PopupButton({
   ariaChecked,
   fill = true,
   buttonRef,
+  ownFrame = false,
 }: {
   stop: SearchStopProps;
   label: ReactNode;
@@ -87,6 +88,11 @@ export function PopupButton({
    * can hand the ring back to. It is the wrapper, not the button: Steam's primary button may not pass a ref on.
    */
   buttonRef?: (el: HTMLElement | null) => void;
+  /**
+   * For a button that moves while it holds the highlight: it draws the white ring itself, and Steam's frame, placed once
+   * when the highlight arrives, is off (gamepadFocusRing.ts).
+   */
+  ownFrame?: boolean;
 }): React.ReactElement {
   const lastOk = useRef(0);
   const press = (fromOk: boolean) => {
@@ -100,6 +106,7 @@ export function PopupButton({
   const Look = look === "primary" ? DialogButtonPrimary : Button;
   const lookStyle = look === "row" ? rowStyle : look === "glass" ? BUTTON_BASE : FOOT_LOOKS[look];
   const wrapStyle: CSSProperties = look === "row" ? { width: "100%" } : fill ? { flex: "1 1 0", minWidth: 0 } : { flex: "0 0 auto" };
+  const noFrame = ownFrame ? { noFocusRing: true } : {};
   return (
     <Focusable
       ref={(el: HTMLElement | null) => {
@@ -107,10 +114,11 @@ export function PopupButton({
         buttonRef?.(el);
       }}
       style={wrapStyle}
-      {...({ ...rest, onOKButton: () => press(true) } as Record<string, unknown>)}
+      {...({ ...rest, ...noFrame, ...(ownFrame ? { className: "bonsai-own-frame" } : null), onOKButton: () => press(true) } as Record<string, unknown>)}
     >
       <Look
         className={FOCUS_RING_BTN_CLASS}
+        {...noFrame}
         onClick={() => press(false)}
         aria-label={ariaLabel}
         {...(ariaChecked === undefined ? {} : { role: "switch", "aria-checked": ariaChecked })}

@@ -15,6 +15,9 @@
  *
  * Up, Down, Left on the first and Right on the last are not claimed here. They go to the container the line stands in,
  * which must answer them (ChatEndSlot.tsx and UnderAnswerSlot.tsx).
+ *
+ * The buttons draw the white ring themselves and Steam's frame is off on them. Steam places its frame once, when a
+ * button takes the highlight, and a press here moves the button: the frame stayed where "Change it" had been.
  */
 import { useRef, type ReactNode } from "react";
 import { Focusable } from "@decky/ui";
@@ -71,7 +74,13 @@ export function AskSettingLine({ children, buttons = [], entryNav, entryEl, comi
               }}
               onOKButton={onPress}
               onClick={onPress}
-              {...({ navRef: navOf(i), onMoveLeft: () => hopTo(i - 1), onMoveRight: () => hopTo(i + 1) } as Record<string, unknown>)}
+              {...({
+                navRef: navOf(i),
+                onMoveLeft: () => hopTo(i - 1),
+                onMoveRight: () => hopTo(i + 1),
+                /* The button draws the white ring itself (userNotes.ts): Steam's frame stays where it was drawn. */
+                noFocusRing: true,
+              } as Record<string, unknown>)}
             >
               {label}
             </Focusable>

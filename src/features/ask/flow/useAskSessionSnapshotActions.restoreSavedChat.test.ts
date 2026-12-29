@@ -23,6 +23,7 @@ function setup(initial: LastExchangeSnapshot | null = null) {
     setLastExchange,
     setLastRequestId,
     lastFlushedExchangeQuestionRef: flushed,
+    pendingArchiveTurnRef: { current: null },
     resetReplyFeedback: vi.fn(),
     setOllamaResponse: vi.fn(),
     setIsStreamingPreview: vi.fn(),

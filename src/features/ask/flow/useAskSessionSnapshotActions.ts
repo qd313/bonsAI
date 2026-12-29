@@ -193,7 +193,9 @@ export function useAskSessionSnapshotActions(
    *    overwriting them here would race that and could blank a chat that has real history.
    *  - pendingArchiveTurnRef / pendingThreadQuestionDisplayRef: the turn a foreign in-flight
    *    request is still assembling for the chat you left has to survive so it archives correctly
-   *    once that answer completes.
+   *    once that answer completes. One turn does go: that of a chat with no file (it could not be
+   *    saved). Its id is "none", as the next new chat's is, so the next Ask took it for this chat's
+   *    own and drew the question that was left above the new one.
    *  - the list of steps: it is the running game's, not the chat's. The other chat does not draw it
    *    (strategyChecklist.ts, `checklistIsFromElsewhere`). Blanked here, it was gone on the way back,
    *    and the next answer's list was then saved without its ticks.
@@ -212,6 +214,7 @@ export function useAskSessionSnapshotActions(
     a.setLastApplied(null);
     a.setLastExchange(null);
     lastExchangeRef.current = null;
+    if (a.pendingArchiveTurnRef.current?.slotId === null) a.pendingArchiveTurnRef.current = null;
     a.setElapsedSeconds(null);
     a.setStrategyGuideBranches(null);
     a.setModelPolicyDisclosure(null);

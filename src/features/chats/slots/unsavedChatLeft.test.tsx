@@ -106,3 +106,35 @@ describe("a new chat that cannot be saved, left while its answer is written", ()
     expect(panel.ask().isAsking).toBe(false);
   });
 });
+
+describe("a new chat that cannot be saved, left after its answer", () => {
+  it.each([["the next new chat (+)", null], ["a saved chat", "older"]] as const)(
+    "does not come back above the next question in %s",
+    async (_where, to) => {
+      const panel = await halfWritten();
+      finished(ANSWER);
+      await pass(3000);
+      await go(panel, to);
+      nothingOfItIsHere(panel);
+      await panel.send("A second question");
+      nothingOfItIsHere(panel);
+      finished("A second answer.");
+      await pass(3000);
+      nothingOfItIsHere(panel);
+      /* Nor is the back end asked to put it into the next chat's file. */
+      expect(backEnd.lastCreate?.keep_unsaved).not.toBe(true);
+    },
+  );
+
+  it("does not come back in a new chat reached by way of a saved one", async () => {
+    const panel = await halfWritten();
+    finished(ANSWER);
+    await pass(3000);
+    await go(panel, "older");
+    await go(panel, null);
+    await panel.send("A second question");
+    finished("A second answer.");
+    await pass(3000);
+    nothingOfItIsHere(panel);
+  });
+});

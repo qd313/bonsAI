@@ -19,9 +19,12 @@
  * button or option, the cache) has `{own}` or `{app}` in front of it: it counts only with a word that points to bonsAI
  * ("your" or "bonsai's"; for picking a character only bonsAI's name), or when the part ends "in bonsai". Then
  * `writeOut()` is told the part is `pointed`, and any small word will do. Left out on purpose, because a game sentence could say it: "change the language",
- * "turn on the microphone", "turn off spoilers", "switch to auto mode", "best picture quality", "save memory",
+ * "turn on the microphone", "turn off spoilers", "switch to auto", "best picture quality", "save memory",
  * "make it smaller", "use smaller words", "give me more suggestions". "Spoilers are okay" and the like are left out
  * too: the back end already reads them as permission for that one answer.
+ *
+ * "switch to auto mode" counts, as "switch to quick mode" does. A game has auto modes too (a gun, a car, a battle), so
+ * only the whole order counts: with a game's word beside it, the sentence goes to the AI.
  */
 import { ASK_SETTINGS, type AskSettingValue } from "./askSettingsList";
 
@@ -223,6 +226,7 @@ const spoilers: AskWording[] = [
 /* --- Auto or Quick, Answer as a character ---------------------------------------------------------------------- */
 
 const QUICK = "quick (?:mode|answers)";
+const AUTO = "auto (?:mode|answers)";
 const ANSWERS = "{the}(?:answers|replies)";
 const TALK = "(?:talk|speak|answer|reply)(?: to me)?";
 
@@ -244,9 +248,13 @@ const answering: AskWording[] = [
     `{off} ${QUICK}`,
     `(?:turn|switch) ${QUICK} off`,
     `stop (?:using|giving(?: me)?) ${QUICK}`,
-    "(?:switch|change|go)(?: back)? to auto answers",
-    "(?:use|set) auto answers",
-    "{on} auto answers",
+    `(?:switch|change|go)(?: back)? to ${AUTO}`,
+    "(?:switch|change|go) back to auto",
+    "use auto",
+    `(?:use|set) ${AUTO}`,
+    `{on} ${AUTO}`,
+    `(?:turn|switch) ${AUTO} on`,
+    "auto mode on",
     "{change} {the}(?:answer mode|answers?) to auto(?: mode)?",
     "(?:you )?(?:decide|work out|choose|pick) (?:(?:for )?yourself )?how long (?:to think|you (?:need to )?think|to take)(?: (?:for )?yourself)?",
   ]),

@@ -138,6 +138,30 @@ describe("a question or a setting that is never changed takes you there", () => 
   });
 });
 
+describe("Auto is asked for in the words that ask for Quick", () => {
+  it.each([
+    "switch to auto mode", "change to auto mode", "go to auto mode", "switch back to auto mode", "go back to auto",
+    "switch back to auto", "use auto", "use auto mode", "set auto mode", "turn on auto mode", "switch on auto mode",
+    "turn auto mode on", "auto mode on", "can you switch to auto mode?", "switch to auto mode please",
+  ])("%j", (words) => {
+    expect(ask(words, { answerControl: "quick" })).toEqual(change("answerControl", "quick", "auto"));
+    expect(ask(words)).toEqual(go("answerControl", "already"));
+  });
+
+  it.each([
+    /* A game's word beside it, and the AI gets the sentence. */
+    "switch to auto mode on my rifle", "switch to auto mode on the car", "turn on auto mode for the turret",
+    "my gun jammed, switch to auto mode", "switch to auto mode and reload", "use auto mode in skyrim",
+    "turn on auto battle", "turn on auto aim", "use auto aim", "turn off auto save", "turn on auto save",
+    "go back to auto save", "use auto attack", "switch to auto transmission", "auto battle on", "auto aim on",
+    /* Not an order. */
+    "auto mode", "auto", "switch to auto", "what does auto mode do", "where is auto mode", "how do I turn on auto mode",
+    "how do I switch to auto mode", "switch to auto mode?",
+  ])("%j goes to the AI", (words) => {
+    expect(ask(words, { answerControl: "quick" })).toBeNull();
+  });
+});
+
 describe("anything about a game, or two things at once, gives nothing", () => {
   it.each([
     /* The twenty-four of the facts page. */
@@ -154,7 +178,7 @@ describe("anything about a game, or two things at once, gives nothing", () => {
     "make the subtitle text bigger", "turn up the text speed", "make the UI bigger", "make the map bigger",
     "how do I change the difficulty", "how do I change the language in Skyrim", "where is the microphone in this room",
     "set graphics quality to balanced", "where is the character", "where is the key", "where are the notes",
-    "remove the spoiler", "turn off spoilers", "turn off motion blur", "switch to auto mode", "turn on auto mode",
+    "remove the spoiler", "turn off spoilers", "turn off motion blur",
     "give me one suggestion", "give me more suggestions", "the text is too small", "hide the chips",
     "what does quick mode do", "what are spoilers", "can you show me the map", "is there a way to skip the cutscene",
     "how do I get bigger", "make the boss smaller", "quick question", "make a character", "speak",

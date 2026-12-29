@@ -100,7 +100,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - **The install box** lets you choose Ollama alone or with the starter models. bonsAI now calls Ollama by its name.
-- **The thinking line** leaves out hidden names and lines about twists and secrets. It shows no words for a question about a story's ending.
+- **The thinking line** leaves out hidden names and lines about twists and secrets. While there is no line to show, it says "Thinking", and that is all it says for a question about a story's ending.
 - **A hidden part in a saved Desktop note** stands between "----------- SPOILER ↓↓↓-----------" and "----------- SPOILER ↑↑↑-----------". A covered checklist step is written there too.
 - **Model downloads** show how far the whole model is, and no longer flood the plugin's log. Cancel answers at once.
 - **Words you could not use are now plain:** a game's genres and the model's name under "Show details", setup errors, the answer about shortcuts and two hints on the AI and Settings tabs. Long questions in the Session list end at a whole word.
@@ -117,12 +117,14 @@ All notable changes to this project are documented in this file.
 
 **Answers and questions**
 
+- When something goes wrong inside bonsAI, you see the real error again, not "Python Exception".
 - A how-to question about a setting, a freeze grenade or a game's own name such as "Baldur's Gate" is no longer mistaken for a crash or log question. A game launcher that keeps freezing now offers the game's log.
 - With several game logs, the newest goes to the AI first. A log in a game's Proton folder on the SD card is read, and an external drive is no longer called the SD card.
 - Pressing Stop just as an answer finishes no longer calls the whole answer partial.
 
 **Chats**
 
+- The "Delete chat?" box no longer opens again by itself for the next chat.
 - A chat that cannot be saved keeps your question and answer on screen, says why, and saves it once saving works again.
 - What happens in one chat no longer disturbs another: "Was this helpful?" and the choice buttons stay, the X only clears your words, and errors show where you asked.
 
@@ -141,6 +143,7 @@ All notable changes to this project are documented in this file.
 
 - The small AI often answers "Which bosses are there?" vaguely.
 - A boss the knowledge base does not know is hidden only if the AI hides him.
+- While a game runs, bonsAI takes every question to be about that game. Ask about another game then, and its bosses are hidden only if the AI hides them.
 - Settings by asking understands English only, and does not catch every way of asking.
 - The thinking line may show a story twist that is told without a name and without saying it is a secret.
 - Words behind a hidden part can still be hidden with it when the answer is oddly laid out.

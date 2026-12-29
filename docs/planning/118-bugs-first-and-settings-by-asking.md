@@ -275,7 +275,7 @@ The full check passed at build `d91917d51` (851 screen test files, 6,869 tests b
 
 - Build 14 ran the settings, search and thinking rows. "Answer as a character" lost the highlight, and a chat that was not saved showed "Python Exception". Both passed on build 15.
 - Build 15 ran the hidden words and passed them, but for the list beside another game, which is the known limit. The list question and the empty cover are unclear.
-- Two rows failed there and are mended, not looked at again: the question that came back after "+", and an empty grey frame. The "Delete chat?" box is not looked at either.
+- Two rows failed there: the question that came back after "+", and an empty grey frame. Both are mended and passed on build 16, and so did the "Delete chat?" box, 9 of 9 beside a game.
 - Results are in [the Deck rows](../testing-plan-118.md).
 
 **What the readers found**

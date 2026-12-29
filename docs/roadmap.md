@@ -660,10 +660,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[reply]` **The answer's box can be gone for a tenth of a second while it is written** — **VERIFY, fixed 2026-12-27 (`4d4308d51`).** A look on the Deck is still owed.
 - ★ `[ollama]` **A model download said "991 MB of 991 MB" while much was still to come** — **VERIFY, fixed 2026-12-28 (`8d52722fc`, `6e8592003`); found by another chat.**
   The bar counts the whole model now, and the log is no longer flooded. Still owed: a real download on the Deck.
-- ★ `[chat]` **The "Delete chat?" box, or an unsaved question, could come back by itself** — **VERIFY, fixed 2026-12-28 (`5763a2381`, `1e9569f40`).**
-  T8-PLUS failed before the fix (`workshop:test-evidence/plan118-T8-PLUS-b15.json`). **Still owed:** **T8-PLUS** and the box.
-- ★ `[ui]` **An empty grey frame was left where a button had been** — **VERIFY, fixed 2026-12-28 (`4dee072d6`).**
-  T8-GREY failed before the fix (`workshop:test-evidence/plan118-T8-GREY-b15.json`). **Still owed.**
+- ★ `[chat]` **After a chat is deleted beside a game, the highlight was gone once** — **OPEN, found 2026-12-28 (plan 118).**
+  1 of 9 deletes, seen 11 seconds later; the other eight ended on the chat's name (`workshop:test-evidence/plan118-T8-DELETE-BOX-b16.json`).
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **VERIFY, fixed 2026-12-24 (`21c981349` "bonsAI reads the game's log for an everyday crash question", `4e38d9613`); on the first test build; was found 2026-12-22.**
   A new crash check, its own list of questions first. Questions that are not about a crash no longer have a log read. Owes row **P117-LOGS-ASKED** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111; tests only).**

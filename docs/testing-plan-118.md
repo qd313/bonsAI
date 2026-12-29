@@ -359,6 +359,8 @@ Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December sinc
 |-----|-------------------|--------|
 | T8-THINK-GAP | While there is no thinking line, it says "Thinking". | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-THINK-GAP-b15.json`). |
 | T8-LIST-SHUT | A list of bosses leaves the others shut; also for Hades with another game running. | **FAILED** 28 December on test build 15: with another game running, Hades' last sentence showed (`workshop:test-evidence/plan118-T8-LIST-SHUT.json`); a known limit. With no game, **PASSED** (`workshop:test-evidence/plan118-T8-LIST-SHUT-HADES.json`). |
-| T8-PLUS | After "+" the unsaved question does not come back. | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-PLUS-b15.json`). Mended (`1e9569f40`), not looked at again: **still owed**. |
-| T8-GREY | No empty grey frame after "Change it". | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-GREY-b15.json`). Mended (`4dee072d6`), not looked at again: **still owed**. |
-| The "Delete chat?" box | It does not open by itself for the next chat. | Mended (`5763a2381`), not looked at on the Deck: **still owed**. |
+| T8-PLUS | After "+" the unsaved question does not come back. | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-PLUS-b15.json`). **PASSED** 28 December on test build 16, 2 of 2 (`workshop:test-evidence/plan118-T8-PLUS-b16.json`). |
+| T8-GREY | No empty grey frame after "Change it". | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-GREY-b15.json`). **PASSED** 28 December on test build 16, 3 of 3 (`workshop:test-evidence/plan118-T8-GREY-b16.json`). |
+| T8-DELETE-BOX | The "Delete chat?" box does not open by itself for the next chat. | **PASSED** 28 December on test build 16, 9 of 9 beside a game (`workshop:test-evidence/plan118-T8-DELETE-BOX-b16.json`). Once the highlight was gone afterwards, see the roadmap. |
+| T8-INSTALL-FRAME | One frame, on the row, after unticking "Starter models". | **PASSED** 28 December on test build 16 (`workshop:test-evidence/plan118-T8-INSTALL-FRAME-b16.json`). |
+| T8-AUTO-MODE | "switch to auto mode" is done at once, "... on my rifle" goes to the AI. | **PASSED** 28 December on test build 16 (`workshop:test-evidence/plan118-T8-AUTO-MODE-b16.json`). |

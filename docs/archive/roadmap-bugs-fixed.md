@@ -5730,3 +5730,13 @@ Found and closed in the same round, so it never stood in the open lists:
   **T8-SET-ONCE** also needs a second look: its highlight miss is mended (`beb82286f`).
 
 **Closed:** **DONE 2026-12-28** (plan 118; boards 27 and 28; rows T8-SET-ONCE, -OFFER, -SET-LOST, `workshop:test-evidence/plan118-T8-SET-ONCE-b15.json`, `workshop:test-evidence/plan118-T8-OFFER.json`, `workshop:test-evidence/plan118-T8-SET-LOST.json`; all T8-SET rows in testing-plan-118.md). English only.
+
+- ★ `[chat]` **The "Delete chat?" box, or an unsaved question, could come back by itself** — **VERIFY, fixed 2026-12-28 (`5763a2381`, `1e9569f40`).**
+  T8-PLUS failed before the fix (`workshop:test-evidence/plan118-T8-PLUS-b15.json`). **Still owed:** **T8-PLUS** and the box.
+
+**Closed:** **DONE 2026-12-28** (plan 118; rows T8-DELETE-BOX and T8-PLUS, `workshop:test-evidence/plan118-T8-DELETE-BOX-b16.json`, `workshop:test-evidence/plan118-T8-PLUS-b16.json`): nine deletes beside a game, no second box.
+
+- ★ `[ui]` **An empty grey frame was left where a button had been** — **VERIFY, fixed 2026-12-28 (`4dee072d6`).**
+  T8-GREY failed before the fix (`workshop:test-evidence/plan118-T8-GREY-b15.json`). **Still owed.**
+
+**Closed:** **DONE 2026-12-28** (plan 118; rows T8-GREY and T8-INSTALL-FRAME, `workshop:test-evidence/plan118-T8-GREY-b16.json`, `workshop:test-evidence/plan118-T8-INSTALL-FRAME-b16.json`).

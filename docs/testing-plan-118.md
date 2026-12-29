@@ -301,54 +301,64 @@ Build `710887e1d` (fingerprint `1e62665379b22d27`), on the Deck 27 December sinc
 
 ## Test build 14: the next version, sheet 8
 
-Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December since 16:31; it says 0.7.1. Rows of the sheet `deck/runbook-8.md`. Block A waits for a build with the last cover repair. A status is filled in once its evidence file is in the workshop.
+Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December since 16:31, and a second round on build 15 = `fe1dcd979` (fingerprint `138446e38b3950ce`); both say 0.7.1. Rows of the sheet `deck/runbook-8.md`; each status names its build.
 
 ### Hidden words
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| T8-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE, -NAMED, -NO-BLINK, -UNFOUND-QUIT, -NO-STORY | The hidden-word rows of the sheet before, on the new cover code. | NOT RUN |
-| T8-STAYS-SHUT | A boss with no note is on no frame, and his cover never comes off. | NOT RUN |
-| T8-FOLLOW | He stays hidden in a short follow-up; no cover in a thank-you. | NOT RUN |
-| T8-LIST-Q | "Which bosses are there" names them, and the next answer hides again. | NOT RUN |
-| T8-LIST-NOT | "Who is the final boss" stays hidden. | NOT RUN |
-| T8-BEHIND | Words right behind a hidden part can be read at the end. | NOT RUN |
-| T8-EMPTY | An empty hidden part leaves no D-pad stop and no Copy line. | NOT RUN |
-| T8-DESKTOP | "Save to Desktop" puts two SPOILER lines round each hidden part. | NOT RUN |
+| T8-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE, -NAMED, -NO-BLINK, -UNFOUND-QUIT, -NO-STORY | The hidden-word rows of the sheet before, on the new cover code. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-UNFOUND.json`, `workshop:test-evidence/plan118-T8-UNFOUND-SO.json`, `workshop:test-evidence/plan118-T8-UNFOUND-SAFE.json`, `workshop:test-evidence/plan118-T8-NAMED.json`, `workshop:test-evidence/plan118-T8-NO-BLINK.json`, `workshop:test-evidence/plan118-T8-UNFOUND-QUIT.json`, `workshop:test-evidence/plan118-T8-NO-STORY.json`). In -UNFOUND-SO an opened cover shows raw marks. |
+| T8-STAYS-SHUT | A boss with no note is on no frame, and his cover never comes off. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-STAYS-SHUT.json`). |
+| T8-FOLLOW | He stays hidden in a short follow-up; no cover in a thank-you. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-FOLLOW.json`). |
+| T8-LIST-Q | "Which bosses are there" names them, and the next answer hides again. | **Unclear** 28 December on test build 15: the small AI wrote no list of bosses in 2 of 2 tries and covered most of what it wrote (`workshop:test-evidence/plan118-T8-LIST-Q.json`). Still owed. |
+| T8-LIST-NOT | "Who is the final boss" stays hidden. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-LIST-NOT.json`). |
+| T8-BEHIND | Words right behind a hidden part can be read at the end. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-BEHIND.json`). |
+| T8-EMPTY | An empty hidden part leaves no D-pad stop and no Copy line. | **Unclear** 28 December on test build 15: D-pad and Copy right, the notes list could not be shown (`workshop:test-evidence/plan118-T8-EMPTY.json`). Still owed for the list. |
+| T8-DESKTOP | "Save to Desktop" puts two SPOILER lines round each hidden part. | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-DESKTOP.json`). |
 
 ### The thinking line
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| T8-THINK | One dim line changes as the AI thinks; no hidden word on it. | NOT RUN |
-| T8-THINK-END | No words while it thinks about how a story ends. | NOT RUN |
-| T8-THINK-HEAD | With headings the line does not come back. | NOT RUN |
+| T8-THINK | One dim line changes as the AI thinks; no hidden word on it. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-THINK.json`). |
+| T8-THINK-END | No words while it thinks about how a story ends. | Passed on build 14 (`workshop:test-evidence/plan118-T8-THINK-END.json`); **PASSED** again 28 December on test build 15, with "Thinking" (`workshop:test-evidence/plan118-T8-THINK-END-b15.json`). |
+| T8-THINK-HEAD | With headings the line does not come back. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-THINK-HEAD.json`). |
 
 ### Settings by asking
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| T8-SET-ONCE | Seven short orders change at once, with Undo and the highlight on the box. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. The highlight after "answer as a character" is mended since (`beb82286f`): **needs a second look**. |
-| T8-SET-TWICE | Two fast presses on Undo undo once. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-COVER | "no spoilers please" and Undo never open a shut cover. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-WHERE | "where is the microphone?" takes you there. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-SHOW | "show me the spoilers" changes nothing. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-PLEA | A plea beside an order goes to the AI. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-OFF | It works with the AI off. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-OFFER | An offer comes under the answer; the highlight stays. The rows under the line moving down to make room is as designed, and counts as a pass. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-OFFER-LATE | The offer waits until you stop scrolling and typing. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. The stick itself was not tried. |
-| T8-OFFER-NO | "No" takes the line away for this chat. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-OFFER-NEXT | The next question starts at once. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-LARGE | All whole at Text size Large. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-SET-LOST | The same with the panel's focus lost. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-ONCE | Seven short orders change at once, with Undo and the highlight on the box. | **FAILED** on build 14, the highlight after "answer as a character" (`workshop:test-evidence/plan118-T8-SET-ONCE.json`). Mended (`beb82286f`), **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-SET-ONCE-b15.json`). |
+| T8-SET-TWICE | Two fast presses on Undo undo once. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-TWICE.json`). |
+| T8-SET-COVER | "no spoilers please" and Undo never open a shut cover. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-COVER.json`). |
+| T8-SET-WHERE | "where is the microphone?" takes you there. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-WHERE.json`). |
+| T8-SET-SHOW | "show me the spoilers" changes nothing. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-SHOW.json`). |
+| T8-SET-PLEA | A plea beside an order goes to the AI. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-PLEA.json`). |
+| T8-SET-OFF | It works with the AI off. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-OFF.json`). |
+| T8-OFFER | An offer comes under the answer; the highlight stays. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER.json`). The file reads unclear for the rows moving down; that is as designed. |
+| T8-OFFER-LATE | The offer waits until you stop scrolling and typing. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-LATE.json`). With the D-pad; the stick was not tried. |
+| T8-OFFER-NO | "No" takes the line away for this chat. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NO.json`). |
+| T8-OFFER-NEXT | The next question starts at once. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NEXT.json`). |
+| T8-SET-LARGE | All whole at Text size Large. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-LARGE.json`). |
+| T8-SET-LOST | The same with the panel's focus lost. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-LOST.json`). |
 
 ### The rest
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| T8-SEARCH | A search that cannot load says so, with the real error and Try again. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-NOTES-FILE | A notes file that cannot be read is reported. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-INSTALL | The install box asks first; Cancel downloads nothing. | NOT RUN |
-| T8-CHAT-ERROR | A chat that cannot be saved keeps its words. | NOT RUN |
-| T8-THREE-LEFTS | Three Lefts, a reading. | NOT RUN |
-| T8-WISH-GAME | Beside a game: how long the settings check takes. A reading. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SEARCH | A search that cannot load says so, with the real error and Try again. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SEARCH.json`). |
+| T8-NOTES-FILE | A notes file that cannot be read is reported. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-NOTES-FILE.json`). |
+| T8-INSTALL | The install box asks first; Cancel downloads nothing. | Could not run on build 14 (`workshop:test-evidence/plan118-T8-INSTALL.json`). **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-INSTALL-b15.json`). |
+| T8-CHAT-ERROR | A chat that cannot be saved keeps its words. | **FAILED** on build 14, the error read "Python Exception" (`workshop:test-evidence/plan118-T8-CHAT-ERROR.json`). Mended, **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-CHAT-ERROR-b15.json`). |
+| T8-THREE-LEFTS | Three Lefts, a reading. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-THREE-LEFTS.json`). A reading: the third Left, and only the third, leaves. |
+| T8-WISH-GAME | Beside a game: how long the settings check takes. A reading. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-WISH-GAME.json`). A reading: 0.24 s, longest 1.12. |
+
+### Added in the second round, and mends not looked at again
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T8-THINK-GAP | While there is no thinking line, it says "Thinking". | **PASSED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-THINK-GAP-b15.json`). |
+| T8-LIST-SHUT | A list of bosses leaves the others shut; also for Hades with another game running. | **FAILED** 28 December on test build 15: with another game running, Hades' last sentence showed (`workshop:test-evidence/plan118-T8-LIST-SHUT.json`); a known limit. With no game, **PASSED** (`workshop:test-evidence/plan118-T8-LIST-SHUT-HADES.json`). |
+| T8-PLUS | After "+" the unsaved question does not come back. | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-PLUS-b15.json`). Mended (`1e9569f40`), not looked at again: **still owed**. |
+| T8-GREY | No empty grey frame after "Change it". | **FAILED** 28 December on test build 15 (`workshop:test-evidence/plan118-T8-GREY-b15.json`). Mended (`4dee072d6`), not looked at again: **still owed**. |
+| The "Delete chat?" box | It does not open by itself for the next chat. | Mended (`5763a2381`), not looked at on the Deck: **still owed**. |

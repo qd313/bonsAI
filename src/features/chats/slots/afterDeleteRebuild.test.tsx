@@ -49,7 +49,7 @@ import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { clearBonsaiSessionSurvival } from "../../plugin-shell/bonsaiSessionSurvival";
 import { clearModalReturnFocus, resetModalReturnFocusRegistry } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
-import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
+import { pressSteamA, putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 
 let world: DeckyWorld | null = null;
 
@@ -66,7 +66,7 @@ const advance = async (ms: number) => {
 function press(el: SteamEl, key: "onOKButton") {
   let result: unknown;
   act(() => {
-    result = el.__nav![key]?.();
+    result = key === "onOKButton" ? pressSteamA(el) : undefined;
   });
   return result;
 }

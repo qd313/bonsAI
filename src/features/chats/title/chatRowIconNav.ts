@@ -14,7 +14,7 @@
  * by its registry id each time it runs, so an icon drawn again in between is still reached.
  *
  * Used for: ChatRowIcons.tsx (registers, remembers its element), ChatTitleView.tsx (the name's Left and Right),
- * useChatRowActions.ts (the delete box's return).
+ * useChatRowActions.ts (the delete box's return, and saying when a box has just closed).
  *
  * Does not: Decide when the ring moves; callers do. Does not draw anything.
  */
@@ -55,6 +55,21 @@ export function takeChatIconFocus(kind: ChatIconKind): boolean {
   return takeNavFocus(IDS[kind]);
 }
 
+/** How long after a box of theirs closed a press on an icon is not taken. */
+const CLOSED_BOX_QUIET_MS = 500;
+
+let boxClosedAt = Number.NEGATIVE_INFINITY;
+
+/** A box opened from the row (delete, or the picker at ten chats) is closing. */
+export function noteRowBoxClosed(): void {
+  boxClosedAt = performance.now();
+}
+
+/** For half a second after that: Steam puts the ring back on the icon, and a press may still be on its way. */
+export function rowBoxJustClosed(): boolean {
+  return performance.now() - boxClosedAt < CLOSED_BOX_QUIET_MS;
+}
+
 /** Says where the ring goes when the delete box closes: the delete icon (Cancel, B) or the name (Delete). */
 export function noteDeleteBoxReturn(to: "delete-icon" | "name"): void {
   afterDeleteBox = to;
@@ -81,4 +96,5 @@ export function resetChatRowIconNav(): void {
   elements.new = null;
   elements.delete = null;
   afterDeleteBox = "name";
+  boxClosedAt = Number.NEGATIVE_INFINITY;
 }

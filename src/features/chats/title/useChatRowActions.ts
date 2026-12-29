@@ -29,7 +29,7 @@ import { useChatSlotDeleteConfirm } from "../slots/useChatSlotDeleteConfirm";
 import { useStartNewChat } from "../slots/useStartNewChat";
 import { chatNameElement, returnRingToChatName } from "./chatNameNav";
 import { clearChatRowActions, registerChatRowActions, type ChatRowActions } from "./chatRowActions";
-import { chatIconElement, noteDeleteBoxReturn, returnRingAfterDeleteBox } from "./chatRowIconNav";
+import { chatIconElement, noteDeleteBoxReturn, noteRowBoxClosed, returnRingAfterDeleteBox } from "./chatRowIconNav";
 import { getChatTitleState, setChatsMenuOpen, useChatTitleValue, type ChatTitleChatRow } from "./chatTitleStore";
 
 /** One empty list for "no chat yet", so the store's reader gets the same value every time. */
@@ -60,9 +60,14 @@ export function useChatRowActions(src: ChatRowActionsSource): void {
     if (name) registerModalReturnFocusOwner("chat-slot-rename", name, returnRingToChatName);
     return (await latest.current.deleteSlot?.(slotId)) ?? false;
   }, []);
+  /* Both boxes close through here, so the icons know to take no press for a moment (chatRowIconNav.ts). */
+  const closeRowBox = (close: () => void) => {
+    noteRowBoxClosed();
+    latest.current.onCompleteNestedDeckyModalClose?.(close);
+  };
   const openDeleteConfirm = useChatSlotDeleteConfirm({
     onBeforeNestedDeckyModal: () => latest.current.onBeforeNestedDeckyModal?.(),
-    onCompleteNestedDeckyModalClose: (close) => latest.current.onCompleteNestedDeckyModalClose?.(close),
+    onCompleteNestedDeckyModalClose: closeRowBox,
     onDeleteSlot: deleteSlot,
   });
   const openDeleteRef = useRef(openDeleteConfirm);
@@ -76,7 +81,7 @@ export function useChatRowActions(src: ChatRowActionsSource): void {
     deleteSlot: async (slotId) => (await latest.current.deleteSlot?.(slotId)) ?? false,
     setAtCreate: (atCreate) => latest.current.setAtCreate(atCreate),
     onBeforeNestedDeckyModal: () => latest.current.onBeforeNestedDeckyModal?.(),
-    onCompleteNestedDeckyModalClose: (close) => latest.current.onCompleteNestedDeckyModalClose?.(close),
+    onCompleteNestedDeckyModalClose: closeRowBox,
   });
   const startNewRef = useRef(startNewChat);
   startNewRef.current = startNewChat;

@@ -16,6 +16,12 @@
  * The delete icon is greyed, and A on it does nothing, at the new-chat spot, as the menu's Delete chat is.
  * It is still a stop, so the walk never has a hole.
  *
+ * An icon does its job only for a press that began on it: A going down there, or a finger. On the Deck the "Delete
+ * chat?" box opened again by itself for the next chat, after A on its Delete: the box closes, Steam gives the icon
+ * the ring back, and part of that press, or a second one, arrived there. So an "ok" or a click with no start of its
+ * own does nothing, a held A (Steam marks it a repeat) starts nothing, and for half a second after a box of theirs
+ * closes no press is taken. One start is one job, whichever of "ok" and click comes, or both.
+ *
  * Used for: ChatTitleView.tsx.
  *
  * Does not: Make a chat or open a box (chatRowActions.ts holds the Main tab's calls, useChatRowActions.ts
@@ -24,12 +30,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
 
+import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { takeChatNameFocus } from "./chatNameNav";
 import { getChatRowActions } from "./chatRowActions";
 import {
   registerChatIconNav,
   rememberChatIconElement,
+  rowBoxJustClosed,
   unregisterChatIconNav,
   type ChatIconKind,
 } from "./chatRowIconNav";
@@ -59,8 +67,20 @@ export function ChatRowIcon({ kind, off, strip }: { kind: ChatIconKind; off: boo
     registerChatIconNav(kind, holder);
     return () => unregisterChatIconNav(kind, holder);
   }, [kind]);
+  /* Whether a press has begun on this icon and not been used yet. */
+  const began = useRef(false);
+  const begin = () => {
+    began.current = !rowBoxJustClosed();
+  };
   const act = () => {
+    if (!began.current) return;
+    began.current = false;
     if (!off) press(kind);
+  };
+  const onButtonDown = (e: unknown) => {
+    const held = (e as { detail?: { is_repeat?: unknown } } | undefined)?.detail?.is_repeat === true;
+    if (isOkDeckButtonEvent(e) && !held) begin();
+    return switchTabFromRow(e);
   };
   const sideways =
     kind === "new"
@@ -93,7 +113,11 @@ export function ChatRowIcon({ kind, off, strip }: { kind: ChatIconKind; off: boo
         noFocusRing: true,
         ...rowVerticalMoves(strip),
         ...sideways,
-        onButtonDown: switchTabFromRow,
+        onButtonDown,
+        /* A finger going down on the icon; the click comes when it is lifted. */
+        onPointerDown: begin,
+        onMouseDown: begin,
+        onTouchStart: begin,
         /* B returns the ring to the name. Claimed always: B is otherwise Decky's, and goes back to its list. */
         onCancelButton: (e: unknown) => {
           takeChatNameFocus();

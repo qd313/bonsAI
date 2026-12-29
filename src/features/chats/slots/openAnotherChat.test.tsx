@@ -61,7 +61,7 @@ import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { clearBonsaiSessionSurvival } from "../../plugin-shell/bonsaiSessionSurvival";
 import { clearModalReturnFocus, resetModalReturnFocusRegistry } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
-import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
+import { pressSteamA, putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 
 let world: DeckyWorld | null = null;
 
@@ -235,7 +235,7 @@ describe("picking a saved chat from the new-chat spot", () => {
 async function pressPlus(w: DeckyWorld): Promise<void> {
   putSteamRingOn(w.q(".bonsai-chat-title__name"));
   act(() => {
-    (w.q(".bonsai-chat-title__icon--new") as SteamEl).__nav!.onOKButton!();
+    pressSteamA(w.q(".bonsai-chat-title__icon--new") as SteamEl);
   });
   await advance(300);
   expect(w.nameShown()).toContain("New chat, not saved yet");

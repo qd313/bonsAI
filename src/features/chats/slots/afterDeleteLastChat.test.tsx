@@ -41,7 +41,7 @@ import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { clearBonsaiSessionSurvival } from "../../plugin-shell/bonsaiSessionSurvival";
 import { clearModalReturnFocus, resetModalReturnFocusRegistry } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
-import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
+import { pressSteamA, putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 
 let world: DeckyWorld | null = null;
 const ANSWER = "Tap L1 as it swings.";
@@ -130,7 +130,7 @@ describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
       expect(w.screen.textContent).toContain(ANSWER);
 
       putSteamRingOn(w.q(".bonsai-chat-title__name"));
-      act(() => (w.q(".bonsai-chat-title__icon--delete") as SteamEl).__nav!.onOKButton!());
+      act(() => pressSteamA(w.q(".bonsai-chat-title__icon--delete") as SteamEl));
       await advance(50);
       expect(w.box.type).toBe(ChatSlotDeleteModal);
       act(() => (w.box.props as { onDelete: () => void }).onDelete());

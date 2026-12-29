@@ -37,7 +37,7 @@ import { resetChatTitleStore, setChatTitleTab } from "./chatTitleStore";
 import { resetChatNameNav } from "./chatNameNav";
 import { resetDeckyTitleParts } from "./deckyTitleParts";
 import { MainTabHarness, newMainTabCalls, type MainTabCalls } from "../../../test-harness/chatTitleTestFixtures";
-import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
+import { pressSteamA, putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { buildInitialSessionSnapshot } from "../../plugin-shell/initialSessionSnapshot";
 import { clearModalReturnFocus, resetModalReturnFocusRegistry } from "../../../shared/dpad/modalReturnFocusRegistry";
@@ -89,7 +89,7 @@ const advance = async (ms: number) => {
 
 async function pressA(el: SteamEl) {
   await act(async () => {
-    el.__nav!.onOKButton!();
+    pressSteamA(el);
   });
   await advance(700);
 }

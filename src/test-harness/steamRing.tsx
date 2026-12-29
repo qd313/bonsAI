@@ -44,6 +44,15 @@ export function steamRingHolder(doc: Document = document): HTMLElement | null {
   return doc.querySelector<HTMLElement>(".gpfocus");
 }
 
+/**
+ * One A on the stop `el`, as Steam delivers it: the button going down (`vgp_onbuttondown`), then "ok" (`vgp_onok`),
+ * in the same moment. `held`: Steam marks it as the repeat of a button held down.
+ */
+export function pressSteamA(el: SteamEl, held = false): void {
+  el.__nav!.onButtonDown?.({ detail: { button: 1, is_repeat: held } });
+  el.__nav!.onOKButton?.();
+}
+
 /** Where Steam's transfer onto `el` lands: `el` itself when it is a stop, else its first stop inside. */
 function transferTarget(el: HTMLElement): HTMLElement {
   if (el.dataset.steamStop === "true") return el;

@@ -398,7 +398,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   LB and RB switch tabs from all three, with the ring going to the bar first. A or a tap on the name opens the chats menu,
   on the + shows a new chat, saved only once something is asked in it (the picker first, at ten chats), and on the delete icon opens the Delete chat? box. The ring stays on the +. B on the
   name closes an open menu and is claimed only then, and B on either icon returns the ring to the name. The delete icon is
-  greyed at the new-chat spot but stays a stop. After the Delete chat? box, Cancel or B puts the ring on the delete icon,
+  greyed at the new-chat spot but stays a stop. The + and the delete icon take only a press that began on them (A going
+  down there, or a finger), never a held A, and none for half a second after their box closes: the box had opened again by
+  itself for the next chat. After the Delete chat? box, Cancel or B puts the ring on the delete icon,
   and Delete puts it on the name. Owner: `ChatTitleView.tsx`, `ChatRowIcons.tsx`, `chatRowMoves.ts`,
   `chatRowIconNav.ts`, `useChatRowActions.ts`. Pinned by `ChatTitleView.test.tsx` (the name's moves, LT and RT
   dimming), `nameRowWayIn.test.tsx` (Up, Down, LB and RB from all three, with the tab bar at the top or in bonsAI's box),

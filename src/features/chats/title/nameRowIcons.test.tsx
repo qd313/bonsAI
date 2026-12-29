@@ -17,7 +17,7 @@
  */
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[] }));
 
@@ -40,7 +40,7 @@ import { ICON_SLOT_PX, NAME_LINE_FURNITURE_PX } from "./chatTitleStyles";
 import { layoutTitleBar } from "../../../test-harness/titleBarFlexModel";
 import { chatRow, MainTabHarness, newMainTabCalls, type MainTabCalls } from "../../../test-harness/chatTitleTestFixtures";
 import type { MainTabProps } from "../../main-tab/MainTab";
-import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
+import { pressSteamA, putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
 import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { buildInitialSessionSnapshot } from "../../plugin-shell/initialSessionSnapshot";
@@ -116,6 +116,12 @@ function press(el: SteamEl, move: "onMoveLeft" | "onMoveRight" | "onMoveUp" | "o
     handled = el.__nav![move]?.();
   });
   return handled === undefined ? undefined : Boolean(handled);
+}
+
+/** A finger on a stop: it goes down on it, and the click comes as it is lifted. */
+function tap(el: HTMLElement): void {
+  fireEvent.pointerDown(el);
+  el.click();
 }
 
 /** B on a stop; returns whether the press was kept from Decky's own back-out. */
@@ -250,7 +256,7 @@ describe("A on each icon does its job", () => {
     const { title } = mount();
     const c = title.container;
     putSteamRingOn(plus(c));
-    await act(async () => plus(c).__nav!.onOKButton!());
+    await act(async () => pressSteamA(plus(c)));
     expect(calls.created).toBe(1);
     expect(hoisted.modals).toHaveLength(0);
     expect(where(c)).toBe("+");
@@ -261,7 +267,7 @@ describe("A on each icon does its job", () => {
     const { title } = mount("s3", { chatSlotSummaries: ten });
     const c = title.container;
     putSteamRingOn(plus(c));
-    await act(async () => plus(c).__nav!.onOKButton!());
+    await act(async () => pressSteamA(plus(c)));
     expect(hoisted.modals.at(-1)!.type).toBe(ChatSlotPickerModal);
     expect(calls.created).toBe(0);
     expect(calls.deleted).toEqual([]);
@@ -271,7 +277,7 @@ describe("A on each icon does its job", () => {
     const { title } = mount();
     const c = title.container;
     putSteamRingOn(bin(c));
-    await act(async () => bin(c).__nav!.onOKButton!());
+    await act(async () => pressSteamA(bin(c)));
     const box = hoisted.modals.at(-1)!;
     expect(box.type).toBe(ChatSlotDeleteModal);
     expect((box.props as { label: string }).label).toBe("Boss help");
@@ -282,7 +288,7 @@ describe("A on each icon does its job", () => {
   it("A on a greyed delete icon (the new-chat spot) does nothing", async () => {
     const { title } = mount(null);
     const c = title.container;
-    await act(async () => bin(c).__nav!.onOKButton!());
+    await act(async () => pressSteamA(bin(c)));
     expect(hoisted.modals).toHaveLength(0);
     expect(calls.deleted).toEqual([]);
   });
@@ -290,7 +296,7 @@ describe("A on each icon does its job", () => {
   it("a tap does the same as A, once", async () => {
     const { title } = mount();
     const c = title.container;
-    await act(async () => plus(c).click());
+    await act(async () => tap(plus(c)));
     expect(calls.created).toBe(1);
   });
 });
@@ -311,7 +317,7 @@ describe("B on either icon returns the ring to the name", () => {
 describe("the ring after the Delete chat? box opened from the delete icon closes", () => {
   async function openBox(c: HTMLElement) {
     putSteamRingOn(bin(c));
-    await act(async () => bin(c).__nav!.onOKButton!());
+    await act(async () => pressSteamA(bin(c)));
     putSteamRingOn(null); // the box has the ring (on Cancel)
     return hoisted.modals.at(-1)!;
   }
@@ -364,6 +370,56 @@ describe("the ring after the Delete chat? box opened from the delete icon closes
     await advance(1500);
     expect(where(c)).toBe("delete");
     expect(finishBoxClose).not.toBeNull();
+  });
+});
+
+describe("the Delete chat? box never opens by itself once it has closed (Deck, 2026-12-28)", () => {
+  /** A on the bin, then Delete in the box, late as beside a game; the box closes and Steam puts the ring back on the bin. */
+  async function deleteAndComeBack(c: HTMLElement) {
+    putSteamRingOn(bin(c));
+    await act(async () => pressSteamA(bin(c)));
+    expect(hoisted.modals).toHaveLength(1);
+    putSteamRingOn(null);
+    await advance(2000);
+    await act(async () => (hoisted.modals[0]!.props as { onDelete: () => void }).onDelete());
+    await act(async () => {});
+    expect(calls.deleted).toEqual(["b"]);
+    putSteamRingOn(bin(c));
+  }
+
+  it("the second half of a press that began elsewhere, its \"ok\" or its click, asks for nothing", async () => {
+    const { title } = mount();
+    const c = title.container;
+    await deleteAndComeBack(c);
+    await act(async () => bin(c).__nav!.onOKButton!());
+    await act(async () => bin(c).click());
+    await advance(600);
+    await act(async () => bin(c).__nav!.onOKButton!());
+    await act(async () => bin(c).click());
+    expect(hoisted.modals).toHaveLength(1);
+  });
+
+  it("a whole A or tap within half a second of the close asks for nothing; a held A never does", async () => {
+    const { title } = mount();
+    const c = title.container;
+    await deleteAndComeBack(c);
+    await act(async () => pressSteamA(bin(c)));
+    await act(async () => tap(bin(c)));
+    await advance(600);
+    await act(async () => pressSteamA(bin(c), true));
+    expect(hoisted.modals).toHaveLength(1);
+  });
+
+  it("half a second later an A on the bin asks again, and one press asks once though a click follows it", async () => {
+    const { title } = mount();
+    const c = title.container;
+    await deleteAndComeBack(c);
+    await advance(600);
+    await act(async () => {
+      pressSteamA(bin(c));
+      bin(c).click();
+    });
+    expect(hoisted.modals).toHaveLength(2);
   });
 });
 

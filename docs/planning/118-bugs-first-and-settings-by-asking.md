@@ -259,15 +259,31 @@ Written 28 December 2026, for you. 0.7.1 went public that day at 14:14. **Nothin
 
 - Of 60 real requests about settings, 25 are understood by plain words, at once or with a card. The AI's check gives an offer for 44 (34 on a new install). It also did so for 22 of 120 trick sentences and 1 of 813 ordinary questions.
 - On the Deck the check takes 0.23 seconds with the small AI (longest 1.02) and 0.42 with the bigger one (longest 3.08). The next question's first word comes at most 0.06 seconds later. Beside Hollow Knight it took 0.24 seconds (longest 1.12).
-- The newest mend for bosses without a note was run on 425 saved answers, by its builder's count: none lost a hidden part or went wholly under one.
+- The newest mend for bosses without a note was run on 425 saved answers, by the reader's count: none lost a hidden part or went wholly under one.
+
+**What packages 80 to 84 did**
+
+- 80: a boss without a note stays covered wherever he stands, and no cover comes off while you read.
+- 81: the highlight stays on the question box when a character comes or goes.
+- 82: the last or secret boss now stays hidden in a list, also without a note, in the library's story games.
+- 83: errors show their own words again instead of "Python Exception" (0.7.1 has this too), and the thinking line says "Thinking" while it has no line.
+- 84: the "Delete chat?" box no longer opens by itself, two other small finds are mended, and "switch to auto mode" is done at once.
+
+The full check passed at build `d91917d51` (851 screen test files, 6,869 tests behind them), and the comparison with 0.7.1 opened nothing. Package 84 came after it.
+
+**What the Deck showed, both rounds**
+
+- Build 14 ran the settings, search and thinking rows. "Answer as a character" lost the highlight, and a chat that was not saved showed "Python Exception". Both passed on build 15.
+- Build 15 ran the hidden words and passed them, but for the list beside another game, which is the known limit. The list question and the empty cover are unclear.
+- Two rows failed there and are mended, not looked at again: the question that came back after "+", and an empty grey frame. The "Delete chat?" box is not looked at either.
+- Results are in [the Deck rows](../testing-plan-118.md).
 
 **What the readers found**
 
-Readers who were told to break it kept finding holes in the new cover code: hidden words open behind a one-line part, a cover coming off while you read, a safety line dropped by Copy. Those are mended. The last round said the covers may ship. It also said the list of bosses may not until two more things are mended.
+Readers who were told to break it kept finding holes in the new cover code: hidden words open behind a one-line part, a cover coming off while you read, a safety line dropped by Copy. Those are mended.
 
 **What is open**
 
-- The list of bosses: a last boss with no note can show, "He is your father" can show after a listed boss, and a code box marked with a language name can make the whole answer vanish at the end.
-- The Deck. Build 14 got the sheet for settings, search and the rest. The hidden-words block waits for a newer build. One order, "answer as a character", lost the highlight; it is mended and needs a second look. Results are in [the Deck rows](../testing-plan-118.md) once their evidence is filed.
+- While a game runs, a question about another game is treated as one about that game.
 - The small AI often answers "which bosses are there" vaguely.
 - The new finds are in the [roadmap](../roadmap.md).

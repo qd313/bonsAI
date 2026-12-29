@@ -5679,3 +5679,54 @@ Found and closed in the same round, so it never stood in the open lists:
   It runs made-up and saved answers through the code before and after. It found a fault of 0.7.1 before the release.
 
 **Closed:** **DONE 2026-12-27** (plan 118, `f2c33a889`, `7469f0c29`, `7881e7ad5`). A tool in the repo, nothing a player sees.
+
+## Closed by plan 118's sheet 8 on the Deck, moved 2026-12-28
+
+- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **VERIFY, fixed 2026-12-28 (`acf56fe48`, `869a2e33b`).**
+  Only when the rest of the answer is tidy; else they stay hidden. Row **T8-BEHIND**: **still owed**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `acf56fe48`, `869a2e33b`; row T8-BEHIND, `workshop:test-evidence/plan118-T8-BEHIND.json`). Only when the rest of the answer is tidy.
+
+- ★★★ `[reply]` `[KB]` **When no note is found for a question, a boss's name is only covered if the AI covers it itself** — **VERIFY, fixed 2026-12-27 and 28 (`cfd524bfa`, `e5e03ed1b`).**
+  T7-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE and T7-NAMED passed (`workshop:test-evidence/plan118-T7-UNFOUND.json`, `workshop:test-evidence/plan118-T7-NAMED.json`).
+  A boss the library does not know is hidden only if the AI hides him. **Still owed:** T8-NO-BLINK, -UNFOUND-QUIT, -NO-STORY.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `cfd524bfa`, `e5e03ed1b`; rows T8-UNFOUND, -NO-BLINK, -UNFOUND-QUIT, -NO-STORY, `workshop:test-evidence/plan118-T8-UNFOUND.json`, `workshop:test-evidence/plan118-T8-NO-BLINK.json`, `workshop:test-evidence/plan118-T8-UNFOUND-QUIT.json`, `workshop:test-evidence/plan118-T8-NO-STORY.json`).
+
+- ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **VERIFY, fixed 2026-12-28 (`b2ae49871`, `9198786d2`), board 28.**
+  The box now asks what to install, and Cancel downloads nothing. Row **T8-INSTALL**: **still owed**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `b2ae49871`, `9198786d2`; row T8-INSTALL, `workshop:test-evidence/plan118-T8-INSTALL-b15.json`).
+
+- ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **VERIFY, fixed 2026-12-28 (`481f2af47`), board 28.**
+  Its newest line stands under your question. **Still owed:** **T8-THINK**, **-THINK-END**, **-THINK-HEAD**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `481f2af47`, `0e6e61efd`; rows T8-THINK, -THINK-END, -THINK-HEAD, `workshop:test-evidence/plan118-T8-THINK.json`, `workshop:test-evidence/plan118-T8-THINK-END-b15.json`, `workshop:test-evidence/plan118-T8-THINK-HEAD.json`).
+
+- ★ `[ui]` **A failed word search on the Search tab shows nothing** — **VERIFY, fixed 2026-12-28 (`9baac0528`), board 28.**
+  Plain words, the real error and Try again. Row **T8-SEARCH**: **still owed**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `9baac0528`; row T8-SEARCH, `workshop:test-evidence/plan118-T8-SEARCH.json`).
+
+- ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **VERIFY, fixed 2026-12-28 (`ba8037ebc`, `bf4cfa05f`), your pick.**
+  Hidden parts stand between two SPOILER lines. Row **T8-DESKTOP**: **still owed**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `ba8037ebc`, `bf4cfa05f`; row T8-DESKTOP, `workshop:test-evidence/plan118-T8-DESKTOP.json`).
+
+- ★★ `[chat]` **A chat that cannot be saved lost your question and answer** — **VERIFY, fixed 2026-12-27 (`4c9976c83` to `3b05116a2`); found on the Deck.**
+  T7-CHAT-ERROR failed, 2 of 2 (`workshop:test-evidence/plan118-T7-CHAT-ERROR.json`). Old, in 0.7.0 and 0.7.1 too. **Still owed:** **T8-CHAT-ERROR**.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `4c9976c83` to `3b05116a2`, `f9124cd06`; row T8-CHAT-ERROR, `workshop:test-evidence/plan118-T8-CHAT-ERROR-b15.json`).
+
+- ★ `[focus]` **Three Lefts in a row may never leave at three places** — **VERIFY, fixed 2026-12-27 (`1470e07c3`, `2be9adad8`).**
+  T7-THREE-LEFTS failed before the fix (`workshop:test-evidence/plan118-T7-THREE-LEFTS.json`). **Still owed:** **T8-THREE-LEFTS**.
+  Also to read then: three Lefts on "Helpful", and coming down to "Wrong game or topic" with the focus lost.
+
+**Closed:** **DONE 2026-12-28** (plan 118; `1470e07c3`, `2be9adad8`; row T8-THREE-LEFTS, `workshop:test-evidence/plan118-T8-THREE-LEFTS.json`). Readings on "Helpful" and "Wrong game or topic" **still owed**.
+
+- ★★★★ `[ask]` **Change bonsAI's own settings by asking** — **VERIFY, built 2026-12-28 (boards 27 and 28); English only.**
+  A short order is done at once with "Undo"; "where is ..." takes you there; other words get an offer under the answer.
+  Rows **T8-SET-***, **-OFFER*** and **-WISH-GAME** in [testing-plan-118.md](testing-plan-118.md): **still owed** until their evidence is filed.
+  **T8-SET-ONCE** also needs a second look: its highlight miss is mended (`beb82286f`).
+
+**Closed:** **DONE 2026-12-28** (plan 118; boards 27 and 28; rows T8-SET-ONCE, -OFFER, -SET-LOST, `workshop:test-evidence/plan118-T8-SET-ONCE-b15.json`, `workshop:test-evidence/plan118-T8-OFFER.json`, `workshop:test-evidence/plan118-T8-SET-LOST.json`; all T8-SET rows in testing-plan-118.md). English only.

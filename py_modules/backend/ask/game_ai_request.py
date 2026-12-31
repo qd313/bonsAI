@@ -171,7 +171,7 @@ from backend.knowledge.kb_attached_notes import (
     names_only_notes,
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
-from backend.spoilers.named_earlier import telling_the_screen, typed_earlier, with_what_was_typed
+from backend.spoilers.named_earlier import beside_the_typed, names_typed, telling_the_screen, typed_earlier
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.ask.answer_plan import AnswerPlan
 from backend.answer.transparency_service import (
@@ -662,28 +662,41 @@ async def run_game_ai_request(
             request_chat.get("turns"), settings,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name,
         )
-        named_so_far = f"{named_by_the_person}\n{earlier.typed}"
-        strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
-            settings, ask_mode, named_so_far, question_for_retrieval, cover_notes,
-            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
-            strategy_spoiler_consent_effective, strategy_domain_guidance, shortcut_name,
+        typed = names_typed(
+            earlier, named_by_the_person, cover_notes, settings,
+            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name,
         )
-        # A follow-up that found no note still hides the boss the chat was about.
-        spoiler_protected_names_for_turn = names_with_the_chats_earlier_subject(
-            spoiler_protected_names_for_turn, named_so_far, settings=settings, turns=request_chat.get("turns"),
-            game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
-            ask_mode=ask_mode, game_question=kb_domain == "strategy" and not question_is_courtesy_or_junk,
-            consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
-            title_profile=strategy_title_profile,
+
+        def _names_to_cover(named: str, unnoted: str) -> tuple[str, list[str]]:
+            """The turn's title profile and names to cover, when ``named`` and ``unnoted`` are what was named."""
+            profile, names = spoiler_rules_for_turn(
+                settings, ask_mode, named, question_for_retrieval, cover_notes,
+                GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
+                strategy_spoiler_consent_effective, strategy_domain_guidance, shortcut_name,
+            )
+            # A follow-up that found no note still hides the boss the chat was about.
+            names = names_with_the_chats_earlier_subject(
+                names, named, settings=settings, turns=request_chat.get("turns"),
+                game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
+                ask_mode=ask_mode, game_question=kb_domain == "strategy" and not question_is_courtesy_or_junk,
+                consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
+                title_profile=profile,
+            )
+            # Asked which bosses there are, this one answer may name them.
+            return profile, names_for_a_boss_list(
+                names, effective_display_question, settings=settings,
+                game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
+                consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
+                title_profile=profile, typed_before=unnoted,
+            )
+
+        strategy_title_profile, spoiler_protected_names_for_turn = _names_to_cover(
+            f"{named_by_the_person}\n{typed.names}", typed.unnoted
         )
-        # Asked which bosses there are, this one answer may name them.
-        spoiler_protected_names_for_turn = names_for_a_boss_list(
-            spoiler_protected_names_for_turn, effective_display_question, settings=settings,
-            game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
-            consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
-            title_profile=strategy_title_profile, typed_before=earlier.typed,
-        )
-        spoiler_protected_names_for_turn = with_what_was_typed(spoiler_protected_names_for_turn, earlier.typed)
+        if typed.names:  # what would be covered had nothing been typed, for a sentence that names a hidden boss too
+            spoiler_protected_names_for_turn = beside_the_typed(
+                typed, spoiler_protected_names_for_turn, _names_to_cover(named_by_the_person, "")[1]
+            )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
             notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
@@ -692,8 +705,8 @@ async def run_game_ai_request(
                 notes_for_ai.attached_notes, spoiler_protected_names_for_turn))
         mark_listed_notes(notes_for_ai.attached_notes, spoiler_protected_names_for_turn)
         notes_for_ai = replace(notes_for_ai, attached_notes=telling_the_screen(
-            notes_for_ai.attached_notes, earlier, named_by_the_person, cover_notes, settings,
-            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name,
+            notes_for_ai.attached_notes, typed, named_by_the_person, settings,
+            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
             title_profile=strategy_title_profile,
         ))

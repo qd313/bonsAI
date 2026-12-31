@@ -10,9 +10,10 @@ Does not: Cover the answer (response_verify.py does) or decide which names are p
 from __future__ import annotations
 
 import re
-from typing import Sequence
+from typing import Optional, Sequence
 
 from backend.answer.sentence_units import _split_sentence_units, _trailing_unit_is_terminated
+from backend.spoilers.beside_a_hidden_name import Beside, carrying
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
 from backend.spoilers.protected_name_matching import (
     could_be_growing_into_a_protected_name,
@@ -56,33 +57,44 @@ def cover_thinking_text(
     """
     if not text:
         return text
+    beside = getattr(protected_names, "beside_always", None)
     if any(isinstance(name, UnfoundBossName) for name in protected_names or ()):
         # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
         # changed the marks left behind, and the words of a cover the AI had written came into view.
         found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
-        first = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
-        shown = _without_the_names(first, protected_names, hold_back_incomplete_trailing)
+        first = cover_thinking_text(
+            text, carrying(found, "", None, beside), hold_back_incomplete_trailing=hold_back_incomplete_trailing
+        )
+        # An ordinary word is told by how the whole thinking uses it, hidden sentences and all.
+        shown = _without_the_names(first, protected_names, hold_back_incomplete_trailing, judged=text if beside else "")
         # Only a name in two parts can lose one of them, and only where the first step hid something.
         in_parts = [name for name in protected_names if re.search(r"\W", name.strip())]
         if not in_parts or HIDDEN_WORDS not in first:
             return shown
         return _without_named_sentences(shown, text, in_parts)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
-    text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
+    text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing, beside)
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
 
 
-def _without_the_names(text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+def _without_the_names(
+    text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, beside: Optional[Beside] = None,
+    judged: str = "",
+) -> str:
     """``cover_thinking_text`` for the names alone."""
     if not text:
         return text  # all of it held back already
     if hold_back_incomplete_trailing:
         text = cut_before_an_untold_word(text, protected_names)
-    counted = names_that_count(protected_names, _split_sentence_units(text), hold_back_incomplete_trailing)
+    if not text:
+        return text  # one word so far, which may still be an ordinary one or a boss
+    counted = names_that_count(protected_names, _split_sentence_units(judged or text), hold_back_incomplete_trailing)
     names = [kept(n) for n in counted.names if (n or "").strip()]
-    if not names:
+    if not names and not beside:
         return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
-    return _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
+    return _hide_named_sentences(
+        text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting, beside
+    )
 
 
 def _without_named_sentences(shown: str, text: str, protected_names: Sequence[str]) -> str:
@@ -98,10 +110,15 @@ def _without_named_sentences(shown: str, text: str, protected_names: Sequence[st
     return shown
 
 
-def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:
+def _hide_named_sentences(
+    text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting,
+    beside: Optional[Beside] = None,
+) -> str:
     """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
     units = _split_sentence_units(text)
     named = named_units(units, names, _bare_of_marks)
+    if beside:
+        named = beside.covered(units, named, _bare_of_marks)
     left = len(text)
     if hold_back_incomplete_trailing:
         hold_back_len = letters_of_a_forming_name(units, holding, _bare_of_marks)
@@ -112,6 +129,9 @@ def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_
             and could_be_growing_into_a_protected_name(last_unit, holding)
         ):
             hold_back_len = max(hold_back_len, len(units[-1]))
+        if beside:
+            kept_units = _split_sentence_units(text[: len(text) - hold_back_len])
+            hold_back_len += beside.waiting(kept_units, named_units(kept_units, names, _bare_of_marks), _bare_of_marks)
         left -= hold_back_len
     handed_on = text[: max(left, 0)]
     room = len(handed_on) - waiting_letters(handed_on, waiting, _split_sentence_units)

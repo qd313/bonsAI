@@ -211,7 +211,21 @@ function namesWhatWasAsked(coverText: string, opts: UnwrapSpoilerOpts, whole = c
   const entity = askedEntityFor(opts);
   if (entity !== "" && named(entity)) return true;
   /* A name typed earlier opens only a cover that holds no name still hidden, anywhere in it. */
-  return typedEarlierNames(opts).some(named) && !holdsOneOf(whole, markedNames(opts, STILL_HIDDEN));
+  const typed = typedEarlierNames(opts);
+  if (!typed.some(named)) return false;
+  const hidden = markedNames(opts, STILL_HIDDEN);
+  return !holdsOneOf(withoutTheTypedOnes(whole, typed, hidden), hidden);
+}
+
+/** `words` with each typed name that holds a hidden one set aside: "Adam Smasher" typed is no "Smasher" beside
+ * it, and "Phantom Ganon" typed is no "Ganon". */
+function withoutTheTypedOnes(words: string, typed: readonly string[], hidden: readonly string[]): string {
+  return typed
+    .filter((name) => hidden.some((one) => one.toLowerCase() !== name.toLowerCase() && namesInText(name, one)))
+    .reduce(
+      (left, name) => left.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " "),
+      words,
+    );
 }
 
 /** Whether `text` holds one of `names`: letter for letter, or as a person reads it (marks off, over a line break). */

@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional, Sequence
 
+from backend.spoilers.beside_a_hidden_name import carrying
 from backend.spoilers.ordinary_word_names import OrdinaryWordName, kept
 from backend.spoilers.protected_name_matching import swap_names_as_read
 
@@ -48,7 +49,10 @@ def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
 
 def words_without_protected_names(text: str, protected_names: Sequence[str]) -> str:
     """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss"), however it is
-    written."""
+    written. A line that names a boss typed earlier and one still hidden loses both (beside_a_hidden_name.py)."""
+    beside = getattr(protected_names, "beside_always", None)
+    if beside and beside.both([text]):
+        protected_names = [*protected_names, *beside.opened]
 
     def _replace(m: "re.Match[str]") -> str:
         article = (m.group(1) or "").lower()
@@ -76,6 +80,7 @@ def neutralize_protected_names_in_branch_menu(
     if not branches or not protected_names:
         return branches
     names = [kept(n) for n in protected_names if (n or "").strip()]
+    names = carrying(names, "", None, getattr(protected_names, "beside_always", None))
     if not names:
         return branches
 

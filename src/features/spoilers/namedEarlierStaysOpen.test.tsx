@@ -116,6 +116,19 @@ describe("what stays shut", () => {
     expect(isShut(shown("Soul Master falls and Soul Tyrant wakes.", opts([carrier, tyrant])))).toBe(true);
   });
 
+  it("a boss whose name holds a hidden one opens, and the hidden one beside him does not", () => {
+    const smasher: KbAttachedNote = {
+      ...carrier, name: "Adam Smasher", spoiler_typed_names: ["Adam Smasher"], spoiler_still_hidden: ["Smasher", "Hansen"],
+    };
+    expect(isShut(shown("Adam Smasher charges.", opts([smasher])))).toBe(false);
+    expect(isShut(shown("Adam Smasher charges, and Smasher does not tire.", opts([smasher])))).toBe(true);
+    expect(isShut(shown("Adam Smasher works for Hansen.", opts([smasher])))).toBe(true);
+    const phantom: KbAttachedNote = {
+      ...carrier, name: "Phantom Ganon", spoiler_typed_names: ["Phantom Ganon"], spoiler_still_hidden: ["Ganon"],
+    };
+    expect(isShut(shown("Phantom Ganon is a copy of Ganon.", opts([phantom])))).toBe(true);
+  });
+
   it("every cover while the answer's notes are not known", () => {
     expect(isShut(shown(HIS, opts(null)))).toBe(true);
     expect(isShut(shown(HIS, opts(null, { spoilerConsentEffective: true })))).toBe(true);

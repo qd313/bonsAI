@@ -48,6 +48,7 @@ from backend.spoilers.protected_name_matching import (
     named_units,
     unit_mentions_protected_name,
 )
+from backend.spoilers.beside_a_hidden_name import carrying
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
 from backend.spoilers.tilde_cover_in_list import cover_around_tilde_covers, cover_outside_tilde_covers
 from backend.spoilers.thinking_covers import hide_marked_pairs
@@ -311,7 +312,7 @@ def _split_fenced_segments(text: str) -> list[tuple[str, str]]:
 
 def _cover_sentences_in_text(
     text: str, names: Sequence[str], held_back: int = 0, waiting: int = 0, boss_list: Optional[BossList] = None,
-    above: str = "",
+    above: str = "", beside=None,
 ) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
@@ -341,6 +342,8 @@ def _cover_sentences_in_text(
     covered = named_units(units, names)
     if boss_list:
         covered = still_covered(units, covered, names, boss_list, above)
+    if beside:
+        covered = beside.covered(units, covered)
     for unit, named in zip(units, covered):
         if left <= 0 or room <= 0:
             break
@@ -392,20 +395,24 @@ def cover_named_spoilers(
     bosses with no note are covered on top (spoilers/boss_list_unnoted.py).
     """
     boss_list = boss_list or getattr(protected_names, "boss_list", None)
+    beside = getattr(protected_names, "beside", None)
     covered = _cover_for_the_turn(
-        response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list
+        response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list, beside
     )
+    again = partial(cover_named_spoilers, answer_is_whole=answer_is_whole)
+    if beside:
+        covered = beside.keeping_a_whole_cover(response_text, covered, again, hold_back_incomplete_trailing)
     if boss_list and boss_list.hidden and response_text:
         covered = cover_unnoted(
             response_text, covered, boss_list.hidden, boss_list.listed, boss_list.games, hold_back_incomplete_trailing,
-            partial(cover_named_spoilers, answer_is_whole=answer_is_whole),
+            again,
         )
     return covered
 
 
 def _cover_for_the_turn(
     response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool,
-    boss_list: Optional[BossList],
+    boss_list: Optional[BossList], beside=None,
 ) -> str:
     """``cover_named_spoilers`` for the turn's own names."""
     if not response_text or not protected_names:
@@ -415,18 +422,18 @@ def _cover_for_the_turn(
     )
     if any(isinstance(name, UnfoundBossName) for name in protected_names):
         def _covering(text: str, names: Sequence[str], writing: bool) -> str:
-            return _cover_by_names(text, names, writing, answer_is_whole, boss_list) if text and names else text
+            return _cover_by_names(text, names, writing, answer_is_whole, boss_list, beside) if text and (names or beside) else text
 
         return cover_opening_nothing(
             response_text, protected_names, _covering, hold_back_incomplete_trailing,
             listed=boss_list.listed if boss_list else frozenset(),
         )
-    return _cover_by_names(response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list)
+    return _cover_by_names(response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list, beside)
 
 
 def _cover_by_names(
     response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool,
-    boss_list: Optional[BossList],
+    boss_list: Optional[BossList], beside=None,
 ) -> str:
     """``cover_named_spoilers``, sentence by sentence."""
     if hold_back_incomplete_trailing:
@@ -434,7 +441,7 @@ def _cover_by_names(
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
     names = [kept(n) for n in counted.names if (n or "").strip()]
-    if not names:
+    if not names and not beside:
         return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
@@ -444,13 +451,13 @@ def _cover_by_names(
     held = hold_back_incomplete_trailing
     cover = partial(
         _cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding,
-        waiting=counted.waiting, boss_list=boss_list,
+        waiting=counted.waiting, boss_list=boss_list, beside=beside,
     )
     return cover_around_tilde_covers(response_text, cover, held)
 
 
 def _cover_outside_blocks(
-    response_text: str, names: list[str], hold_back_incomplete_trailing: bool, holding, waiting, boss_list=None
+    response_text: str, names: list[str], hold_back_incomplete_trailing: bool, holding, waiting, boss_list=None, beside=None
 ) -> str:
     """``cover_named_spoilers`` once every mark has its line: the sentences outside every block that name one."""
     segments = _split_fenced_segments(response_text)
@@ -492,6 +499,9 @@ def _cover_outside_blocks(
             if boss_list and trailing_units and not _trailing_unit_is_terminated(trailing_units[-1]):
                 if waits_for_its_end(trailing_units, names, response_text[: -len(last_chunk)]):
                     hold_back_len = max(hold_back_len, len(trailing_units[-1]))
+        if beside and last_kind != "fence":
+            units = _split_sentence_units(last_chunk[: len(last_chunk) - hold_back_len])
+            hold_back_len += beside.waiting(units, named_units(units, () if boss_list else names))
         # What may become an unfound name waits too, cut off what is handed on: the names above see all of it first.
         if last_kind != "fence" or not _fence_chunk_is_closed(last_chunk):
             handed_on = last_chunk[: len(last_chunk) - hold_back_len]
@@ -512,7 +522,7 @@ def _cover_outside_blocks(
     def _words(piece: str, last: bool) -> str:
         held, unfinished = (hold_back_len, waiting_len) if last else (0, 0)
         above = response_text[: response_text.find(piece)] if boss_list else ""
-        return _cover_sentences_in_text(piece, names, held, unfinished, boss_list, above)
+        return _cover_sentences_in_text(piece, names, held, unfinished, boss_list, above, beside)
 
     # Running words only: a cover of tildes behind a list or quote mark is no block to the reader above.
     return "".join(cover_outside_tilde_covers(response_text, segments, _words))
@@ -550,6 +560,7 @@ def build_live_spoiler_cover(
     named = f"{question}\n{getattr(names_to_cover, 'typed_before', '')}"
     names = protected_spoiler_names(named, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
+    names = carrying(names, "", getattr(names_to_cover, "beside", None), getattr(names_to_cover, "beside_always", None))
     cover_needed = cover_needed or bool(names)
     boss_list = getattr(names_to_cover, "boss_list", None)
 

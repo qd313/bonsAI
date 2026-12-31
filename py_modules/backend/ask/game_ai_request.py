@@ -171,6 +171,7 @@ from backend.knowledge.kb_attached_notes import (
     names_only_notes,
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
+from backend.spoilers.named_earlier import telling_the_screen, typed_earlier, with_what_was_typed
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.ask.answer_plan import AnswerPlan
 from backend.answer.transparency_service import (
@@ -656,14 +657,20 @@ async def run_game_ai_request(
 
         # What Steam's words name is on the row the person pressed, so it is no surprise to them.
         named_by_the_person = f"{question}\n{achievement['description']}" if achievement else question
+        # A boss typed earlier in this chat, about this game, is named too (spoilers/named_earlier.py).
+        earlier = typed_earlier(
+            request_chat.get("turns"), settings,
+            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name,
+        )
+        named_so_far = f"{named_by_the_person}\n{earlier.typed}"
         strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
-            settings, ask_mode, named_by_the_person, question_for_retrieval, cover_notes,
+            settings, ask_mode, named_so_far, question_for_retrieval, cover_notes,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             strategy_spoiler_consent_effective, strategy_domain_guidance, shortcut_name,
         )
         # A follow-up that found no note still hides the boss the chat was about.
         spoiler_protected_names_for_turn = names_with_the_chats_earlier_subject(
-            spoiler_protected_names_for_turn, named_by_the_person, settings=settings, turns=request_chat.get("turns"),
+            spoiler_protected_names_for_turn, named_so_far, settings=settings, turns=request_chat.get("turns"),
             game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
             ask_mode=ask_mode, game_question=kb_domain == "strategy" and not question_is_courtesy_or_junk,
             consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
@@ -674,8 +681,9 @@ async def run_game_ai_request(
             spoiler_protected_names_for_turn, effective_display_question, settings=settings,
             game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
             consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
-            title_profile=strategy_title_profile,
+            title_profile=strategy_title_profile, typed_before=earlier.typed,
         )
+        spoiler_protected_names_for_turn = with_what_was_typed(spoiler_protected_names_for_turn, earlier.typed)
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
             notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
@@ -683,6 +691,12 @@ async def run_game_ai_request(
             notes_for_ai = replace(notes_for_ai, attached_notes=with_left_out_names(
                 notes_for_ai.attached_notes, spoiler_protected_names_for_turn))
         mark_listed_notes(notes_for_ai.attached_notes, spoiler_protected_names_for_turn)
+        notes_for_ai = replace(notes_for_ai, attached_notes=telling_the_screen(
+            notes_for_ai.attached_notes, earlier, named_by_the_person, cover_notes, settings,
+            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name,
+            consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
+            title_profile=strategy_title_profile,
+        ))
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)
 
         spoiler_risk_signals = build_spoiler_risk_signals(

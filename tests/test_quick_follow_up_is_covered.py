@@ -1,9 +1,9 @@
 """Title: A short follow-up in Quick keeps the chat's boss under a cover
 
-Purpose: Ask about a boss of a story game, then ask a bare follow-up that is answered the Quick way and finds no
-note ("and in the second phase?"). The stand-in AI names the boss, as a real one does from the earlier turns it
-is sent. The name must never be readable, after any letter or at the end, and what is sent to the AI and listed
-on screen as used must stay as it was.
+Purpose: Ask about a boss of a story game without naming him, then ask a bare follow-up that is answered the Quick
+way and finds no note ("and in the second phase?"). The stand-in AI names the boss, as a real one does from the
+earlier turns it is sent. The name must never be readable, after any letter or at the end, and what is sent to the AI
+and listed on screen as used must stay as it was. A boss the person typed in the first question stays in the open.
 Used for: the names ask/ask_earlier_subject_covers.py adds to a turn that would otherwise cover nothing.
 Solves: In Quick the covers hung on a note being found. A bare follow-up finds none, so the plugin covered
 nothing in that answer and the boss of the question before stood in plain view.
@@ -30,7 +30,7 @@ install_pwd_stub()
 
 from kb_real_library_support import build_real_library  # noqa: E402
 from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # noqa: E402
-from whole_ask_support import DECK, WholeAskHarness  # noqa: E402
+from whole_ask_support import WholeAskHarness  # noqa: E402
 
 from backend.chats.chat_slot_service import load_slot, save_slot  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
@@ -45,12 +45,16 @@ RDR2 = {"appId": "1174180", "appName": "Red Dead Redemption 2"}
 #: "Bear" is Red Dead Redemption 2's one boss, and an everyday word.
 BEAR_IN_MIND = "Bear in mind that it is dark."
 
-#: (game, the boss asked about, the first question)
+#: First questions that bring a boss's own note and do not name him: he is a surprise then, and stays covered.
+ABOUT_SOUL_MASTER = "how do i beat the boss that teleports in the soul sanctum"
+ABOUT_GONARCH = "how do i beat the giant headcrab mother in xen"
+ABOUT_THE_BEAR = "how do i beat the boss with dead eye headshots"
+#: (game, the boss asked about, the first question, the same with his name typed)
 STORY_GAMES = (
-    (HOLLOW_KNIGHT, "Soul Master", "how do i beat the soul master"),
-    (BLACK_MESA, "Gonarch", "how do i beat the gonarch"),
-    (HALF_LIFE_2, "Strider", "how do i kill a strider"),
-    (PORTAL_2, "Wheatley", "how do i beat wheatley"),
+    (HOLLOW_KNIGHT, "Soul Master", ABOUT_SOUL_MASTER, "how do i beat the soul master"),
+    (BLACK_MESA, "Gonarch", ABOUT_GONARCH, "how do i beat the gonarch"),
+    (HALF_LIFE_2, "Strider", "how do i beat the boss with the warp cannon", "how do i kill a strider"),
+    (PORTAL_2, "Wheatley", "how do i beat the boss that throws bombs", "how do i beat wheatley"),
 )
 #: Each of these is answered the Quick way after a boss question, and finds no note.
 FOLLOW_UPS = ("and in the second phase?", "in the second phase too?", "why do i keep losing there?")
@@ -83,31 +87,6 @@ class _Chat(WholeAskHarness):
         payload.setdefault("answer_control", "quick")
         return await self.ask(question, chat=chat, game=game, **payload)
 
-    async def letter_by_letter(
-        self, question: str, game: dict, chat: str, answer: str, thinking: str
-    ) -> tuple[list[dict], dict]:
-        """One Ask whose answer and thinking arrive a letter at a time. What each poll showed, and the end."""
-        polls: list[dict] = []
-        plugin = self.plugin
-
-        def speaks(*_args: Any, **kw: Any) -> dict[str, Any]:
-            for end in range(1, max(len(answer), len(thinking)) + 1):
-                kw["on_delta"](answer[:end], end >= len(answer), reasoning_partial=thinking[:end])
-                polls.append(plugin._merge_partial_into_background_status(dict(plugin._background_state)))
-            return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": answer,
-                    "assistant_raw": answer}
-
-        body = {"question": question, "PcIp": DECK, "chat_slot_id": chat, "answer_control": "quick", **game}
-        with (
-            patch.object(type(plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0),
-            patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0),
-            patch("backend.ask.ollama_ask_service.post_ollama_chat", side_effect=speaks),
-        ):
-            await plugin.start_background_game_ai(body)
-            await plugin._background_task
-            done = await plugin.get_background_game_ai_status()
-        return polls, done
-
     def listed(self, chat: str) -> list[dict]:
         """The note list the last saved answer keeps, which is what a reopened chat draws from."""
         return (self.saved_answers(chat)[-1].get("transparency") or {}).get("kb_attached_notes") or []
@@ -129,7 +108,7 @@ class _Chat(WholeAskHarness):
 class TheBossStaysCovered(_Chat):
     async def test_several_games_and_several_wordings(self) -> None:
         for control in ("quick", "auto"):
-            for game, boss, first in STORY_GAMES:
+            for game, boss, first, _typed in STORY_GAMES:
                 for follow_up in FOLLOW_UPS:
                     with self.subTest(control=control, game=game["appName"], follow_up=follow_up):
                         kb_followup_memory.forget()
@@ -148,7 +127,7 @@ class TheBossStaysCovered(_Chat):
                         self.assertEqual({n.get("names_only") for n in listed}, {True}, "no note was used")
 
     async def test_never_readable_after_any_letter(self) -> None:
-        for game, boss, first in STORY_GAMES[:3]:
+        for game, boss, first, _typed in STORY_GAMES[:3]:
             with self.subTest(game=game["appName"]):
                 kb_followup_memory.forget()
                 chat = await self.first_question(first, game, boss)
@@ -164,7 +143,7 @@ class TheBossStaysCovered(_Chat):
     async def test_the_screen_that_sends_no_auto_or_quick(self) -> None:
         chat = self.new_chat()
         self.answer = "Strike the Gonarch low."
-        await self.ask("how do i beat the gonarch", chat=chat, game=BLACK_MESA, ask_mode="speed")
+        await self.ask(ABOUT_GONARCH, chat=chat, game=BLACK_MESA, ask_mode="speed")
 
         got = await self.ask("and in the second phase?", chat=chat, game=BLACK_MESA, ask_mode="speed")
 
@@ -173,7 +152,9 @@ class TheBossStaysCovered(_Chat):
 
     async def test_an_enemy_the_chat_was_about(self) -> None:
         """An enemy is not on the library's list of bosses. The earlier answer's own note is what names it."""
-        chat = await self.first_question("how do i beat the alien controller", BLACK_MESA, "Alien Controller")
+        chat = await self.first_question(
+            "how do i beat the alien that throws energy balls", BLACK_MESA, "Alien Controller"
+        )
 
         got = await self.follow_up("and in the second phase?", BLACK_MESA, chat, "Alien Controller floats.")
 
@@ -181,7 +162,7 @@ class TheBossStaysCovered(_Chat):
 
     async def test_the_third_question_and_a_restarted_plugin(self) -> None:
         """Nothing of this is kept in memory: the saved chat is what is read."""
-        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
         await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, "Soul Master dives.")
         kb_followup_memory.forget()
 
@@ -190,7 +171,7 @@ class TheBossStaysCovered(_Chat):
         self.assert_never_readable("Soul Master", got["done"])
 
     async def test_a_deep_follow_up_that_finds_nothing(self) -> None:
-        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
         self.answer = "Soul Master dives."
 
         got = await self.ask("so what now?", chat=chat, game=HOLLOW_KNIGHT, ask_mode="expert")
@@ -200,14 +181,14 @@ class TheBossStaysCovered(_Chat):
 
     async def test_the_game_named_in_the_first_question_with_nothing_running(self) -> None:
         nothing = {"appId": "", "appName": ""}
-        chat = await self.first_question("how do i beat the soul master in hollow knight", nothing, "Soul Master")
+        chat = await self.first_question(f"{ABOUT_SOUL_MASTER} in hollow knight", nothing, "Soul Master")
 
         got = await self.follow_up("and in the second phase?", nothing, chat, "Soul Master dives.")
 
         self.assert_never_readable("Soul Master", got["done"])
 
     async def test_going_back_to_the_first_game_covers_again(self) -> None:
-        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
         await self.follow_up("how do i beat megaera", HADES, chat, "Dash past Megaera.")
 
         got = await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, "Soul Master dives.")
@@ -217,7 +198,7 @@ class TheBossStaysCovered(_Chat):
     async def test_what_is_sent_to_the_ai_is_as_it_was(self) -> None:
         async def the_follow_up_sends() -> str:
             kb_followup_memory.forget()
-            chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+            chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
             got = await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, "Soul Master dives.")
             return json.dumps(got["request"], sort_keys=True)
 
@@ -231,7 +212,7 @@ class TheBossStaysCovered(_Chat):
         self.assertEqual(mended, as_before)
 
     async def test_a_boss_typed_in_this_question_stays_in_view(self) -> None:
-        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
 
         got = await self.follow_up(
             "false knight next?", HOLLOW_KNIGHT, chat, "False Knight is easier than the Soul Master."
@@ -243,7 +224,7 @@ class TheBossStaysCovered(_Chat):
     async def test_an_answer_that_writes_no_boss_is_left_letter_for_letter(self) -> None:
         """A cover closed in the middle of a line hides all that follows. Tidying it would show those words."""
         broken = "Go left.\n```bonsai-spoiler\nThe knight falls.```\nHe wakes again."
-        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
 
         got = await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, broken)
 
@@ -258,14 +239,14 @@ class ABossNamedByAnEverydayWord(_Chat):
         for how in ({"answer_control": "quick"}, {"answer_control": "auto"}, {"ask_mode": "strategy"}):
             with self.subTest(**how):
                 kb_followup_memory.forget()
-                chat = await self.first_question("how do i beat the bear", RDR2, "Bear")
+                chat = await self.first_question(ABOUT_THE_BEAR, RDR2, "Bear")
 
                 got = await self.follow_up("how do i craft better ammo", RDR2, chat, BEAR_IN_MIND, **how)
 
                 self.assert_never_readable("Bear", got["done"])
 
     async def test_he_stays_covered_through_a_second_follow_up(self) -> None:
-        chat = await self.first_question("how do i beat the bear", RDR2, "Bear")
+        chat = await self.first_question(ABOUT_THE_BEAR, RDR2, "Bear")
         await self.follow_up("how do i craft better ammo", RDR2, chat, "Buy it in town.")
         kb_followup_memory.forget()
 
@@ -285,9 +266,61 @@ class ABossNamedByAnEverydayWord(_Chat):
                     self.assert_no_cover("Bear", got["done"])
 
 
+class ABossTypedEarlierStaysInTheOpen(_Chat):
+    """The pair to the first class, over the same games: whoever the person typed earlier in the chat is not added back,
+    and every other boss of the game stays covered."""
+
+    async def test_typed_earlier_he_is_open_and_another_one_is_not(self) -> None:
+        for control in ("quick", "auto"):
+            for game, boss, _described, typed in STORY_GAMES:
+                with self.subTest(control=control, game=game["appName"]):
+                    kb_followup_memory.forget()
+                    chat = await self.first_question(typed, game, boss, control=control)
+
+                    got = await self.follow_up(
+                        "and in the second phase?", game, chat, f"In the second phase {boss} gets faster.",
+                        answer_control=control,
+                    )
+
+                    self.assertEqual(got["done"]["ask_mode"], "speed", "the turn that finds no note")
+                    self.assert_no_cover(boss, got["done"])
+                    self.assertNotIn(boss, [n["name"] for n in self.listed(chat) if n.get("spoiler_protected")])
+
+    async def test_while_it_is_written_and_beside_a_boss_never_typed(self) -> None:
+        chat = await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        answer = "Jump. Soul Master turns red.\n\nFalse Knight does not."
+
+        polls, done = await self.letter_by_letter("and in the second phase?", HOLLOW_KNIGHT, chat, answer, "Soul Master.")
+
+        self.assert_never_readable("False Knight", done, polls)
+        shown = [_text_outside_spoiler_fences(str(poll.get("partial_response"))) for poll in polls]
+        self.assertTrue(any("Soul Master turns red." in words for words in shown), shown[-1])
+        self.assertIn("Soul Master turns red.", _text_outside_spoiler_fences(done["response"]))
+        self.assertIn("False Knight", done["response"], "covered, not dropped")
+
+    async def test_an_everyday_word_typed_earlier_covers_no_sentence(self) -> None:
+        for how in ({"answer_control": "quick"}, {"ask_mode": "strategy"}):
+            with self.subTest(**how):
+                kb_followup_memory.forget()
+                chat = await self.first_question("how do i beat the bear", RDR2, "Bear")
+
+                got = await self.follow_up("how do i craft better ammo", RDR2, chat, BEAR_IN_MIND, **how)
+
+                self.assert_no_cover("Bear", got["done"])
+
+    async def test_a_name_typed_in_another_chat_opens_nothing(self) -> None:
+        await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        kb_followup_memory.forget()
+        chat = await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
+
+        got = await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, "Soul Master dives.")
+
+        self.assert_never_readable("Soul Master", got["done"])
+
+
 class NothingElseIsCovered(_Chat):
     async def _soul_master_chat(self) -> str:
-        return await self.first_question("how do i beat the soul master", HOLLOW_KNIGHT, "Soul Master")
+        return await self.first_question(ABOUT_SOUL_MASTER, HOLLOW_KNIGHT, "Soul Master")
 
     async def assert_left_alone(self, question: str, chat: str, **payload: Any) -> None:
         got = await self.follow_up(question, HOLLOW_KNIGHT, chat, "Soul Master dives.", **payload)

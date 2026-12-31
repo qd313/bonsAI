@@ -12,6 +12,7 @@
  * (tests/test_settings_wish_look.py).
  */
 import { useRef, useState } from "react";
+import { Router } from "@decky/ui";
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -638,7 +639,7 @@ describe("the new-chat spot while it looks", () => {
 
 describe("what the press blanked of the older answer comes back with the offer", () => {
   const CHOICES = { question: "Where are you?", options: [{ id: "a", label: "Start" }, { id: "b", label: "End" }] };
-  const LIST = { appId: "", items: [{ id: "1", title: "Open the gate", done: true }] };
+  const LIST = { appId: "570", items: [{ id: "1", title: "Open the gate", done: true }] }; // the stand-in's running game
 
   it("its choice buttons with their question, and its list of steps, on screen and on disk", async () => {
     askMode.is = "strategy";
@@ -664,4 +665,95 @@ it("a chat that could not be written is said, with the real error", async () => 
   await offered();
   expect(toasts.mock.calls.map((c) => [c[0], c[1]])).toEqual([["The chat could not be saved", "No space left on device"]]);
   expect(card()).toBe(CARD);
+});
+
+describe("a Stop or X whose reply is slow, with the next question already asked", () => {
+  const NEXT = "how do i beat the boss";
+  /* The offer is found, the press ends it at once in the back end, and says so only half a second later. */
+  async function pressedThenAsked(press: () => void, next: string, typed = "") {
+    draw();
+    await send();
+    if (typed) act(() => screen.type(typed));
+    look.done = true;
+    setRpcHandler("abort_background_game_ai", () => {
+      const found = status();
+      look.over.push(look.request);
+      return new Promise((ok) => setTimeout(() => ok({ ok: true, ...(found.status === "setting_offer" ? { offer_ended: found } : {}) }), 500));
+    });
+    await act(async () => press());
+    look.done = false;
+    await send(next);
+    await wait(900);
+    await wait(300);
+  }
+  const state = () => [screen.hook.askThreadDisplayQuestion, screen.hook.isAsking, card()];
+
+  it("the X: the next question stays on screen and the thrown one goes nowhere", async () => {
+    await pressedThenAsked(() => screen.cross(), NEXT);
+    expect(state()).toEqual([NEXT, true, null]);
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe("");
+  });
+
+  it("Stop with other words in the box: the next question stays on screen and the stopped one waits for the box", async () => {
+    await pressedThenAsked(() => screen.stop(), NEXT, "half a sentence");
+    expect(state()).toEqual([NEXT, true, null]);
+    /* The new question has left the box by now, so the stopped one is in it. */
+    expect(screen.box).toBe(WISH);
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe("");
+  });
+
+  it("Stop, then the very same words asked again: they are not put into the box as well", async () => {
+    await pressedThenAsked(() => screen.stop(), WISH);
+    expect(state()).toEqual([WISH, true, null]);
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe("");
+  });
+});
+
+describe("the list of steps, when the game changed while it looked", () => {
+  const running = () => Router as unknown as { MainRunningApp?: { appid: number; display_name: string } };
+  const LIST = { appId: "111", gameName: "Old game", items: [{ id: "1", title: "Open the gate", done: true }] };
+
+  it("is not drawn under another game", async () => {
+    const was = running().MainRunningApp;
+    running().MainRunningApp = { appid: 111, display_name: "Old game" };
+    askMode.is = "strategy";
+    try {
+      draw();
+      await wait(100);
+      act(() => screen.hook.setStrategyChecklist(LIST as never));
+      await wait(100);
+      await send("make the letters bigger please, i cannot read them at all");
+      running().MainRunningApp = { appid: 222, display_name: "New game" };
+      await wait(1700);
+      look.done = true;
+      await wait(1500);
+      await wait(600);
+      expect(card()).toBe(CARD);
+      expect(screen.hook.strategyChecklist).toBeNull();
+    } finally {
+      running().MainRunningApp = was;
+    }
+  });
+});
+
+it("a crash question typed while the card waits ends the offer and keeps its words", async () => {
+  const running = Router as unknown as { MainRunningApp?: { appid: number; display_name: string } };
+  const was = running.MainRunningApp;
+  await offered();
+  running.MainRunningApp = { appid: 111, display_name: "Old game" };
+  setRpcHandler("check_ask_log_permission", () => ({ ask: true }));
+  try {
+    await send("why did the game just crash?");
+    await wait(900);
+    expect(ended()).toContain(look.request);
+    expect(screen.box).toBe(WISH);
+  } finally {
+    running.MainRunningApp = was;
+  }
 });

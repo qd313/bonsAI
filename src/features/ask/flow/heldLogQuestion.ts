@@ -13,7 +13,8 @@
  *
  * Solves: The question must never go out twice, nor without an answer from the person. It is taken away before it is
  * sent, so a second press finds nothing. It is kept outside the screen because closing the panel takes the screen
- * apart: the next one to come up puts the words back.
+ * apart: the next one to come up puts the words back. An offer found in place of an answer is also kept by the back
+ * end, so it is told here when the words have left their card (`offerIsOver`).
  *
  * Does not: Decide which question is about a crash (the back end does), save a permission, or draw the card. Words the
  * person has typed since are never written over: the held words then come back after them.
@@ -47,8 +48,28 @@ export type HeldQuestion = {
    * one. `made`: what is offered, once the card has checked it (null: nothing any more). `keptForAShow`: held while
    * the panel did not show, so its first showing draws the card instead of putting the words into the box.
    */
-  offered?: { wish: SettingsWish; chatId: string | null; made?: AskSettingsResult | null; keptForAShow?: boolean };
+  offered?: {
+    wish: SettingsWish;
+    chatId: string | null;
+    requestId: number;
+    /** This screen was waiting for it: one that is no offer any more goes on to the AI by itself. */
+    maySendOn: boolean;
+    made?: AskSettingsResult | null;
+    keptForAShow?: boolean;
+  };
 };
+
+/**
+ * The words of an offer have left their card, answered or put back: the back end stops saying that the offer waits,
+ * so a screen started again does not bring it back.
+ */
+export function offerIsOver(over: HeldQuestion | null | undefined): void {
+  const requestId = over?.offered?.requestId;
+  if (requestId === undefined) return;
+  void callDeckyWithTimeout<[number], unknown>("end_setting_offer", [requestId]).catch((e) =>
+    console.error("[bonsAI] the offer could not be ended", e),
+  );
+}
 
 /** How long the back end has to say whether to ask. No answer by then: the question is just sent. */
 const ANSWER_WITHIN_MS = 1000;
@@ -138,6 +159,7 @@ export function takeHeldLogQuestion(): HeldQuestion | null {
 export function putHeldLogQuestionBack(): void {
   const back = questionBoxOnScreen() ? takeHeldLogQuestion() : null;
   if (back) putQuestionBack(back.question, back.picture);
+  offerIsOver(back);
 }
 
 /**
@@ -145,9 +167,11 @@ export function putHeldLogQuestionBack(): void {
  * `first`: before words typed meanwhile, because a message says that it is there.
  */
 export function giveBackLogQuestion(taken: HeldQuestion, first = false): void {
-  if (putQuestionBack(taken.question, taken.picture, first)) return;
-  if (held) keepQuestion(taken.question, taken.picture);
-  else setHeld(taken);
+  if (!putQuestionBack(taken.question, taken.picture, first)) {
+    if (!held) return setHeld(taken);
+    keepQuestion(taken.question, taken.picture);
+  }
+  offerIsOver(taken);
 }
 
 /** The question that went past this one was not sent: this one waits on its card again, unless a newer one does. */

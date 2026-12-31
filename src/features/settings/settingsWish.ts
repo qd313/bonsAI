@@ -3,10 +3,12 @@
  *
  * Purpose: Makes the list that goes along with a typed question: for each setting the small AI can name, the values
  * that would be offered now, and "where". Also remembers which offers were turned down in which chat, and which
- * offer has already come to the screen.
+ * offer has already come to the screen. And, for each question this screen sent or saw being looked at, the settings
+ * and the list of steps as they stood.
  *
- * Used for: useBonsaiAskOrchestration.ts sends the list, useSettingWayCard.tsx turns an offer down, and
- * settingOfferEnding.ts asks whether an offer is new.
+ * Used for: useBonsaiAskOrchestration.ts sends the list, useSettingWayCard.tsx turns an offer down,
+ * settingOfferEnding.ts asks whether an offer is new and was waited for here, and bonsaiReplyReadyToast.ts words the
+ * pop-up by the settings the question was sent with.
  *
  * Solves: The back end looks before the answer, and writes no answer when it finds an offer. So it must know what
  * would be offered at all: a setting already so, a move that shows more of a story and an offer turned down in this
@@ -19,6 +21,7 @@
  * made for the next question, and back when that chat is taken back again.
  */
 import type { SettingsWish } from "../../types/backgroundAsk";
+import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import { askSetting } from "./askSettingsList";
 import type { AskSettingsNow, AskSettingsResult } from "./askSettingsMatch";
 import { offerFromWish } from "./settingsWishOffer";
@@ -32,8 +35,12 @@ export const NAMED_SETTINGS = [
 /** By setting: "where", values in small letters, and "*" for any value. */
 export type SettingOffers = Record<string, string[]>;
 
+/** As a question was sent: the settings, and the list of steps a Strategy question is about to clear. */
+export type AskedWith = { now?: AskSettingsNow | null; checklist?: StrategyChecklistState | null };
+
 const turnedDown = new Set<string>();
 const come = new Set<number>();
+const askedHereWith = new Map<number, AskedWith>();
 
 const keyOf = (chat: string | null, offer: AskSettingsResult) =>
   JSON.stringify([chat, offer.kind, offer.setting, offer.kind === "change" ? offer.to : null]);
@@ -89,7 +96,20 @@ export function offerComes(requestId: number): boolean {
   return first;
 }
 
+/** This screen sent the request, or saw it being looked at: it is waiting for what comes of it. */
+export function noteAsked(requestId: number | null | undefined, sentNow?: AskSettingsNow | null, checklist?: StrategyChecklistState | null): void {
+  if (typeof requestId !== "number") return;
+  const was = askedHereWith.get(requestId);
+  askedHereWith.set(requestId, { now: was?.now ?? sentNow, checklist: was?.checklist ?? checklist });
+}
+
+/** Undefined: this screen has only just started, and never waited for the request. */
+export function askedHere(requestId: number | null | undefined): AskedWith | undefined {
+  return typeof requestId === "number" ? askedHereWith.get(requestId) : undefined;
+}
+
 export function resetSettingsWishForTests(): void {
   turnedDown.clear();
   come.clear();
+  askedHereWith.clear();
 }

@@ -97,6 +97,7 @@ import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 import { isListedChat } from "../../chats/slots/keptChatList";
 import { followUnsavedChat } from "../../chats/slots/chatNotSaved";
 import { endWithSettingOffer } from "./settingOfferEnding";
+import { noteAsked } from "../../settings/settingsWish";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -113,6 +114,10 @@ export type LastAskContext = {
   slotId: string | null;
   /** Stop or X was pressed for it. */
   stopped?: boolean;
+  /** Stop put its words back into the box. */
+  wordsGivenBack?: boolean;
+  /** Puts back what the press blanked of the answer on screen, for an offer that comes instead of a new one. */
+  putBack?: () => void;
 };
 
 export const NOTHING_ASKED: LastAskContext = { attachments: null, askMode: null, rawQuestion: "", shownAs: "", slotId: null };
@@ -314,6 +319,7 @@ export function applyBackgroundStatus(
   receiveAnswerWait(status.wait);
 
   if (status.status === "pending") {
+    noteAsked(status.request_id); // this screen is waiting for what comes of it
     // keepIfUnchanged: this arrives as a new object on every 150 ms poll; the same one must
     // not re-render the whole plugin (keepIfUnchanged.ts has the Deck measurement).
     setOllamaContext((prev) => keepIfUnchanged(prev, {

@@ -61,8 +61,14 @@ const screen = {
   ask: async (_q?: string, _o?: object) => {},
   stop: () => {},
   picture: (_p: boolean) => {},
+  cross: () => {},
+  spot: (_on: boolean) => {},
+  hook: null as unknown as ReturnType<typeof useBonsaiAskOrchestration>,
 };
 const takenBack = vi.fn();
+const askMode = { is: "speed" as "speed" | "strategy" };
+const toasts = vi.fn();
+vi.mock("../../shared/failureToast", () => ({ toastFailure: (...args: unknown[]) => toasts(...args) }));
 const chatsMade: string[] = [];
 
 /* The Ask tab as MainTab.tsx and index.tsx wire it, down to what a waiting card touches. */
@@ -72,6 +78,7 @@ function draw(startChat: string | null = "one") {
     const [shows, setShows] = useState(true);
     const [chat, setChat] = useState(startChat);
     const [picture, setPicture] = useState(false);
+    const [spot, setSpot] = useState(false);
     const slot = useRef(startChat);
     slot.current = chat;
     const goTo = (id: string | null) => {
@@ -79,7 +86,7 @@ function draw(startChat: string | null = "one") {
       setChat(id);
     };
     const [fixed] = useState(() => ({
-      desktopDebugNoteAutoSave: false, filesystemWrite: false, strategySpoilerMaskingEnabled: true, askMode: "speed" as const,
+      desktopDebugNoteAutoSave: false, filesystemWrite: false, strategySpoilerMaskingEnabled: true, askMode: askMode.is,
       setUnifiedInput: setBox, unifiedInputPersistenceMode: "no_persist" as const, effectiveOllamaPcIp: "127.0.0.1:11434",
       setSelectedAttachment: () => {}, syncSettingsFromDisk: async () => undefined, unifiedInputFieldLayerRef: { current: null },
       unifiedInputHostRef: { current: null }, setNavigationMessage: () => {}, saveIp: () => {}, useLocalKnowledgeBase: false,
@@ -101,10 +108,11 @@ function draw(startChat: string | null = "one") {
       },
     });
     useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, picture: null, setPicture: () => {} }, true, shows);
-    const heldQuestion = useSettingWayCard(hook.onAskOllama, chat);
+    const heldQuestion = useSettingWayCard(hook.onAskOllama, spot ? null : chat, spot);
     const setting = useSettingLineCard(chat);
     Object.assign(screen, {
       box, type: setBox, shows: setShows, chat: goTo, chatNow: chat, ask: hook.onAskOllama, stop: hook.onCancelAsk, picture: setPicture,
+      cross: hook.clearUnifiedInput, spot: setSpot, hook,
     });
     return (
       <>
@@ -126,24 +134,44 @@ const held = () => page().host.querySelector(".bonsai-held-question")?.textConte
 const starts = () => getRpcCallLog().filter((c) => c.method === "start_background_game_ai").map((c) => c.args[0] as Record<string, unknown>);
 const offersSent = () => starts().map((p) => p.setting_offers as Record<string, string[]> | undefined);
 
-/* The back end: it takes the question, and says "looking" until `look.done` is set. */
-const look = { done: false, wish: LARGE as object, chatGone: false, request: 0 };
+/* The back end: it takes the question, and says "looking" until `look.done` is set. A found offer stays until the
+   screen ends it, or Stop or the X take it with them. */
+const look = { done: false, wish: LARGE as object, chatGone: false, request: 0, over: [] as number[], saveError: "" };
+function status() {
+  const asked = starts().at(-1);
+  if (!asked || look.over.includes(look.request)) return idleBackgroundStatusFixture();
+  const question = asked.question as string;
+  const chat = (asked.chat_slot_id as string | undefined) ?? "";
+  const base = { ...idleBackgroundStatusFixture(), request_id: look.request, question, chat_slot_id: chat || null };
+  if (!look.done || !asked.setting_offers) return { ...base, status: "pending" as const };
+  return {
+    ...base,
+    status: "setting_offer" as const,
+    chat_slot_id: look.chatGone ? null : chat,
+    setting_offer: { wish: look.wish, chat_id: chat, chat_gone: look.chatGone },
+    ...(look.saveError ? { save_error: look.saveError } : {}),
+  };
+}
 function backEnd() {
   setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: ++look.request }));
-  setRpcHandler("get_background_game_ai_status", () => {
-    const asked = starts().at(-1);
-    if (!asked) return idleBackgroundStatusFixture();
-    const question = asked.question as string;
-    const chat = (asked.chat_slot_id as string | undefined) ?? "";
-    const base = { ...idleBackgroundStatusFixture(), request_id: look.request, question, chat_slot_id: chat || null };
-    if (!look.done || !asked.setting_offers) return { ...base, status: "pending" };
-    return {
-      ...base,
-      status: "setting_offer",
-      chat_slot_id: look.chatGone ? null : chat,
-      setting_offer: { wish: look.wish, chat_id: chat, chat_gone: look.chatGone },
-    };
+  setRpcHandler("get_background_game_ai_status", status);
+  setRpcHandler("end_setting_offer", (id) => (look.over.push(id as number), { ok: true }));
+  setRpcHandler("abort_background_game_ai", () => {
+    const found = status();
+    if (found.status !== "setting_offer") return { ok: true };
+    look.over.push(look.request);
+    return { ok: true, offer_ended: found };
   });
+}
+const ended = () => getRpcCallLog().filter((c) => c.method === "end_setting_offer").map((c) => c.args[0]);
+
+/* Steam's screen starts again: the page is new and all it kept in memory is gone. The back end goes on. */
+function screenStartsAgain() {
+  cleanup();
+  page().host.innerHTML = "";
+  resetHeldLogQuestionForTests();
+  resetSettingsWishForTests();
+  setSettingLine(null);
 }
 
 async function send(sentence = WISH) {
@@ -170,7 +198,9 @@ beforeEach(() => {
   takenBack.mockClear();
   chatsMade.length = 0;
   Object.values(setters).forEach((fn) => fn.mockClear());
-  Object.assign(look, { done: false, wish: LARGE, chatGone: false });
+  Object.assign(look, { done: false, wish: LARGE, chatGone: false, request: look.request, over: [], saveError: "" });
+  askMode.is = "speed";
+  toasts.mockClear();
   publishSettingsForAsking(NOW, setters);
   backEnd();
 });
@@ -485,4 +515,153 @@ it("an older line about a setting is gone once the next question is sent", async
   act(() => setSettingLine({ kind: "left", question: "old words" }));
   await send();
   expect(line()).toBeNull();
+});
+
+describe("an offer that is over is over for the back end too", () => {
+  it.each([
+    ["Change it", async (s: Walk) => void (await s.button("onOKButton"))],
+    ["Leave it", async (s: Walk) => (s.put(LEAVE), void (await s.button("onOKButton")))],
+    ["Ask the AI instead", async (s: Walk) => (s.put(AI), void (await s.button("onOKButton")))],
+    ["B", async (s: Walk) => void (await s.button("onCancelButton"))],
+    ["another chat", async () => act(() => screen.chat("two"))],
+    ["words typed and done at once", async () => send("make the text bigger")],
+  ])("after %s", async (_what, press) => {
+    const s = await offered();
+    expect(ended()).toEqual([]);
+    const found = look.request; // "Ask the AI instead" sends a new one
+    await press(s);
+    await wait(900);
+    expect(ended()).toContain(found);
+  });
+
+  it("after Take me there", async () => {
+    const s = await offered("one", { kind: "where", setting: "answerLanguage" });
+    await s.button("onOKButton");
+    await wait(900);
+    expect(ended()).toContain(look.request);
+  });
+
+  it("not while the card only stands: a screen started again still finds it", async () => {
+    await offered();
+    screenStartsAgain();
+    draw();
+    await wait(1500);
+    expect(card()).toBe(CARD);
+    expect(ended()).toEqual([]);
+    expect(starts()).toHaveLength(1);
+  });
+
+  it("a call that fails goes to the log", async () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const s = await offered();
+    setRpcHandler("end_setting_offer", () => Promise.reject(new Error("gone")));
+    await s.button("onOKButton");
+    await wait(300);
+    expect(said.mock.calls.flat().join(" ")).toContain("offer");
+    said.mockRestore();
+  });
+
+  it("no longer valid on a screen started afresh: the words go into the box and nothing is sent", async () => {
+    await offered();
+    screenStartsAgain();
+    publishSettingsForAsking({ ...NOW, chatTextSize: "large" }, setters);
+    draw();
+    await wait(1800);
+    await wait(300);
+    expect(starts()).toHaveLength(1);
+    expect(screen.box).toBe(WISH);
+    expect(card()).toBeNull();
+    expect(ended()).toContain(look.request);
+  });
+});
+
+describe("Stop and the X just after the offer was found", () => {
+  async function foundUnseen(typed = "") {
+    draw();
+    await send();
+    if (typed) act(() => screen.type(typed));
+    look.done = true;
+  }
+
+  it("Stop with other words in the box: the question comes after them, once", async () => {
+    await foundUnseen("half a sentence");
+    await act(async () => screen.stop());
+    await wait(1800);
+    expect(card()).toBeNull();
+    expect(screen.box).toBe("half a sentence");
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe(WISH);
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe("");
+  });
+
+  it("Stop with an empty box: the question is there once, and no card follows", async () => {
+    await foundUnseen();
+    await act(async () => screen.stop());
+    await wait(1800);
+    expect([screen.box, card()]).toEqual([WISH, null]);
+    act(() => screen.type(""));
+    await wait(100);
+    expect(screen.box).toBe("");
+  });
+
+  it("the X throws the question away, also for a panel opened again", async () => {
+    look.chatGone = true;
+    draw(null);
+    await send();
+    look.done = true;
+    await act(async () => screen.cross());
+    await wait(600);
+    expect([card(), screen.box, screen.chatNow]).toEqual([null, "", null]);
+    cleanup();
+    page().host.innerHTML = "";
+    draw(null);
+    await wait(1500);
+    expect([card(), screen.box]).toEqual([null, ""]);
+  });
+});
+
+describe("the new-chat spot while it looks", () => {
+  it("the words go into the box, as with any other chat on screen", async () => {
+    draw();
+    await send();
+    act(() => screen.spot(true));
+    look.done = true;
+    await wait(1800);
+    await wait(100);
+    expect([card(), screen.box]).toEqual([null, WISH]);
+    expect(ended()).toContain(look.request);
+  });
+});
+
+describe("what the press blanked of the older answer comes back with the offer", () => {
+  const CHOICES = { question: "Where are you?", options: [{ id: "a", label: "Start" }, { id: "b", label: "End" }] };
+  const LIST = { appId: "", items: [{ id: "1", title: "Open the gate", done: true }] };
+
+  it("its choice buttons with their question, and its list of steps, on screen and on disk", async () => {
+    askMode.is = "strategy";
+    draw();
+    await wait(100);
+    act(() => screen.hook.setStrategyGuideBranches(CHOICES));
+    act(() => screen.hook.setStrategyChecklist(LIST as never));
+    await wait(100);
+    await send("make the letters bigger please, i cannot read them at all");
+    expect([screen.hook.strategyGuideBranches, screen.hook.strategyChecklist]).toEqual([null, null]);
+    look.done = true;
+    await wait(1500);
+    await wait(600);
+    expect(card()).toBe(CARD);
+    expect(screen.hook.strategyGuideBranches).toEqual(CHOICES);
+    expect(screen.hook.strategyChecklist).toEqual(LIST);
+    expect(getRpcCallLog().filter((c) => c.method === "save_strategy_checklist_session")).toHaveLength(1);
+  });
+});
+
+it("a chat that could not be written is said, with the real error", async () => {
+  look.saveError = "No space left on device";
+  await offered();
+  expect(toasts.mock.calls.map((c) => [c[0], c[1]])).toEqual([["The chat could not be saved", "No space left on device"]]);
+  expect(card()).toBe(CARD);
 });

@@ -98,6 +98,8 @@ export type BackgroundRequestStatus = {
    * for this question and has been deleted again (settingOfferEnding.ts).
    */
   setting_offer?: { wish: SettingsWish; chat_id: string; chat_gone: boolean } | null;
+  /** Set by the screen itself on the offer Stop or the X took with them (`abort_background_game_ai` hands it back). */
+  offer_over?: "stopped" | "thrown";
   request_id: number | null;
   question: string;
   app_id: string;

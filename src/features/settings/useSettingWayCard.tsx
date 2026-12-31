@@ -17,16 +17,25 @@
  *
  * How it works:
  * 1. An offer is checked once against where the settings stand now. One that would not be made any more (already so)
- *    draws nothing: the words go to the AI, without another look.
- * 2. Its card stands only in the chat the question was asked in. Picking another chat while it waits puts the words
- *    back into the box.
+ *    draws nothing: the words go to the AI, without another look, when this screen was waiting for the offer. A screen
+ *    that has only just started puts them into the box, and sends nothing by itself.
+ * 2. Its card stands only in the chat the question was asked in. Picking another chat while it waits, or the new-chat
+ *    spot, puts the words back into the box.
  * 3. "Leave it" and "Ask the AI instead" turn the offer down for that chat (settingsWish.ts).
+ * 4. Every end of the waiting words ends the offer in the back end too (`offerIsOver`).
  */
 import { useEffect, useRef } from "react";
 
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
-import { giveBackLogQuestion, putHeldLogQuestionBack, takeHeldLogQuestion, useHeldSettingWords, type HeldQuestion } from "../ask/flow/heldLogQuestion";
+import {
+  giveBackLogQuestion,
+  offerIsOver,
+  putHeldLogQuestionBack,
+  takeHeldLogQuestion,
+  useHeldSettingWords,
+  type HeldQuestion,
+} from "../ask/flow/heldLogQuestion";
 import { useHeldCard } from "../permissions/useHeldCard";
 import { doForWords } from "./askSettingsAnswer";
 import { askSettingValueNow, useSettingsForAsking } from "./askSettingsChange";
@@ -44,16 +53,17 @@ const UNDO_DEAF_MS = 500;
    then still there. An offer they had is turned down in their chat, and this question takes none along. */
 function askTheAi(words: HeldQuestion, ask: (question: string) => unknown): void {
   if (words.offered?.made) turnDownOffer(words.offered.chatId, words.offered.made);
+  offerIsOver(words);
   giveBackLogQuestion({ question: words.question, picture: words.picture }, true);
   void ask(words.question);
 }
 
 /*
- * In: the Ask function, and the chat on screen (null for a new one).
+ * In: the Ask function, the chat on screen (null for a new one), and whether that is the new-chat spot.
  * Out: the waiting words with their card, or null.
  * What can go wrong: no way to the tab. The words then go back into the box.
  */
-export function useSettingWayCard(ask: (question: string) => unknown, chat: string | null = null): ChatEndCard | null {
+export function useSettingWayCard(ask: (question: string) => unknown, chat: string | null = null, atNewChatSpot = false): ChatEndCard | null {
   const held = useHeldSettingWords();
   const now = useSettingsForAsking();
   const mine = held?.offered && held.offered.chatId !== chat ? null : held;
@@ -65,9 +75,18 @@ export function useSettingWayCard(ask: (question: string) => unknown, chat: stri
   askRef.current = ask;
   useEffect(() => {
     if (!offered || offered.made !== null) return;
+    if (!offered.maySendOn) {
+      offered.keptForAShow = false;
+      return putHeldLogQuestionBack();
+    }
     const words = takeHeldLogQuestion();
     if (words) askTheAi(words, askRef.current);
   }, [offered, offered?.made]);
+
+  /* The offer came while the new-chat spot showed, over the chat that asked: nothing would be said there. */
+  useEffect(() => {
+    if (atNewChatSpot && held?.offered && held.offered.chatId !== null) putHeldLogQuestionBack();
+  }, [atNewChatSpot, held]);
 
   const wasOn = useRef(chat);
   useEffect(() => {
@@ -90,24 +109,29 @@ export function useSettingWayCard(ask: (question: string) => unknown, chat: stri
   const way = shown.wayTo ?? (made?.kind === "go" ? { setting: made.setting, showsMore: false } : null);
   const change = made?.kind === "change" ? made : null;
 
+  /* A press on the card: the words are this press's alone, and the offer behind them is over. */
+  const pressed = (words: HeldQuestion | null) => {
+    offerIsOver(words);
+    return words;
+  };
   const go = () => {
-    const words = take();
+    const words = pressed(take());
     if (words && way && !goToSetting(way.setting)) giveBackLogQuestion(words, true);
   };
   const changeIt = () => {
     if (!change || !now) return;
     /* Already so: nothing to undo, so the card goes as after any press, and the highlight to the question box. */
     if (askSettingValueNow(change.setting, now) === change.to) {
-      const words = take();
+      const words = pressed(take());
       if (words) doForWords(words.question, { kind: "go", setting: change.setting, why: "already" }, now);
       return;
     }
     /* The card goes at once: its line, or the way card when the change is refused, takes the highlight. */
-    const words = takeHeldLogQuestion();
+    const words = pressed(takeHeldLogQuestion());
     if (words) doForWords(words.question, change, now, performance.now() + UNDO_DEAF_MS);
   };
   const leave = () => {
-    const words = take();
+    const words = pressed(take());
     if (!words) return;
     if (words.offered?.made) turnDownOffer(words.offered.chatId, words.offered.made);
     setSettingLine({ kind: "left", question: words.question });

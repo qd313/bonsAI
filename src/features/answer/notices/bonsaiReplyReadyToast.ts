@@ -28,6 +28,7 @@
  */
 import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import { settingsForAsking } from "../../settings/askSettingsChange";
+import { askedHere } from "../../settings/settingsWish";
 import { offerSentence } from "../../settings/settingsWishOffer";
 import { showPhaseToast } from "./bonsaiPhaseToast";
 import { buildToastAnswerLines, TOAST_TAP_HINT } from "./toastAnswerPreview";
@@ -69,7 +70,9 @@ export function handleAskTerminalForToast(status: BackgroundRequestStatus): void
 
   /* No answer was written: the pop-up says what is asked, and never that an answer is ready. */
   if (status.status === "setting_offer") {
-    const words = status.setting_offer ? offerSentence(status.setting_offer.wish, settingsForAsking()) : null;
+    /* By the settings the question was sent with: with the panel closed there are no others to read. */
+    const stood = askedHere(requestId)?.now ?? settingsForAsking();
+    const words = status.setting_offer ? offerSentence(status.setting_offer.wish, stood) : null;
     if (words) {
       const lines = buildToastAnswerLines(words);
       showPhaseToast({ title: lines?.title ?? words, body: lines?.body ?? TOAST_TAP_HINT, duration: 8000, onClick: openBonsaiReplyFromToast });

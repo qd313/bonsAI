@@ -15,6 +15,7 @@ import {
   resetReplyReadyToastState,
 } from "./bonsaiReplyReadyToast";
 import { publishSettingsForAsking } from "../../settings/askSettingsChange";
+import { noteAsked, resetSettingsWishForTests } from "../../settings/settingsWish";
 
 function terminalStatus(
   overrides: Partial<BackgroundRequestStatus> = {},
@@ -59,6 +60,14 @@ describe("an offer to change a setting, found in place of an answer", () => {
     handleAskTerminalForToast(offer({ kind: "change", setting: "textSize", value: "Large" }));
     handleAskTerminalForToast(offer({ kind: "change", setting: "textSize", value: "Large" }));
     expect(said()).toEqual(["Change Text size to Large?"]);
+  });
+
+  it("says what the card will say: the settings as they stood when the question was sent", () => {
+    setReplySurfaceVisible(false);
+    noteAsked(42, { strategySpoilerMaskingEnabled: false, spoilerTier: "default" } as never);
+    handleAskTerminalForToast(offer({ kind: "change", setting: "spoilerTier", value: "Hide more" }));
+    expect(said()[0].replace(/\s+/g, " ")).toContain("Change Hide spoilers until I tap to On?");
+    resetSettingsWishForTests();
   });
 
   it("says where a setting is, over Steam's two lines", () => {

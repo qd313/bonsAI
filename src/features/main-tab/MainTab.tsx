@@ -393,7 +393,7 @@ export function MainTab(props: MainTabProps) {
   /* Words about a setting: the card that shows the way or offers the change, and the line that says what became of
      them. The new-chat spot and a chat not saved yet are one place: an empty chat. */
   const chatOnScreen = atNewChatSpot ? null : props.activeChatSlotId ?? null;
-  const settingWayCard = useSettingWayCard(onAskOllama, chatOnScreen);
+  const settingWayCard = useSettingWayCard(onAskOllama, chatOnScreen, atNewChatSpot);
   const settingLine = useSettingLineCard(chatOnScreen, howItWent.whichStep !== null);
 
   /* "Look up the folder of <game>?", after an answer about a game's Proton data. */

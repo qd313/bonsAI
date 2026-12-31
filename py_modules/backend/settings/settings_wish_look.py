@@ -17,7 +17,8 @@ answer: the same room and the same keep_alive, so a model that is not loaded yet
 says "waking" and "reading" meanwhile, and the load is filed with the answer's own wait. 4. The reply is read
 strictly (settings_wish.py). Nothing named, something not allowed, a failure or a time-out: None, and the answer
 is written as if nobody had looked. A failure goes to the log with its real error. 5. A look that had to load the
-model has used up part of the answer's time limit, so the answer gets what is left. 6. A found offer stays in the
+model has used up part of that model's time limit, so its answer gets what is left. Any further model the answer
+falls back to gets the whole limit. 6. A found offer stays in the
 finished state, for a panel opened again, until the screen says it is over.
 Gotchas: There is at most one look. Stopping it shuts the connection, which is what makes Ollama stop working on
 it, a load included. The log never holds the question's words.

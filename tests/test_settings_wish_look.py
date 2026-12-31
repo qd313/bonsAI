@@ -357,6 +357,31 @@ class TheTimeLimit(_Base):
         whole = await self.whole_limit()
         self.assertEqual(await self.limit_of_the_answer(), whole)
 
+    async def test_only_the_model_the_look_waited_for_gets_the_shorter_limit(self):
+        real = ollama_ask_service.resolve_ask_model_routing
+        seen: list[tuple[str, float]] = []
+
+        def two_models(**kwargs):
+            first, *rest = real(**kwargs)
+            return ([*first, "another:4b"], *rest)
+
+        def first_is_not_there(url, model, messages, limit, *args, **kwargs):
+            seen.append((model, limit))
+            if model == MODEL:
+                return {"success": False, "status": 404, "body": "model not found", "response": "not found"}
+            return {"success": True, "response": ANSWER, "model": model}
+
+        self.ai.names, self.ai.loaded = "GAME", False
+        asyncio.get_running_loop().call_later(1.2, self.ai.load.set)
+        with patch.object(ollama_ask_service, "resolve_ask_model_routing", two_models), patch.object(
+            ollama_ask_service, "post_ollama_chat", first_is_not_there
+        ):
+            done = await self.ask(self.chat_with_a_turn())
+        self.assertEqual(done["status"], "completed")
+        (first, short), (second, whole) = seen
+        self.assertEqual((first, second), (MODEL, "another:4b"))
+        self.assertGreaterEqual(whole - short, 1)
+
     def test_never_under_ten_seconds_and_never_more_than_it_was(self):
         left = settings_wish_look._time_left
         self.assertEqual((left(180, 180.4), left(180, 30.0), left(5, 4.0), left(180, 0.0)), (10, 150, 5, 180))

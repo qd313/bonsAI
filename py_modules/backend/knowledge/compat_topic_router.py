@@ -64,6 +64,15 @@ import re
 
 from backend.power.tdp_intent import without_game_senses
 
+# Wine a player makes, ages, sells or drinks (Stardew Valley's keg), not the program that runs Windows games.
+_WINE_TO_DRINK_RE = re.compile(
+    r"\b(?:make|making|brew(?:ing)?|age|aging|sell(?:ing)?|drink(?:ing)?|gift(?:ing)?)\s+(?:some\s+|more\s+|the\s+|my\s+)?"
+    r"(?:\w+\s+)?wine\b(?!\s+(?:work\w*|run\w*|use|start\w*|launch\w*|prefix\w*|version\w*))"
+    r"|\b(?:fruit|grape|melon|ancient fruit|starfruit|bottles? of|glass of)\s+wine\b"
+    r"|\bwine\s+(?:from|out of)\s+(?:my\s+|the\s+)?(?:fruits?|grapes?|crops?|berries|starfruits?|melons?)\b",
+    re.IGNORECASE,
+)
+
 # Sentences that say the GAME closes, quits or will not open. Unlike the bare word "crash" (a car
 # crashes, a boss crashes into you) these cannot be a strategy question, so they route to the crash
 # tips even when a game is in context. The chat's own game counts as one: without this, "my game
@@ -543,7 +552,7 @@ def match_compat_corpus_topics(question: str) -> list[str]:
     FTS already searches the whole tip sheet -- so this is about *whether* to search, not
     *what* to search.
     """
-    haystack = _normalize(without_game_senses(question))
+    haystack = _normalize(_WINE_TO_DRINK_RE.sub(" ", without_game_senses(question)))
     if not haystack.strip():
         return []
     strong: list[str] = []

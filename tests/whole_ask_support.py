@@ -115,3 +115,30 @@ class WholeAskHarness(unittest.IsolatedAsyncioTestCase):
         requests = self.sent[before:]
         assert len(requests) == 1, (accept, done, len(requests))
         return {"accept": accept, "done": done, "request": requests[0]}
+
+    async def letter_by_letter(
+        self, question: str, game: dict, chat: str, answer: str, thinking: str = "", **how: Any
+    ) -> tuple[list[dict], dict]:
+        """One Ask whose answer and thinking arrive a letter at a time. What each poll showed, and the end.
+        With no ``how`` it is asked in Quick."""
+        polls: list[dict] = []
+        plugin = self.plugin
+
+        def speaks(*_args: Any, **kw: Any) -> dict[str, Any]:
+            for end in range(1, max(len(answer), len(thinking)) + 1):
+                kw["on_delta"](answer[:end], end >= len(answer), reasoning_partial=thinking[:end])
+                polls.append(plugin._merge_partial_into_background_status(dict(plugin._background_state)))
+            return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": answer,
+                    "assistant_raw": answer}
+
+        body = {"question": question, "PcIp": DECK, "chat_slot_id": chat, **(how or {"answer_control": "quick"}),
+                **game}
+        with (
+            patch.object(type(plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0),
+            patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0),
+            patch("backend.ask.ollama_ask_service.post_ollama_chat", side_effect=speaks),
+        ):
+            await plugin.start_background_game_ai(body)
+            await plugin._background_task
+            done = await plugin.get_background_game_ai_status()
+        return polls, done

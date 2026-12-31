@@ -196,6 +196,9 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         **({"everyday_word": True} if names_only and raw.get("everyday_word") is True else {}),
         # A boss an answer to "which bosses are there" may show: the chat's summary is not told him.
         **({"in_a_list": True} if raw.get("in_a_list") is True else {}),
+        # What an earlier question of the chat opens, and what stays hidden beside it (spoilers/named_earlier.py).
+        **{key: [str(one)[:MAX_KB_NOTE_NAME_LEN] for one in raw[key][:128]]
+           for key in ("spoiler_typed_names", "spoiler_still_hidden") if isinstance(raw.get(key), list)},
     }
 
 

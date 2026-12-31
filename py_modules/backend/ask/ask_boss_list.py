@@ -38,12 +38,13 @@ from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names, sp
 
 def names_for_a_boss_list(
     names: list[str], question: str, *, settings: dict, game: GameOfTurn, shortcut_name: str = "",
-    consent: bool = False, title_profile: str = "",
+    consent: bool = False, title_profile: str = "", typed_before: str = "",
 ) -> list[str]:
     """``names``, the turn's names to cover: as a ``TurnNames`` when ``question`` asks for the list of bosses.
 
     ``question``: the person's own words in this turn, and nothing remembered from an earlier one. ``consent``: this
-    question allows spoilers. ``title_profile``: how strictly this turn's game is covered.
+    question allows spoilers. ``title_profile``: how strictly this turn's game is covered. ``typed_before``: the
+    questions this chat's person typed earlier about this game; a boss named in one is not hidden.
     """
     where: dict[str, Any] = {
         "app_id": game.app_id, "app_name": game.app_name, "shortcut_name": shortcut_name,
@@ -69,7 +70,7 @@ def names_for_a_boss_list(
         consent, strategy_domain=True, app_id=game.app_id, app_name=game.app_name, title_profile=title_profile
     ):
         # A game's title in the question is no boss typed by name: "the bosses in Hades".
-        hidden = protected_spoiler_names(set_aside(question, unnoted, (), called)[0], unnoted)
+        hidden = protected_spoiler_names(set_aside(f"{question}\n{typed_before}", unnoted, (), called)[0], unnoted)
     if not listed and not hidden:
         return names
     covered = {one.lower() for one in every if one not in listed}

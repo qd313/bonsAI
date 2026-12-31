@@ -536,7 +536,8 @@ def build_live_spoiler_cover(
 
     ``names_to_cover``: the names the finished answer will be covered by, worked out from the notes
     found. They count beside the names in ``system_content``, since notes held back from the AI are
-    not in there and the AI can still name their boss from its own knowledge.
+    not in there and the AI can still name their boss from its own knowledge. Its ``typed_before``,
+    where it has one (spoilers/named_earlier.py), names what the person typed earlier in this chat.
     """
     def _covers_asked_for(strategy: bool) -> bool:
         return spoiler_cover_required(
@@ -546,7 +547,8 @@ def build_live_spoiler_cover(
     cover_needed = _covers_asked_for(strategy_domain)
     # A cover the AI draws unasked counts in every mode: the thinking is plain text, so its words are swapped out.
     covers_stay_shut = _covers_asked_for(True)
-    names = protected_spoiler_names(question, boss_like_card_names(system_content)) if cover_needed else []
+    named = f"{question}\n{getattr(names_to_cover, 'typed_before', '')}"
+    names = protected_spoiler_names(named, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
     cover_needed = cover_needed or bool(names)
     boss_list = getattr(names_to_cover, "boss_list", None)

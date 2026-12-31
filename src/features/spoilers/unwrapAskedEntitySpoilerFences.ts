@@ -2,7 +2,8 @@
  * Title: Asked-entity spoiler unwrap
  * Purpose: Display-time unwrap of bonsai-spoiler fences per spoiler constitution rules.
  * Used for: buildAnswerBubbleElement before markdown render.
- * Solves: Redundant spoiler hiding for consented, low-narrative, or named-entity turns.
+ * Solves: Redundant spoiler hiding for consented, low-narrative, or named-entity turns. A boss typed earlier in the
+ * chat counts as named too, as long as the cover holds no name that is still hidden.
  * Does not: Change backend spoiler policy — prompt and sanitizer remain authoritative.
  */
 
@@ -33,6 +34,14 @@ const ranOnOverTheNextCover = (fenceText: string) =>
 
 /** Stands in for a turn's protected names while its notes are not known (`protectedNamesOnceKnown`). */
 const NAMES_NOT_KNOWN_YET = "*names not known yet*";
+
+/* Two more kinds of name travel in the list of protected names, each under its own mark (a turn's notes carry them,
+   spoilers/named_earlier.py): what an earlier question of the chat opens, and what stays hidden beside it. */
+const TYPED_EARLIER = "*typed earlier*";
+const STILL_HIDDEN = "*still hidden*";
+
+const markedNames = (opts: UnwrapSpoilerOpts, mark: string) =>
+  (opts.protectedNames ?? []).filter((name) => name.startsWith(mark)).map((name) => name.slice(mark.length));
 
 export function extractAskedBeatEntity(question: string): string {
   const raw = (question || "").trim();
@@ -99,9 +108,11 @@ export type TurnSpoilerFacts = {
 
 /** The protected names of one turn, from its attached notes' own marks (see buildKbNotesBlockElement). */
 export function protectedNamesFromNotes(notes: readonly KbAttachedNote[] | null | undefined): string[] {
-  return (notes ?? [])
-    .filter((n) => n.spoiler_protected === true)
-    .flatMap((n) => (n.spoiler_short_name ? [n.name, n.spoiler_short_name] : [n.name]));
+  return (notes ?? []).flatMap((n) => [
+    ...(n.spoiler_protected === true ? [n.name, ...(n.spoiler_short_name ? [n.spoiler_short_name] : [])] : []),
+    ...(n.spoiler_typed_names ?? []).map((name) => TYPED_EARLIER + name),
+    ...(n.spoiler_still_hidden ?? []).map((name) => STILL_HIDDEN + name),
+  ]);
 }
 
 /**
@@ -189,17 +200,29 @@ export function shouldShowOpenSpoilerFence(fenceText: string, opts: UnwrapSpoile
   return opensWhateverItNames(fenceText, opts) === true;
 }
 
-function namesWhatWasAsked(coverText: string, opts: UnwrapSpoilerOpts): boolean {
-  const entity = askedEntityFor(opts);
-  return entity !== "" && coverNamesWhatWasAsked(coverText, entity, opts.appName || "");
+/** The names an earlier question of the chat opens. None where this question asks about an ending. */
+function typedEarlierNames(opts: UnwrapSpoilerOpts): string[] {
+  return (opts.askedEntity || "").trim() === ASKED_FOR_THE_ENDING ? [] : markedNames(opts, TYPED_EARLIER);
 }
+
+/** `coverText`: the words whose names may open the cover (`wordsThatMayOpen`); `whole`: all the cover holds. */
+function namesWhatWasAsked(coverText: string, opts: UnwrapSpoilerOpts, whole = coverText): boolean {
+  const named = (name: string) => coverNamesWhatWasAsked(coverText, name, opts.appName || "");
+  const entity = askedEntityFor(opts);
+  if (entity !== "" && named(entity)) return true;
+  /* A name typed earlier opens only a cover that holds no name still hidden, anywhere in it. */
+  return typedEarlierNames(opts).some(named) && !holdsOneOf(whole, markedNames(opts, STILL_HIDDEN));
+}
+
+/** Whether `text` holds one of `names`: letter for letter, or as a person reads it (marks off, over a line break). */
+const holdsOneOf = (text: string, names: readonly string[]): boolean =>
+  names.some((name) => namesInText(text, name)) || readsAsAName(text, names);
 
 /** Whether a cover opens (true) or stays shut (false) whatever it names; null where the name asked about decides. */
 function opensWhateverItNames(fenceText: string, opts: UnwrapSpoilerOpts): boolean | null {
-  /* Never, whatever else holds: this cover names a protected thing the person did not type. Letter for letter, or as
-     a person reads it (marks off, over a line break): either is enough. */
-  const names = opts.protectedNames ?? [];
-  if (names.some((name) => namesInText(fenceText, name)) || readsAsAName(fenceText, names)) return false;
+  /* Never, whatever else holds: this cover names a protected thing the person did not type. */
+  const names = (opts.protectedNames ?? []).filter((n) => !n.startsWith(TYPED_EARLIER) && !n.startsWith(STILL_HIDDEN));
+  if (holdsOneOf(fenceText, names)) return false;
   const consent = opts.spoilerConsentEffective === true;
   /* Nor while the names are not known: consent and a game with no story wait too, since a protected name outranks both. */
   if (names.includes(NAMES_NOT_KNOWN_YET)) return false;
@@ -282,13 +305,13 @@ export function unwrapAskedEntitySpoilerFences(
   const lowNarrativeTitle = noStoryRuleOpensEverything(opts);
   const entity = askedEntityFor(opts);
   if (!text) return text;
-  if (!consent && !lowNarrativeTitle && !entity) return text;
+  if (!consent && !lowNarrativeTitle && !entity && typedEarlierNames(opts).length === 0) return text;
   return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
     const below = text.slice(at + full.length);
     /* Taking away marks Markdown does not end the cover with changes how the marks below pair up, and the next
        cover's words stood in a code box: a mark longer than three, or one stuck to a word with more marks below. */
     if (text[at - 1] === "`" || below.startsWith("`") || (!/\n[ \t>]*$/.test(body) && /```|~~~/.test(below))) return full;
-    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts)) {
+    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts, full)) {
       /* Its words are a paragraph now. Markdown starts no list at "2." right under one, nor under a code box: the next
          step's cover was then read as plain words, hidden ones and all. An empty line keeps apart what the marks kept
          apart, and the words stand no further in than the mark did: four blanks in (step 10) they would open a code box. */

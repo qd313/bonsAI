@@ -64,6 +64,10 @@ export type KbAttachedNote = {
   spoiler_short_name?: string;
   /** A held-back note's protected name and nothing else: for the covers, never drawn. */
   names_only?: boolean;
+  /** On a name-only entry: the names an earlier question of this chat opens (spoilers/named_earlier.py), and those
+   * that keep a cover shut beside them. */
+  spoiler_typed_names?: string[];
+  spoiler_still_hidden?: string[];
 };
 
 /** One credit line: a licensed source, plus the cards from it that reached the model. */

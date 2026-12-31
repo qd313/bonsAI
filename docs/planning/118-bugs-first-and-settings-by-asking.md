@@ -287,3 +287,10 @@ Readers who were told to break it kept finding holes in the new cover code: hidd
 - While a game runs, a question about another game is treated as one about that game.
 - The small AI often answers "which bosses are there" vaguely.
 - The new finds are in the [roadmap](../roadmap.md).
+
+## 14. 31 December
+
+- **Board 29** asked how the answer and the offer should fit together. Way A was picked, with no notes: the offer is the answer ([board](../demos/mockup-board-29/README.md)). The other way tried on this PC, telling the AI about the offer, gave a fitting answer for 33 of 48 wishes. It missed 15, and 21 of 35 wrong guesses lost the answer about the game.
+- **Package 85** builds it (`1abbacb4f` to `3748ee745`), with two rounds of reading by a second reader. The offer under a finished answer and its code are gone.
+- **The ten new games** of plan 120 are joined, with the mend for the wine question. Their library is published only after a plugin version with their spoiler lists is public.
+- **No Deck round yet.** The controller board has been unplugged since 29 December. The new rows are in [the Deck rows](../testing-plan-118.md), all not run.

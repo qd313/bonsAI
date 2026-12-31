@@ -335,10 +335,10 @@ Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December sinc
 | T8-SET-SHOW | "show me the spoilers" changes nothing. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-SHOW.json`). |
 | T8-SET-PLEA | A plea beside an order goes to the AI. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-PLEA.json`). |
 | T8-SET-OFF | It works with the AI off. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-OFF.json`). |
-| T8-OFFER | An offer comes under the answer; the highlight stays. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER.json`). The file reads unclear for the rows moving down; that is as designed. |
-| T8-OFFER-LATE | The offer waits until you stop scrolling and typing. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-LATE.json`). With the D-pad; the stick was not tried. |
-| T8-OFFER-NO | "No" takes the line away for this chat. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NO.json`). |
-| T8-OFFER-NEXT | The next question starts at once. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NEXT.json`). |
+| T8-OFFER | An offer comes under the answer; the highlight stays. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER.json`). The file reads unclear for the rows moving down; that is as designed. Replaced on 31 December by **T9-OFFER** and **T9-WALK**: the offer under an answer is gone (board 29). |
+| T8-OFFER-LATE | The offer waits until you stop scrolling and typing. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-LATE.json`). With the D-pad; the stick was not tried. Replaced on 31 December by **T9-OFFER** (there is no late offer any more): the offer under an answer is gone (board 29). |
+| T8-OFFER-NO | "No" takes the line away for this chat. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NO.json`). Replaced on 31 December by **T9-LEAVE**: the offer under an answer is gone (board 29). |
+| T8-OFFER-NEXT | The next question starts at once. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-OFFER-NEXT.json`). Replaced on 31 December by **T9-OFFER** (no offer follows an answer any more): the offer under an answer is gone (board 29). |
 | T8-SET-LARGE | All whole at Text size Large. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-LARGE.json`). |
 | T8-SET-LOST | The same with the panel's focus lost. | **PASSED** 28 December on test build 14 (`workshop:test-evidence/plan118-T8-SET-LOST.json`). |
 
@@ -364,3 +364,47 @@ Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December sinc
 | T8-DELETE-BOX | The "Delete chat?" box does not open by itself for the next chat. | **PASSED** 28 December on test build 16, 9 of 9 beside a game (`workshop:test-evidence/plan118-T8-DELETE-BOX-b16.json`). Once the highlight was gone afterwards, see the roadmap. |
 | T8-INSTALL-FRAME | One frame, on the row, after unticking "Starter models". | **PASSED** 28 December on test build 16 (`workshop:test-evidence/plan118-T8-INSTALL-FRAME-b16.json`). |
 | T8-AUTO-MODE | "switch to auto mode" is done at once, "... on my rifle" goes to the AI. | **PASSED** 28 December on test build 16 (`workshop:test-evidence/plan118-T8-AUTO-MODE-b16.json`). |
+
+## Test build 17: the offer in the place of an answer, sheet 9
+
+Package 85 ([board 29](demos/mockup-board-29/README.md), way A). Written 31 December from the sheet's blocks A to C. **No Deck round yet:** the controller board has been unplugged since 29 December.
+The wish used below: "i'm on the tv from the couch and can't read a thing, blow the words right up". The real small AI, and Text size on Normal before each row.
+
+### A, the card
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T9-OFFER | A wish in your own words, in a chat with an older answer: no answer is written. The words stand without the round arrow, under them "Change Text size to Large?", "Change it", "Leave it" and "Ask the AI instead". The highlight is on "Change it", the whole card above the bottom bar, the older answer unchanged. Note the seconds to the card. | NOT RUN |
+| T9-WALK | On the card: Right, Left, Down, Up, Down, Down, then Up from the question box. Each step lands where one looks for it, never on an empty spot, and the way back into the card works. | NOT RUN |
+| T9-CHANGE | "Change it", then A again at once: the letters grow, "Text size is now Large." with the highlight on "Undo", and the second A does nothing. A second later A gives "Text size is Normal again." | NOT RUN |
+| T9-LEAVE | "Leave it" says "Nothing was changed." The same wish again in that chat gets an ordinary answer and no card. | NOT RUN |
+| T9-ASK-AI | On a new chat, "Ask the AI instead" sends one question, an ordinary answer comes and no second card. The plugin log shows one look. | NOT RUN |
+| T9-B | B on the card puts the words into the question box. Nothing is sent and the panel stays open. | NOT RUN |
+| T9-WHERE | A "where is it" wish gets the card with the way and "Take me there". It leads there and B comes back. | NOT RUN |
+| T9-GAME-Q | A wish about the picture on a TV: say what comes. Three ordinary questions about a game get an ordinary answer and no card. | NOT RUN |
+| T9-LARGE | At Text size Large the card is whole above the bottom bar, no word cut off. | NOT RUN |
+
+### B, the AI is not loaded, and Stop
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T9-COLD | With the AI let go: the waiting line says the AI wakes up, then reads, then the card. Exactly one load. Note the seconds. | NOT RUN |
+| T9-COLD-Q | With the AI let go, an ordinary question with a word like "letters" gets an ordinary answer with one load. Note the seconds to the first word. | NOT RUN |
+| T9-STOP-LOAD | Stop about two seconds into the load, three times: it reacts at the press, the words are back in the box, no card comes later, nothing works in Ollama after 30 seconds. | NOT RUN |
+| T9-STOP-LATE | Stop as fast as you can, five times: each time either the card or the words in the box, never neither and never both. | NOT RUN |
+| T9-X | The same with the X. After closing and opening the panel the words stay gone. | NOT RUN |
+
+### C, chats, and the panel closed
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T9-NEW-CHAT | After "+", the wish, the card, then "Change it": no chat is named after the wish, and the number and order of chats are as before. | NOT RUN |
+| T9-NEW-ASK | After "+", "Ask the AI instead" makes one new chat with the question and its answer. | NOT RUN |
+| T9-OLD-CHAT | In a chat with three or more questions, the wish and "Leave it": the chat file has the same turns, name and place in the list. | NOT RUN |
+| T9-CLOSED | With the AI let go, close the panel at once: the pop-up says "Change Text size to Large?" and not that an answer is ready. The card stands there on opening. | NOT RUN |
+| T9-CLOSED-NEW | The same after "+", and no chat is left behind. | NOT RUN |
+| T9-OTHER-CHAT | Go to another chat before the card comes: the words are in the box, no card, the first chat unchanged. | NOT RUN |
+| T9-REOPEN | After "Change it", close and open the panel three times, then go to Search and back: the card never comes again and nothing is sent by itself. | NOT RUN |
+| T9-RESTART | After "Leave it", reload the plugin with no game running: the card does not come back and nothing is sent. | NOT RUN |
+| T9-GAME | With Hollow Knight running, the wish gets the card, then "how do i beat the false knight" gets a normal answer with its notes. Note both times. | NOT RUN |
+| T9-LOST | T9-OFFER, T9-CHANGE and T9-LEAVE with the panel's focus lost: the same. | NOT RUN |

@@ -17,12 +17,12 @@
  *         everything it touches named in `BackgroundStatusParts`, it can be read from top to bottom and
  *         tested by handing it stand-ins.
  *
- * Does not: Call React or keep anything between calls. All memory lives in the state and refs it is given,
- *           and the one request it sets off (the look behind a finished answer) is settingsWish.ts's own. It
+ * Does not: Call React or keep anything between calls. All memory lives in the state and refs it is given. It
  *           never decides what a question may say; that happens on the back end.
  *
  * How it works: One pass down the status.
- * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn, or
+ * 1. A Sum up job's status is skipped, and an offer in place of an answer goes its own way
+ *    (settingOfferEnding.ts). After Stop only a `cancelled` status may still touch the turn, or
  *    one that says the answer was over before the Stop reached it: `completed` for the chat on screen,
  *    `completed` or `failed` for another. With
  *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
@@ -96,7 +96,7 @@ import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 import { isListedChat } from "../../chats/slots/keptChatList";
 import { followUnsavedChat } from "../../chats/slots/chatNotSaved";
-import { checkSettingsWishAfter } from "../../settings/settingsWish";
+import { endWithSettingOffer } from "./settingOfferEnding";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -138,7 +138,7 @@ type BackgroundStatusParts = {
   /** The hook's own arguments; only these four are read. */
   args: Pick<
     UseBonsaiAskOrchestrationArgs,
-    "activeSlotIdRef" | "onGeneratingSlotChange" | "onSlotTurnsChanged" | "onSlotAnswerFinished"
+    "activeSlotIdRef" | "onGeneratingSlotChange" | "onSlotTurnsChanged" | "onSlotAnswerFinished" | "onChatTakenBack"
   >;
 
   // --- State it writes ---
@@ -255,6 +255,8 @@ export function applyBackgroundStatus(
 
   /* The Sum up button's own job has no question and no answer to paint (useChatSumUpJob). */
   if (status.kind === "sum_up") return;
+  /* No answer: the card with the offer. */
+  if (status.status === "setting_offer") return endWithSettingOffer(status, parts);
   const appId = status.app_id ?? "";
   const appContext = status.app_context === "active" ? "active" : "none";
   // The line's game: this status's, unless it names none while Steam has one running.
@@ -593,8 +595,6 @@ export function applyBackgroundStatus(
             reasoning: finishedReasoning,
             way: readAnswerWay(status.answer_plan),
           });
-          /* Behind the finished answer: did the question ask for a setting? (settingsWish.ts) */
-          checkSettingsWishAfter(status.request_id, q, payloadSlotId ?? activeSlotIdNow);
         }
         /*
          * The choice buttons, and the question a press on one quotes, are the chat on screen's. Another

@@ -144,6 +144,8 @@ import type {
 } from "../../../types/bonsaiUi";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { settingsAsk } from "../../settings/askSettingsAnswer";
+import { settingsForAsking } from "../../settings/askSettingsChange";
+import { moveTurnedDown, settingOffersFor, type SettingOffers } from "../../settings/settingsWish";
 import { setSettingLine } from "../../settings/askSettingLineStore";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
@@ -942,13 +944,12 @@ export function useBonsaiAskOrchestration(
         control: thisOne,
         slotId: args.activeSlotIdRef?.current ?? null,
       });
-      noteQuestionSent({
+      const ownWords = noteQuestionSent({
         sent: q,
         shown: lastAskContextRef.current.shownAs,
         fromBox: overrideQuestion === undefined,
         button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
         pictures: followUpPending?.attachments?.length ? [] : attachments,
-        pcIp: ip,
       });
 
       if (followUpPending) {
@@ -1007,7 +1008,11 @@ export function useBonsaiAskOrchestration(
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
+      /* What was turned down on a new chat goes with the chat just made for it. */
+      if (!thisAsk.slotId && chatSlotIdForRequest) moveTurnedDown(null, chatSlotIdForRequest);
       thisAsk.slotId = chatSlotIdForRequest;
+      /* What may be offered in place of an answer, when these words turn out to be a wish about a setting. */
+      const offers = ownWords ? settingOffersFor(chatSlotIdForRequest, settingsForAsking()) : null;
       let onItsWay = false;
       try {
         const data = await callDeckyWithTimeout<
@@ -1029,6 +1034,7 @@ export function useBonsaiAskOrchestration(
               };
               chat_slot_id?: string;
               display_question?: string;
+              setting_offers?: SettingOffers;
             } & AnswerControlFields,
           ],
           BackgroundStartResponse
@@ -1043,6 +1049,7 @@ export function useBonsaiAskOrchestration(
             spoiler_consent: spoilerConsentForRequest,
             ...answerControlFields(args, q, thisOne),
             ...(chatSlotIdForRequest ? { chat_slot_id: chatSlotIdForRequest } : {}),
+            ...(offers ? { setting_offers: offers } : {}),
             /*
              * The friendly caption the user saw, when it differs from the composed prompt (a
              * branch pick shows "I'm at: …" but sends "[Strategy follow-up] I'm at: …"). The

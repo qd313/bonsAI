@@ -557,6 +557,15 @@ export function useChatSlots({
     [refreshSummaries, selectSlotChecked],
   );
 
+  /* A chat the plugin made for a question and has deleted again (it got an offer, not an answer): leave it. */
+  const chatTakenBack = useCallback(
+    (slotId: string) => {
+      if (activeSlotIdRef.current === slotId) setActiveSlot(null);
+      void refreshSummaries();
+    },
+    [activeSlotIdRef, refreshSummaries, setActiveSlot],
+  );
+
   const ensureActiveSlotForAsk = useCallback(
     async (question: string) => {
       const existing = activeSlotIdRef.current;
@@ -651,5 +660,6 @@ export function useChatSlots({
     renameSlot,
     deleteSlot,
     ensureActiveSlotForAsk,
+    chatTakenBack,
   };
 }

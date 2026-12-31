@@ -87,6 +87,8 @@ export type UseBonsaiAskOrchestrationArgs = {
   holdAskAtChatLimit?: (question: string, opts?: { threadQuestionDisplay?: string }) => boolean;
   /** The Ask as every button must press it: a voice recording that still runs ends first (useVoiceAskWithReadAloud.ts). */
   askAfterVoiceRef?: RefObject<((question?: string, opts?: AskOllamaOpts) => Promise<void>) | null>;
+  /** The back end deleted a chat it was given for a question that got an offer: the screen must leave it. */
+  onChatTakenBack?: (chatId: string) => void;
   /** Reload slot transcript from disk after terminal Ask completion. */
   onSlotTurnsChanged?: () => void;
   /** Which slot the backend is generating for right now, or null when nothing is pending. */

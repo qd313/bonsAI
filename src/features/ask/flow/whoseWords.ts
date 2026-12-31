@@ -7,7 +7,8 @@
  * write into the box, when it was sent as it was. The picture the person had attached comes back with the words, and
  * only with them; a picture that a button took along from an older question does not.
  *
- * Used for: useBonsaiAskOrchestration.ts: each question sent is noted here, and a Stop asks.
+ * Used for: useBonsaiAskOrchestration.ts: each question sent is noted here, and a Stop asks. Whether the words are
+ * the person's own also says whether they may be looked at for a wish about a setting.
  *
  * Solves: After a choice button and a Stop, the button's short words stood in the question box and stayed there
  * (workshop:test-evidence/plan117-B3-RA-REPLY.json). And a question that came back without its picture was sent again
@@ -18,7 +19,6 @@
  */
 import type { AskAttachmentSnapshot, ReplyFollowUpPending } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
-import { noteWishQuestion } from "../../settings/settingsWish";
 import { composeChipAutofillPrefix, replyMicroActionById } from "../../answer/reply-actions/replyMicroActions";
 import { wereAButtonsWords } from "./questionBox";
 import { noteQuestionPictures } from "./questionPictures";
@@ -38,6 +38,8 @@ export function notePictureInTheBox(picture: AskAttachment | null): void {
  * A question goes out. `button`: the caller knows its words are a button's. Words shown in place of others always are.
  * Asked again (not from the box), a button's question is still the button's. `pictures`: the ones the person asked
  * with, none when a button brought them.
+ * Out: whether these are the person's own words, typed or spoken, with no picture: only those may be a wish about
+ * one of bonsAI's settings.
  */
 export function noteQuestionSent(ask: {
   sent: string;
@@ -45,18 +47,15 @@ export function noteQuestionSent(ask: {
   fromBox: boolean;
   button: boolean;
   pictures: AskAttachmentSnapshot[];
-  /** The address the question goes to, for the look behind its answer. */
-  pcIp: string;
-}): void {
-  const { sent, shown, fromBox, button, pictures, pcIp } = ask;
-  /* Only the person's own words, without a picture, may be a wish about a setting (settingsWish.ts). */
+}): boolean {
+  const { sent, shown, fromBox, button, pictures } = ask;
   const own = fromBox && !button && pictures.length === 0 && shown === sent && !wereAButtonsWords(sent);
-  noteWishQuestion(own ? sent : null, pcIp);
   noteQuestionPictures(pictures.length, sent, shown);
   const first = (pictures[0] as AskAttachment | undefined) ?? null;
   ownQuestion = { sent, shown, picture: first && first.path === inTheBox?.path ? inTheBox : first };
   const again = !fromBox && buttonsQuestion?.sent === sent;
   buttonsQuestion = button || again || shown !== sent ? { sent, shown } : null;
+  return own;
 }
 
 /** Whether `words` are the line a follow-up button wrote into the box, unchanged. */

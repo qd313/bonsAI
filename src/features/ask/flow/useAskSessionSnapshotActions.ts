@@ -204,7 +204,7 @@ export function useAskSessionSnapshotActions(
    *    is the exception: its words go back into the box, unsent.
    */
   const resetLiveAskPresentation = useCallback(() => {
-    leaveHeldLogQuestion();
+    leaveHeldLogQuestion(true);
     a.setOllamaResponse("");
     a.setIsStreamingPreview(false);
     a.setIsStreamSettling(false);

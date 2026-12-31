@@ -1,70 +1,127 @@
 /**
- * Title: Words about a setting that wait on the card that shows the way
+ * Title: Words about a setting that wait on their card
  *
- * Purpose: Draws the typed words with the card under them, and does what its presses say. "Take me there" shows the
- * setting's tab with the highlight on its row, and B comes back. "Leave it" changes nothing and says so. "Ask the AI
- * instead" sends the words as an ordinary question. B puts them back into the question box.
+ * Purpose: Draws the typed words with the card under them, and does what its presses say. Two cards. The way: "Take me
+ * there" shows the setting's tab with the highlight on its row, and B comes back. The offer, found by the AI in place
+ * of an answer: "Change it" makes the change and says so, with "Undo". On both, "Leave it" changes nothing and says so,
+ * "Ask the AI instead" sends the words as an ordinary question, and B puts them back into the question box.
  *
  * Used for: MainTab.tsx, which hands it to the end of the chat (ChatEndSlot.tsx).
  *
- * Solves: "Where is the microphone?" was answered with directions through Steam's own settings.
+ * Solves: "Where is the microphone?" was answered with directions through Steam's own settings, and an offer under a
+ * finished answer contradicted that answer.
  *
- * Does not: Hold the words or decide what they mean (heldLogQuestion.ts, askSettingsAnswer.ts), or change a setting.
+ * Does not: Hold the words or decide what they mean (heldLogQuestion.ts, askSettingsAnswer.ts, settingsWishOffer.ts),
+ * or save anything itself: askSettingsAnswer.ts does, through askSettingsChange.ts, which has the last word.
+ *
+ * How it works:
+ * 1. An offer is checked once against where the settings stand now. One that would not be made any more (already so)
+ *    draws nothing: the words go to the AI, without another look.
+ * 2. Its card stands only in the chat the question was asked in. Picking another chat while it waits puts the words
+ *    back into the box.
+ * 3. "Leave it" and "Ask the AI instead" turn the offer down for that chat (settingsWish.ts).
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
-import { giveBackLogQuestion, useHeldSettingWords, type HeldQuestion } from "../ask/flow/heldLogQuestion";
+import { giveBackLogQuestion, putHeldLogQuestionBack, takeHeldLogQuestion, useHeldSettingWords, type HeldQuestion } from "../ask/flow/heldLogQuestion";
 import { useHeldCard } from "../permissions/useHeldCard";
+import { doForWords } from "./askSettingsAnswer";
+import { askSettingValueNow, useSettingsForAsking } from "./askSettingsChange";
 import { setSettingLine } from "./askSettingLineStore";
 import { goToSetting } from "./goToSetting";
 import { SettingWayCard } from "./SettingWayCard";
-import { settingWayWords } from "./settingWayWords";
+import { changeQuestion, settingWayWords } from "./settingWayWords";
+import { forgetNewChatTurnedDown, turnDownOffer } from "./settingsWish";
+import { offerFromWish } from "./settingsWishOffer";
+
+/* The words go to the AI from the box, as if typed: words the back end turns down, or that need an address first, are
+   then still there. An offer they had is turned down in their chat, and this question takes none along. */
+function askTheAi(words: HeldQuestion, ask: (question: string) => unknown): void {
+  if (words.offered?.made) turnDownOffer(words.offered.chatId, words.offered.made);
+  giveBackLogQuestion({ question: words.question, picture: words.picture }, true);
+  void ask(words.question);
+}
 
 /*
- * In: the Ask function.
+ * In: the Ask function, and the chat on screen (null for a new one).
  * Out: the waiting words with their card, or null.
  * What can go wrong: no way to the tab. The words then go back into the box.
  */
-export function useSettingWayCard(ask: (question: string) => unknown): ChatEndCard | null {
+export function useSettingWayCard(ask: (question: string) => unknown, chat: string | null = null): ChatEndCard | null {
   const held = useHeldSettingWords();
-  const { drawn, take, back } = useHeldCard(held);
+  const now = useSettingsForAsking();
+  const mine = held?.offered && held.offered.chatId !== chat ? null : held;
+  const offered = mine?.offered;
+  if (offered && offered.made === undefined && now) offered.made = offerFromWish(offered.wish, now);
+
+  /* Not an offer any more: on to the AI, with no press, so the highlight stays where it is. */
+  const askRef = useRef(ask);
+  askRef.current = ask;
+  useEffect(() => {
+    if (!offered || offered.made !== null) return;
+    const words = takeHeldLogQuestion();
+    if (words) askTheAi(words, askRef.current);
+  }, [offered]);
+
+  const wasOn = useRef(chat);
+  useEffect(() => {
+    const left = wasOn.current;
+    wasOn.current = chat;
+    if (left === chat) return;
+    if (left === null) forgetNewChatTurnedDown();
+    if (held?.offered && held.offered.chatId === left) putHeldLogQuestionBack();
+  }, [chat]);
+
+  const { drawn, take, back } = useHeldCard(offered && !offered.made ? null : mine);
   const entryNav = useRef<NavRefHolder["current"]>(null);
   const entryNavFromBelow = useRef<NavRefHolder["current"]>(null);
   /* The pressed card stands a moment longer than its words wait. */
   const last = useRef<HeldQuestion | null>(null);
-  if (held) last.current = held;
-  const way = last.current?.wayTo;
-  const whereItIs = drawn && way ? settingWayWords(way.setting) : null;
-  if (!whereItIs || !way) return null;
+  if (mine) last.current = mine;
+  const shown = last.current;
+  if (!drawn || !shown) return null;
+  const made = shown.offered?.made;
+  const way = shown.wayTo ?? (made?.kind === "go" ? { setting: made.setting, showsMore: false } : null);
+  const change = made?.kind === "change" ? made : null;
 
   const go = () => {
     const words = take();
-    if (!words) return;
-    if (!goToSetting(way.setting)) giveBackLogQuestion(words, true);
+    if (words && way && !goToSetting(way.setting)) giveBackLogQuestion(words, true);
+  };
+  const changeIt = () => {
+    const words = take();
+    if (!words || !change || !now) return;
+    const already = askSettingValueNow(change.setting, now) === change.to;
+    doForWords(words.question, already ? { kind: "go", setting: change.setting, why: "already" } : change, now);
   };
   const leave = () => {
     const words = take();
-    if (words) setSettingLine({ kind: "left", place: "end", question: words.question });
+    if (!words) return;
+    if (words.offered?.made) turnDownOffer(words.offered.chatId, words.offered.made);
+    setSettingLine({ kind: "left", place: "end", question: words.question });
   };
-  /* From the box, as if typed: words the back end turns down, or that need an address first, are then still there. */
   const askAi = () => {
     const words = take();
-    if (!words) return;
-    giveBackLogQuestion(words, true);
-    void ask(words.question);
+    if (words) askTheAi(words, ask);
   };
+  const title = change
+    ? changeQuestion(change.setting, change.to)
+    : way && (way.showsMore ? "You show spoilers yourself, on the Settings tab." : settingWayWords(way.setting));
+  if (!title) return null;
   return {
     entryNav,
     entryNavFromBelow,
     element: (
       <>
-        {held ? <div className="bonsai-held-question">{held.question}</div> : null}
+        {mine ? <div className="bonsai-held-question">{mine.question}</div> : null}
         <SettingWayCard
-          title={way.showsMore ? "You show spoilers yourself, on the Settings tab." : whereItIs}
-          onGo={go}
-          onLeave={way.showsMore ? leave : undefined}
+          title={title}
+          onGo={change ? changeIt : go}
+          goLabel={change ? "Change it" : undefined}
+          entryOnGo={Boolean(change)}
+          onLeave={change || way?.showsMore ? leave : undefined}
           onAskAi={askAi}
           onBack={back}
           entryNav={entryNav}

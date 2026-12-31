@@ -334,7 +334,8 @@ bundles `corpus.db` or its files.
 
 **Before the next publish:** the library with the ten new games is published only after a plugin version that holds
 `ed09971b9` is public. The new games' spoiler lists live in plugin code. With 0.7.1 and the new library, 1 of 42 answers
-named late Elden Ring bosses openly.
+named late Elden Ring bosses openly. README.md and docs/guide.md say 38 games until then: change both to 48
+with the publish.
 
 ```bash
 python scripts/kb/build_rag_db.py --seed --out ./build/knowledge-base

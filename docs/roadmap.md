@@ -329,7 +329,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   The screen reads it as the end; names are covered. Found building the cover marks.
 - ★★ `[reply]` **A cover the AI wrote itself can open and tell an ending, when it names the boss you asked about** — **OPEN, found 2026-12-31 (plan 118), by reading. Also in 0.7.1.**
   Made-up example: "How do I beat Wheatley?" and a cover telling how he ends. Only the name is looked at (`unwrapAskedEntitySpoilerFences.ts`).
-  A name marked in the notes keeps it shut. The ending check missed such words in 0 of 5 sentences tried. Not seen in a real answer yet.
+  A name marked in the notes keeps it shut. The ending check caught none of the 5 made-up sentences tried, and 2 of them tell an ending. Not seen in a real answer yet.
 - ★★ `[reply]` **A name written with dots, such as "T.T.", is covered alone and the rest of its sentence shows** — **OPEN, found 2026-12-27 (plan 118).**
   The sentence is cut after the last dot (tried on this PC).
 - ★★ `[ask]` **A follow-up asked with no game running can be answered as about no game** — **OPEN, found 2026-12-27 (plan 118).**

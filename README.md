@@ -67,7 +67,7 @@ sentences. **Deep** is gray there for now, it is still being worked on.
 </details>
 
 <details>
-<summary><b>Wiki notes</b> — <i>notes from fan wikis for 48 games, offline</i></summary>
+<summary><b>Wiki notes</b> — <i>notes from fan wikis for 38 games, offline</i></summary>
 <br>
 
 The knowledge base is a one-time download. An answer that uses a note says where it came from,

@@ -33,7 +33,7 @@ The look was picked on [board 25](../mockup-board-25/README.md), tab 1: it chang
 - **The answers.** The four answers to the typed sentences are the plugin's own (its code and library, Auto, a new chat), the first of two tries, not one word changed. The answer about Soul Master above "make the text bigger" is board 25's example.
 - **What was understood.** All four sentences are from the tests. The list knows "make the text bigger" and none of the other three. The AI said Large, Tiny and Small beside Doom 64, Donkey Kong 64 and Pikmin 2.
 - **"your writing is way too small on this screen"** was meant as the sentence the list does not know. The list on the branch knows it, so the TV sentence stands there.
-- **The place of the offer** is the one the code keeps for a row of buttons between an answer and "Was this helpful?" (`UnderAnswerSlot.tsx`). That row has buttons only, so the words are new.
+- **The place of the offer** is the one the code keeps for a row of buttons between an answer and "Was this helpful?" (`UnderAnswerSlot.tsx`). That row has buttons only, so the words are new. The row and its file were removed on 2026-12-31 ([board 29](../mockup-board-29/README.md), way A).
 - **The drawing leaves out** "Suggest as a tip" and "Show details" under an answer, as board 25 did. The Donkey Kong answer is longer than the screen. The drawing stands at its end, where a person comes to after going down.
 - **Not decided here:** long names read badly in the offer ("Change How much to hide to Hide more?").
 

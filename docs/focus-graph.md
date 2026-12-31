@@ -335,7 +335,7 @@ What Install downloads                  about 6.9 GB in all
   closer when the "Left out" line is in it. **Cancel and B start nothing**, and nothing is saved.
 - **The Starter models row draws its own white frame, and Steam's is off** (`ownFrame` on `PopupButton`). *Why:*
   unticking makes the box shorter, and Steam's frame stayed where the row had been (plan 118, 2026-12-28). The buttons of
-  the line about a setting (`AskSettingLine.tsx`) do the same: "Change it" moves them. The rule is in section 4.
+  the line about a setting (`AskSettingLine.tsx`) do the same: a press there moves the button. The rule is in section 4.
 - **Pinned by** `InstallAiBox.walk.test.tsx` (focus there and lost), `InstallAiBox.fit.test.tsx` and
   `OllamaWhereAiRunsSection.starterOffer.test.tsx`.
 
@@ -623,27 +623,6 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   reasoning line or the summed-up row goes to step 1 (`focusIntoAnswerBody`), and Up from step 1 goes to the nearest line
   above, then the question's text, never Retry (`focusAboveMissingAnswer`). The list is drawn only for the running game and
   Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`.
-- **The row right under the answer** (one stop per button, first in the reply row, above "Was this helpful?". No stop and
-  no room until something is offered there). Down from the answer's last section, the last choice,
-  the checklist's last step or Copy lands on its first button (`under-answer`). Down from it goes to Helpful, else the "What
-  went wrong?" choices, else the note card or "Suggest as a tip", else Show details, else what is under that. Up from any of
-  those lands on it, and Up from it goes to the last step, the last choice or the last section. Left and Right step between
-  its buttons by transfer, Right holds at the end, and Left holds twice and the third goes to Steam's menu. When the row goes
-  away under the ring, the ring goes down. Owner: `UnderAnswerSlot.tsx`, `underAnswerRowIsAhead` in `liveTurnFocusGraph.ts`,
-  `replyStopRegistry.ts`. Pinned by `UnderAnswerSlot.test.tsx` (every walk under three scroll rules, the page's focus
-  present and gone).
-- **"Change Text size to Large?"** (two stops, Change it and No, or Take me there and No, in the row right under the newest
-  answer). It comes by itself up to three seconds after the answer, so the plugin moves no ring and no page for it. It waits
-  until no finger is down and there was no button, key, touch or scrolling for half a second, and its buttons are deaf for
-  their first half second. With the ring on a stop under it, that stop stays where it was on the screen
-  (`arrivesInPeace.ts`). Down from the answer comes in on Change it, Right goes to No, Left back, by transfer; the rest is
-  the row's own. A on Change it leaves the ring where it is: the button now reads Undo, and is deaf for half a second. A on
-  No keeps the line half a second, deaf, then the ring goes to the question box, as after Undo. When the line goes under the
-  ring for another reason (the next question, another chat, a card), the ring goes to the question box. After Take me there it is on the
-  setting's row, and B comes back to the question box. The line gives way for good to "Still stuck" and its steps and to
-  every card and line at the end of the chat. Owner: `useSettingOfferRow.tsx`, `AskSettingLine.tsx`, `UnderAnswerSlot.tsx`.
-  Pinned by `useSettingOfferRow.test.tsx` (three scroll rules, the page's focus present and gone) and
-  `arrivesInPeace.test.tsx`.
 - **The rating row and its choices** (Helpful, Not really, then the "What went wrong?" choices when rated down, then the
   three "note was wrong" reasons when a note was used). Down from the thumbs goes to the choices, else the note card, else
   "Suggest as a tip", else Show details. Up from the first choice goes to the thumb above. After A on Helpful both thumbs
@@ -734,8 +713,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
 - **The line about a setting** ("Text size is now Large.", in the place above, after a short order typed into the question
-  box). One stop, Undo. The plugin moves no ring when it comes: the press on Ask has put it on the question box, and Undo is
-  on the way up from there, past the suggestions. The page comes down to the line. A on Undo puts the ring on the question
+  box, or after "Change it" on the offer's card). One stop, Undo. After a short order the plugin moves no ring: the press on
+  Ask has put it on the question box, and Undo is on the way up from there, past the suggestions. After "Change it" the
+  plugin puts the ring on Undo, which hears nothing for half a second, and on the question box if Undo cannot take it
+  (`landOnChatEndCard.ts`). The page comes down to the line. A on Undo puts the ring on the question
   box, which lets a second fast A pass by (rule 24), and only then does the button go: without it the line is words and no
   stop. With more than one button Left and Right move between them by transfer. Owner: `AskSettingLine.tsx` and
   `useStandingLine.tsx`. Pinned by `useSettingLineCard.walk.test.tsx` (three scroll rules, the page's focus present and
@@ -749,6 +730,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   question box. After Take me there it is on the setting's row, where A does nothing for half a second (rule 24), and B
   comes back to the question box. Owner: `SettingWayCard.tsx`, `useSettingWayCard.tsx` and `goToSetting.ts`. Pinned by
   `useSettingWayCard.test.tsx` (three scroll rules, the page's focus present and gone).
+- **"Change Text size to Large?"** (three stops, in the place above, in place of an answer, for a wish in one's own words).
+  The ring enters on Change it. Right goes to Leave it and Left back, Down from either goes to Ask the AI instead, and Up
+  from there to Change it, by transfer. Up from below comes in on Ask the AI instead. The rest are the place's own. A on
+  Change it puts the ring on the Undo of the line that takes the card's place (the entry above). After Leave it, Ask the AI
+  instead and B the ring is on the question box, and B puts the words back into it. Owner: `SettingWayCard.tsx` and
+  `useSettingWayCard.tsx`. Pinned by `useSettingWayCard.offer.test.tsx`.
 - **"Look up the folder of ...?"** (two stops, Look it up and Another game, in the place above, under an answer with the
   plugin's Proton folder line). When it comes, the plugin hands the ring to Another game, once, but only if the ring is on
   nothing or in the dock: somebody reading the answer is left there, and meets the card by Down, on Another game. Left goes
@@ -1103,7 +1090,7 @@ a dead end (bonsAI holds Left, nothing moves)
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
   while an answer is written), the newest question's text while an answer is on its way, an answer's sections, the open reasoning block, the notes block, the Show details line (and its
-  copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
+  copy in the chips' place), "Suggest as a tip", a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
   the first "What went wrong?" choice of each row (asked on the row, for Steam steps back along it first), the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,

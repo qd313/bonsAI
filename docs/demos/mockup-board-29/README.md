@@ -1,6 +1,6 @@
 # Mock-up board 29: the answer and the offer should fit together
 
-Made on 2026-12-31 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Not picked yet.** The page: https://claude.ai/artifact/Xr5bDs1i4VKp2DVWh7FAYv (private).
+Made on 2026-12-31 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Picked on 2026-12-31: A, the offer is the answer.** No notes. The page: https://claude.ai/artifact/Xr5bDs1i4VKp2DVWh7FAYv (private).
 
 The maintainer tried the next version on 2026-12-28 and wrote: "I think the response from the ai should match the offers that the plugin gives. They seem like they are not working together or the ai is not aware of the offers". That is so: the check for a wish runs behind the finished answer, and the answering AI is never told.
 

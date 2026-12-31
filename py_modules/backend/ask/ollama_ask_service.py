@@ -103,6 +103,7 @@ from backend.ollama.ollama_routing import (
     no_installed_routing_models_message,
 )
 from backend.ollama.ollama_urls import normalize_ollama_base
+from backend.settings.settings_wish_look import look_before_the_answer
 
 logger = decky.logger
 
@@ -354,6 +355,10 @@ async def run_ask_ollama(
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return short
     ask_diagnostics["models_after_installed_filter"] = list(models_to_try)
+    # A wish about one of bonsAI's own settings gets the offer to change it in place of an answer.
+    if offer := await look_before_the_answer(plugin_inst, token_stream_request_id, url=url, model=models_to_try[0],
+            keep_alive=keep_alive, settings=settings, app_id=app_id, app_name=app_name, limit=request_timeout_seconds):
+        return {**offer, **ollama_extras}
     # The chat's own summary, when it has outgrown its room, then what the chat has already
     # covered, appended at the END of what the AI is told -- one call, so this file
     # only acts on what comes back. See add_chat_memory_to_prompt() for the order of events.

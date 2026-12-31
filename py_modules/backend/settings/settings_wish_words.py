@@ -2,7 +2,7 @@
 
 Purpose: Says whether a line could be about one of bonsAI's settings at all. Most questions about a game use none of
 these words, so the Deck does not run its AI a second time after them.
-Used for: settings_wish_rpc.py, before anything is sent.
+Used for: settings_wish_look.py, before anything is sent.
 Solves: Asking the AI after every question would cost the Deck's AI one more run each time, for nothing nearly always.
 Does not: Say that a line is a wish. A line that passes only goes to the AI.
 How it works: A wish is short (the longest measured one has 92 letters and signs), and it names the thing: the

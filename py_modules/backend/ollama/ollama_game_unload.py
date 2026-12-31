@@ -52,7 +52,7 @@ from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
 from backend.ollama import ollama_keep_alive_rule
 from backend.ollama.ollama_health_probe import probe_ollama_health
 from backend.ollama.ollama_memory_guard import read_available_mb, take_asked_anyway
-from backend.settings.settings_wish_rpc import stop_settings_wish
+from backend.settings.settings_wish_look import stop_settings_wish
 
 try:  # the Decky host provides its own log; a plain test run falls back to the standard one
     import decky

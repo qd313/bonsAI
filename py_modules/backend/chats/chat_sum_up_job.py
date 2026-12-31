@@ -28,7 +28,7 @@ import decky
 
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address, normalize_ollama_base
 from backend.chats import chat_turn_recorder
-from backend.settings.settings_wish_rpc import stop_settings_wish
+from backend.settings.settings_wish_look import stop_settings_wish
 from backend.ask.ask_payload import DEFAULT_ASK_MODE, VALID_ASK_MODES
 from backend.settings.settings_service import sanitize_ask_mode
 from backend.ask.background_request_state import pending_background_state

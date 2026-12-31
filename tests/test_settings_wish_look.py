@@ -1,0 +1,440 @@
+"""The look before an answer: was the typed question a wish about one of bonsAI's settings?
+
+Level: the plugin's own background Ask, against a small stand-in for Ollama on a free port of this PC: what reaches
+it, what the screen's status poll reads, what stands in the chat's file afterwards, and whether a Stop lets go.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import select
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import patch
+
+from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
+
+install_fcntl_and_decky_stubs()
+install_pwd_stub()
+
+from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
+
+from backend.ask import answer_wait_times, ollama_ask_service  # noqa: E402
+from backend.chats import chat_slot_service  # noqa: E402
+from backend.knowledge import kb_followup_memory  # noqa: E402
+from backend.ollama import ollama_keep_alive_rule, token_accounting_service  # noqa: E402
+from backend.ollama import ollama_memory_guard as guard  # noqa: E402
+from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
+from backend.settings import settings_wish_look  # noqa: E402
+from backend.settings.settings_wish import wish_messages  # noqa: E402
+from main import Plugin  # noqa: E402
+
+MODEL = "gemma4:e2b-it-qat"
+WISH = "make the letters bigger please, i cannot read them"
+OFFERS = {"textSize": ["where", "tiny", "small", "large"], "answerLanguage": ["where", "german"]}
+LARGE = {"kind": "change", "setting": "textSize", "value": "Large"}
+ANSWER = "Hit the weak spot."
+
+
+class FakeOllama:
+    """The server: it says what is loaded, answers the look (not streamed) and the answer (streamed).
+
+    With ``loaded`` False a chat request waits for ``load`` to be set, as a model loading would."""
+
+    def __init__(self) -> None:
+        self.loaded = True
+        self.load = threading.Event()
+        self.names = "Text size = Large"
+        self.look_status = 200
+        self.look_hangs = False
+        self.answer_hangs = False
+        self.looks: list[dict] = []
+        self.answers: list[dict] = []
+        self.got_look = threading.Event()
+        self.client_gone = threading.Event()
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def _send(self, code, body):
+                data = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def _wait_while(self, waiting) -> bool:
+                """False when the plugin let go of the connection meanwhile."""
+                for _ in range(100):
+                    if not waiting():
+                        return True
+                    ready, _w, _x = select.select([self.connection], [], [], 0.05)
+                    if ready:
+                        fake.client_gone.set()
+                        self.close_connection = True
+                        return False
+                return True
+
+            def do_GET(self):
+                if self.path == "/api/ps":
+                    there = [{"name": MODEL, "context_length": 16384, "size": 10}] if fake.loaded else []
+                    return self._send(200, {"models": there})
+                if self.path == "/api/tags":
+                    return self._send(200, {"models": [{"name": MODEL, "details": {"context_length": 131072}}]})
+                return self._send(200, {"version": "0.40.0"})
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if self.path != "/api/chat":
+                    return self._send(404, {})
+                look = body.get("stream") is False
+                (fake.looks if look else fake.answers).append(body)
+                if look:
+                    fake.got_look.set()
+                woke = not fake.loaded
+                if woke:
+                    if not self._wait_while(lambda: not fake.load.is_set()):
+                        return
+                    fake.loaded = True
+                load_ns = 6_000_000_000 if woke else 4_000_000
+                if not self._wait_while(lambda: fake.look_hangs if look else fake.answer_hangs):
+                    return
+                if look:
+                    return self._send(fake.look_status, {"message": {"content": fake.names}, "load_duration": load_ns})
+                self.send_response(200)
+                self.end_headers()
+                done = {"done": True, "done_reason": "stop", "load_duration": load_ns}
+                for piece in ({"message": {"content": ANSWER}}, done):
+                    self.wfile.write((json.dumps(piece) + "\n").encode())
+                    self.wfile.flush()
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.server.daemon_threads = True
+        self.address = f"127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
+
+    def close(self) -> None:
+        self.look_hangs = self.answer_hangs = False
+        self.load.set()
+        self.server.shutdown()
+        self.server.server_close()
+
+
+class _Base(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self.start_plugin_with_settings_file()
+        self._write_settings({})
+        ollama_keep_alive_rule.note_game_running(False)
+        kb_followup_memory.forget()
+        for reset in (guard.reset_for_tests, token_accounting_service.reset_token_accounting):
+            reset()
+            self.addCleanup(reset)
+        self.ai = FakeOllama()
+        self.addCleanup(self.ai.close)
+        self.addCleanup(settings_wish_look.stop_settings_wish)
+        for target in (
+            patch.object(Plugin, "_chat_slots_settings_dir", return_value=self.settings_dir),
+            patch("main.spawn_ollama_stop_thread"),
+            patch.object(guard, "read_available_mb", return_value=12000),
+            patch.object(guard, "read_graphics_memory", return_value=GraphicsReading()),
+        ):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def chat_with_a_turn(self) -> str:
+        chat = chat_slot_service.create_slot(self.settings_dir, label="chat")["id"]
+        chat_slot_service.append_turn(self.settings_dir, chat, role="user", text="where is the boss")
+        chat_slot_service.append_turn(self.settings_dir, chat, role="assistant", text="In the cave.")
+        return chat
+
+    async def chat_made_for(self, question: str) -> str:
+        reply = await self.plugin.create_chat_slot({"first_question": question})
+        return reply["slot"]["id"]
+
+    def slot(self, chat: str):
+        return chat_slot_service.load_slot(self.settings_dir, chat)
+
+    def said(self, chat: str) -> list[str]:
+        return [turn["text"] for turn in self.slot(chat)["turns"]]
+
+    async def press(self, chat: str, question: str = WISH, offers=OFFERS, **payload) -> dict:
+        body = {"question": question, "PcIp": self.ai.address, "ask_mode": "speed", "chat_slot_id": chat, **payload}
+        if offers is not None:
+            body["setting_offers"] = offers
+        return await self.plugin.start_background_game_ai(body)
+
+    async def finished(self) -> dict:
+        await asyncio.wait_for(self.plugin._background_task, 8)
+        return await self.plugin.get_background_game_ai_status()
+
+    async def ask(self, chat: str, question: str = WISH, offers=OFFERS, **payload) -> dict:
+        self.assertTrue((await self.press(chat, question, offers, **payload))["accepted"])
+        return await self.finished()
+
+    async def until(self, true) -> None:
+        for _ in range(200):
+            if await true():
+                return
+            await asyncio.sleep(0.02)
+        self.fail("never happened")
+
+
+class AnOfferIsFound(_Base):
+    async def test_no_answer_is_written_and_the_chat_keeps_nothing_of_it(self):
+        chat = self.chat_with_a_turn()
+        before = self.slot(chat)
+        order_before = [row["id"] for row in chat_slot_service.list_slot_summaries(self.settings_dir)]
+        done = await self.ask(chat)
+        self.assertEqual(done["status"], "setting_offer")
+        self.assertEqual(done["setting_offer"], {"wish": LARGE, "chat_id": chat, "chat_gone": False})
+        self.assertEqual((done["question"], done["chat_slot_id"], done["response"]), (WISH, chat, ""))
+        self.assertEqual(self.ai.answers, [])
+        self.assertEqual(self.slot(chat), before)
+        self.assertEqual([row["id"] for row in chat_slot_service.list_slot_summaries(self.settings_dir)], order_before)
+
+    async def test_the_measured_question_is_asked_with_the_room_and_keep_alive_of_an_answer(self):
+        await self.ask(self.chat_with_a_turn())
+        (look,) = self.ai.looks
+        self.assertEqual(look["messages"], wish_messages(WISH, ""))
+        self.assertEqual(look["options"], {"temperature": 0, "seed": 1, "num_predict": 14, "num_ctx": 16384})
+        self.assertEqual((look["model"], look["think"], look["keep_alive"]), (MODEL, False, "5m"))
+
+    async def test_a_chat_made_only_for_this_question_is_not_left_behind(self):
+        chat = await self.chat_made_for(WISH)
+        done = await self.ask(chat)
+        self.assertEqual(done["setting_offer"], {"wish": LARGE, "chat_id": chat, "chat_gone": True})
+        self.assertIsNone(done["chat_slot_id"])
+        self.assertIsNone(self.slot(chat))
+        self.assertEqual(chat_slot_service.list_slot_summaries(self.settings_dir), [])
+
+    async def test_a_new_chat_the_screen_named_for_the_question_it_holds_at_the_limit_goes_too(self):
+        chat = (await self.plugin.create_chat_slot({"label": "New chat"}))["slot"]["id"]
+        self.assertTrue((await self.ask(chat))["setting_offer"]["chat_gone"])
+        self.assertIsNone(self.slot(chat))
+
+    async def test_a_chat_that_was_there_before_is_never_deleted_even_empty(self):
+        chat = chat_slot_service.create_slot(self.settings_dir, label="New chat")["id"]
+        done = await self.ask(chat)
+        self.assertFalse(done["setting_offer"]["chat_gone"])
+        self.assertEqual((self.slot(chat)["label"], self.said(chat)), ("New chat", []))
+
+    async def test_a_chat_made_for_an_earlier_question_is_not_deleted_for_a_later_one(self):
+        chat = await self.chat_made_for("something else")
+        self.assertFalse((await self.ask(chat))["setting_offer"]["chat_gone"])
+        self.assertIsNotNone(self.slot(chat))
+
+    async def test_a_full_chat_gets_its_oldest_turn_back(self):
+        chat = self.chat_with_a_turn()
+        slot = self.slot(chat)
+        slot["turns"] = [
+            {**slot["turns"][i % 2], "id": str(i), "text": f"turn {i}"} for i in range(chat_slot_service.MAX_TURNS_PER_SLOT)
+        ]
+        chat_slot_service.save_slot(self.settings_dir, slot)
+        before = self.slot(chat)
+        await self.ask(chat)
+        self.assertEqual(self.slot(chat), before)
+
+    async def test_where_is_it_is_an_offer_too(self):
+        self.ai.names = "WHERE = Answer language"
+        done = await self.ask(self.chat_with_a_turn(), "where do i change the language you answer in")
+        self.assertEqual(done["setting_offer"]["wish"], {"kind": "where", "setting": "answerLanguage"})
+
+    async def test_what_the_notes_search_remembered_for_the_question_is_forgotten_again(self):
+        chat = self.chat_with_a_turn()
+        kb_followup_memory.remember(app_id="1", app_name="", text_resolved_title="", subject="Old boss", chat_id=chat)
+        real = settings_wish_look.look_before_the_answer
+
+        async def remembers_then_looks(*args, **kwargs):
+            kb_followup_memory.remember(app_id="1", app_name="", text_resolved_title="", subject="New", chat_id=chat)
+            return await real(*args, **kwargs)
+
+        with patch.object(ollama_ask_service, "look_before_the_answer", remembers_then_looks):
+            await self.ask(chat)
+        self.assertEqual(kb_followup_memory.snapshot(chat)["subject"], "Old boss")
+
+
+class TheAiIsNotLoaded(_Base):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.ai.loaded = False
+
+    async def stage(self) -> str | None:
+        status = await self.plugin.get_background_game_ai_status()
+        return (status.get("wait") or {}).get("stage")
+
+    async def test_the_waiting_line_says_waking_and_the_look_loads_it_with_the_answers_room(self):
+        await self.press(self.chat_with_a_turn())
+
+        async def waking() -> bool:
+            return await self.stage() == "waking"
+
+        await self.until(waking)
+        self.ai.load.set()
+        self.assertEqual((await self.finished())["status"], "setting_offer")
+        self.assertEqual(self.ai.looks[0]["options"]["num_ctx"], 16384)
+        self.assertEqual(self.ai.answers, [])
+
+    async def test_the_load_is_filed_once_with_the_answer_as_a_load(self):
+        self.ai.names = "GAME"
+        self.ai.load.set()
+        with patch.object(answer_wait_times, "add_wait") as filed, patch(
+            "backend.ask.ollama_loading_line.add_wait", filed
+        ):
+            done = await self.ask(self.chat_with_a_turn())
+        self.assertEqual(done["status"], "completed")
+        (call,) = filed.call_args_list
+        self.assertEqual((call.kwargs["loaded"], call.kwargs["load_ms"]), (False, 6000))
+
+    async def test_stop_while_it_loads_lets_go_at_once_and_writes_no_answer(self):
+        chat = self.chat_with_a_turn()
+        await self.press(chat)
+        self.assertTrue(await asyncio.to_thread(self.ai.got_look.wait, 5))
+        started = time.monotonic()
+        await self.plugin.abort_background_game_ai()
+        self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
+        self.assertLess(time.monotonic() - started, 2)
+        status = await self.plugin.get_background_game_ai_status()
+        self.assertEqual(status["status"], "cancelled")
+        self.assertEqual(self.said(chat)[-2:], [WISH, "Request cancelled."])  # as every Stop before any words
+        await asyncio.sleep(0.2)
+        self.assertEqual(self.ai.answers, [])
+
+
+class TheAnswerComesAsAlways(_Base):
+    async def answer_without_a_look(self) -> dict:
+        await self.ask(self.chat_with_a_turn(), offers=None)
+        self.assertEqual(self.ai.looks, [])
+        token_accounting_service.reset_token_accounting()
+        return self.ai.answers.pop()
+
+    async def test_nothing_found_and_the_request_to_the_ai_is_the_same_letter_for_letter(self):
+        plain = await self.answer_without_a_look()
+        self.ai.names = "GAME"
+        chat = self.chat_with_a_turn()
+        done = await self.ask(chat)
+        self.assertEqual((done["status"], done["response"]), ("completed", ANSWER))
+        self.assertEqual(len(self.ai.looks), 1)
+        self.assertEqual(self.ai.answers, [plain])
+        self.assertEqual(self.said(chat)[-2:], [WISH, ANSWER])
+
+    async def test_the_same_after_the_look_woke_the_ai(self):
+        self.ai.load.set()
+        self.ai.loaded = False
+        plain = await self.answer_without_a_look()
+        self.ai.loaded = False
+        self.ai.names = "GAME"
+        await self.ask(self.chat_with_a_turn())
+        self.assertEqual(self.ai.answers, [plain])
+
+    async def test_an_offer_the_screen_would_not_make_is_no_offer(self):
+        chat = self.chat_with_a_turn()
+        done = await self.ask(chat, offers={"textSize": ["where", "tiny"]})
+        self.assertEqual((done["status"], len(self.ai.looks)), ("completed", 1))
+
+    async def test_a_failed_look_goes_to_the_log_with_its_error_and_never_the_words(self):
+        self.ai.look_status = 500
+        with patch.object(settings_wish_look, "logger") as log:
+            done = await self.ask(self.chat_with_a_turn())
+        self.assertEqual((done["status"], done["response"]), ("completed", ANSWER))
+        said = log.error.call_args.args[0] % log.error.call_args.args[1:]
+        self.assertIn("500", said)
+        self.assertNotIn("letters", str(log.mock_calls))
+
+    async def test_a_look_that_takes_too_long_is_given_up(self):
+        self.ai.look_hangs = True
+        with patch.object(settings_wish_look, "_LOADED_SECONDS", 0.3), patch.object(settings_wish_look, "logger") as log:
+            done = await self.ask(self.chat_with_a_turn())
+        self.assertEqual((done["status"], done["response"]), ("completed", ANSWER))
+        self.assertTrue(log.error.called)
+
+    async def test_no_look_without_the_field_or_with_a_bad_one(self):
+        for offers in (None, {}, [], "textSize", {"textSize": "large"}, {"textSize": [1]}, {"nothing": ["large"]},
+                       {"textSize": ["large"] * 500}, {"textSize": ["x" * 80]}):
+            done = await self.ask(self.chat_with_a_turn(), offers=offers)
+            self.assertEqual(done["status"], "completed", offers)
+        self.assertEqual(self.ai.looks, [])
+
+    async def test_no_look_for_a_game_question_a_crash_question_or_a_suggested_reply(self):
+        await self.ask(self.chat_with_a_turn(), "which way now")
+        await self.ask(
+            self.chat_with_a_turn(), "the screen goes black when i open the settings", appId="1145360", appName="Hades"
+        )
+        await self.ask(
+            self.chat_with_a_turn(),
+            reply_followup={"chip_id": "too_long", "parent_question": "q", "parent_answer": "a"},
+        )
+        self.assertEqual(self.ai.looks, [])
+
+    async def test_no_look_with_a_picture(self):
+        self._write_settings({"capabilities": {"media_library_access": True}})
+        await self.press(self.chat_with_a_turn(), attachments=[{"path": "/nowhere/shot.jpg"}])
+        await self.finished()
+        self.assertEqual(self.ai.looks, [])
+
+    async def test_the_low_memory_warning_comes_first(self):
+        async def short(_base, _model, _diagnostics, extras):
+            return {"success": False, "response": "Not enough memory.", "low_memory": None, **extras}
+
+        with patch.object(ollama_ask_service, "ask_memory_warning", short):
+            done = await self.ask(self.chat_with_a_turn())
+        self.assertEqual(done["response"], "Not enough memory.")
+        self.assertEqual(self.ai.looks, [])
+
+
+class WhileItLooks(_Base):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.ai.look_hangs = True
+
+    async def looking(self, chat: str) -> None:
+        await self.press(chat)
+        self.assertTrue(await asyncio.to_thread(self.ai.got_look.wait, 5))
+
+    async def test_stop_ends_it_at_once(self):
+        chat = self.chat_with_a_turn()
+        await self.looking(chat)
+        await self.plugin.abort_background_game_ai()
+        self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
+        self.assertEqual((await self.plugin.get_background_game_ai_status())["status"], "cancelled")
+        self.assertEqual(self.said(chat)[-2:], [WISH, "Request cancelled."])
+        self.assertEqual(self.ai.answers, [])
+
+    async def test_a_second_press_is_turned_away_and_the_look_goes_on(self):
+        chat = self.chat_with_a_turn()
+        await self.looking(chat)
+        again = await self.press(chat, "and a second question")
+        self.assertEqual(again["status"], "busy")
+        self.assertFalse(self.ai.client_gone.wait(0.2))
+        self.ai.look_hangs = False
+        done = await self.finished()
+        self.assertEqual((done["status"], done["question"]), ("setting_offer", WISH))
+
+    async def test_clearing_the_session_lets_go(self):
+        chat = self.chat_with_a_turn()
+        await self.looking(chat)
+        await self.plugin.forget_background_game_ai()
+        self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
+        self.assertEqual((await self.plugin.get_background_game_ai_status())["status"], "idle")
+
+    async def test_a_deleted_chat_stays_deleted(self):
+        chat = await self.chat_made_for(WISH)
+        await self.looking(chat)
+        await self.plugin.delete_chat_slot(chat)
+        self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
+        self.assertIsNone(self.slot(chat))
+
+    async def test_a_chat_renamed_meanwhile_keeps_its_name_and_stays(self):
+        chat = await self.chat_made_for(WISH)
+        await self.looking(chat)
+        await self.plugin.rename_chat_slot({"slot_id": chat, "label": "Mine"})
+        self.ai.look_hangs = False
+        self.assertFalse((await self.finished())["setting_offer"]["chat_gone"])
+        self.assertEqual((self.slot(chat)["label"], self.said(chat)), ("Mine", []))
+
+
+if __name__ == "__main__":
+    unittest.main()

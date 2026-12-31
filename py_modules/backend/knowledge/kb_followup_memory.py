@@ -37,7 +37,7 @@ from __future__ import annotations
 import os
 import re
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 
 from backend.answer.no_words_answers import said_to_the_ai
@@ -370,6 +370,22 @@ def record_turn(
             if not mem.subject:
                 _memories.pop(_key(chat_id), None)
     return bool(str(subject or "").strip()) or cleared
+
+
+def copy_record(chat_id: str) -> Optional[_Memory]:
+    """This chat's whole record as it stands, or None: for a question that is taken back again."""
+    with _lock:
+        mem = _memories.get(_key(chat_id))
+        return replace(mem) if mem is not None else None
+
+
+def put_back_record(chat_id: str, record: Optional[_Memory]) -> None:
+    """Make the chat remember what ``copy_record`` saw, the previous question and answer too."""
+    with _lock:
+        if record is None:
+            _memories.pop(_key(chat_id), None)
+        else:
+            _memories[_key(chat_id)] = record
 
 
 def held_back_carries_on(

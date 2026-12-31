@@ -195,7 +195,7 @@ from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
 from backend.ask.ollama_loading_line import start_wait, wait_of
 from backend.ask import background_ask_rpc
-from backend.settings import settings_wish_rpc
+from backend.settings import settings_wish_look
 from backend.ask.ask_payload import parse_ask_payload
 from backend.power.tdp_service import clean_env
 from backend.ollama.local_ollama_setup_service import new_local_ollama_setup_state
@@ -404,7 +404,7 @@ class Plugin:
 
     async def _unload(self):
         """Run plugin shutdown logging for Decky unload events."""
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         await self._maybe_app_log("plugin.lifecycle", "plugin unloading")
         # Before the cancel below, so a download cut short by this unload keeps its note.
         ollama_pull_resume_service.mark_unloading()
@@ -859,7 +859,7 @@ class Plugin:
 
     async def clear_plugin_data(self):
         """Remove persisted settings/runtime/logs and return fresh defaults (new-install behavior)."""
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         await screenshot_watch.refresh(self, {}, cleared=True)
         async with self._background_lock:
             task = self._background_task
@@ -1459,16 +1459,16 @@ class Plugin:
 
     async def check_settings_wish(self, request_id: Any = None, pc_ip: str = "") -> dict:
         """Behind a finished answer: did its question ask to change a setting? Names it; changes nothing."""
-        return await settings_wish_rpc.check_settings_wish(self, request_id, pc_ip)
+        return await settings_wish_look.check_settings_wish(self, request_id, pc_ip)
 
     async def stop_settings_wish(self) -> dict:
         """The screen has moved on (another question, another chat): end that check now."""
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         return {"ok": True}
 
     async def ask_game_ai(self, question: Any = "", PcIp: str = ""):
         """Feature: Foreground Ask RPC. Input: question payload + PcIp. Output: terminal result dict."""
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         logger.info("ask_game_ai: RPC entry (arg type=%s)", type(question).__name__)
         (
             parsed_question,
@@ -1678,7 +1678,7 @@ class Plugin:
            write is a no-op by the time it runs here, which is the wanted outcome: a cleared session
            shows nothing at all, not a "Request cancelled." bubble.
         """
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         await self._forget_game_ai_carried_context()
         async with self._background_lock:
             task = self._background_task

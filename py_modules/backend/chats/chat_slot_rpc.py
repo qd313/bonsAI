@@ -39,7 +39,7 @@ from backend.chats.chat_slot_service import (
     update_slot_label as chat_update_slot_label,
 )
 from backend.chats.chat_sum_up_job import chat_can_sum_up
-from backend.chats import unsaved_turns
+from backend.chats import question_take_back, unsaved_turns
 
 import decky
 
@@ -179,6 +179,7 @@ async def create_chat_slot(self, payload: Any = None):
             slot = await asyncio.to_thread(_run)
         except ChatLimitReached:
             return {"ok": False, "error": "chat_limit", "limit": MAX_CHAT_SLOTS}
+    question_take_back.note_new_chat(self, slot["id"], first_question)
     if unsaved_turns.has_new_chat(self):
         await unsaved_turns.write_new_chat_into(self, slot["id"])
     return {"ok": True, "slot": _payload_with_can_sum_up(slot)}

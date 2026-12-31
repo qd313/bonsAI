@@ -21,7 +21,7 @@ install_fcntl_and_decky_stubs()
 
 from backend.ask.background_request_state import new_background_state  # noqa: E402
 from backend.ollama import ollama_game_unload, ollama_keep_alive_rule, token_accounting_service  # noqa: E402
-from backend.settings import settings_wish_rpc  # noqa: E402
+from backend.settings import settings_wish_look  # noqa: E402
 from main import Plugin  # noqa: E402
 from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
@@ -92,7 +92,7 @@ class _Base(unittest.IsolatedAsyncioTestCase):
         ollama_keep_alive_rule.note_game_running(False)
         self.ai = FakeOllama()
         self.addCleanup(self.ai.close)
-        self.addCleanup(settings_wish_rpc.stop_settings_wish)
+        self.addCleanup(settings_wish_look.stop_settings_wish)
         self.plugin = Plugin()
         self.finished(_WISH)
 
@@ -171,7 +171,7 @@ class WhatIsAsked(_Base):
 
     async def test_a_failed_check_shows_nothing_and_goes_to_the_log(self):
         self.ai.status = 500
-        with patch.object(settings_wish_rpc, "logger") as log:
+        with patch.object(settings_wish_look, "logger") as log:
             self.assertEqual(await self.check(), {"wish": None})
         self.assertIn("settings wish", log.error.call_args.args[0])
 
@@ -194,7 +194,7 @@ class ItNeverGetsInTheWay(_Base):
         await self.assert_let_go()
 
     async def test_the_next_question(self):
-        await self.plugin.start_background_game_ai({"question": "", "PcIp": self.ai.address})
+        await self.plugin.start_background_game_ai({"question": "bonsai:shortcut-setup-deck", "PcIp": self.ai.address})
         await self.assert_let_go()
 
     async def test_stop(self):
@@ -214,7 +214,7 @@ class ItNeverGetsInTheWay(_Base):
     async def test_a_game_that_ends_is_no_reason_to_stop(self):
         await self.plugin.note_ollama_game_session("1145360", False, False)
         self.assertFalse(await asyncio.to_thread(self.ai.client_gone.wait, 0.3))
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         await self.assert_let_go()
 
     async def test_letting_the_ai_go(self):
@@ -228,7 +228,7 @@ class ItNeverGetsInTheWay(_Base):
     async def test_a_second_check_ends_the_first(self):
         second = asyncio.create_task(self.check())
         self.assertEqual(await asyncio.wait_for(self.running, 3), {"wish": None})
-        settings_wish_rpc.stop_settings_wish()
+        settings_wish_look.stop_settings_wish()
         await asyncio.wait_for(second, 3)
 
 

@@ -211,6 +211,43 @@ it("an offer in a chat that has answers leaves the older answer on screen", asyn
   expect(document.querySelectorAll('[aria-label="Mark reply helpful"]').length).toBeGreaterThan(0);
 }, 20000);
 
+it.each([
+  ["the new-chat spot, a step before the newest chat", "spot"],
+  ["the + beside the chat's name", "plus"],
+])("asked from %s: the card stands there after the chat made for the words is gone again", async (_where, how) => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const kept = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const fresh = { id: "made", label: words, created_at: 2, updated_at: 2, turn_count: 0 };
+  const turns = [{ id: "q", role: "user", text: "where is the boss" }, { id: "a", role: "assistant", text: "In the cave." }];
+  const is = { made: false, asked: false, gone: false };
+  setRpcHandler("list_chat_slots", () => ({ slots: is.made && !is.gone ? [fresh, kept] : [kept] }));
+  setRpcHandler("get_chat_slot", (id) => ({ ok: true, slot: id === "made" ? { ...fresh, turns: [] } : { ...kept, turns } }));
+  setRpcHandler("create_chat_slot", () => ((is.made = true), { ok: true, slot: { ...fresh, turns: [] } }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("In the cave."));
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!is.asked) return idleBackgroundStatusFixture();
+    is.gone = true;
+    return {
+      ...idleBackgroundStatusFixture(), status: "setting_offer", request_id: 1, question: words, chat_slot_id: null,
+      setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "made", chat_gone: true },
+    };
+  });
+  const { getChatTitleState } = await import("./features/chats/title/chatTitleStore");
+  const { getChatRowActions } = await import("./features/chats/title/chatRowActions");
+  await act(async () => void (how === "spot" ? getChatTitleState().actions!.previous() : getChatRowActions()!.newChat()));
+  await wait(200);
+  await panel.ask(words);
+  await waitFor(() => expect((calls("start_background_game_ai")[0]?.args[0] as { chat_slot_id?: string }).chat_slot_id).toBe("made"));
+  await wait(1500);
+  expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")?.textContent).toBe("Change Text size to Large?");
+  expect(panel.bubble()).toBe(words);
+  expect(panel.box().value).toBe("");
+  expect(document.body.textContent).not.toContain("In the cave.");
+}, 20000);
+
 it("says so when the setting stands there already, and changes nothing", async () => {
   disk.chat_text_size = "large";
   const panel = await openPanel();

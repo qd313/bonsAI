@@ -382,6 +382,16 @@ _ASKS_SOMETHING_ELSE_RE = re.compile(
 )
 
 
+# What a question about a last or secret boss must hold besides: it asks for a way, or says that one is needed. "Does
+# arthur beat dutch" and "can i kill shaun" ask about the story.
+_ASKS_FOR_A_WAY_RE = re.compile(
+    r"\bhow\s+(?:(?:the\s+\w+|on\s+earth|tf)\s+)?(?:do|to|can|could|would|should|am|2)\b|\bbest\s+way\b|\btips?\b|"
+    r"\bstrateg|\bhelp\b|\bstuck\b|\bguide\b|\bi\s+(?:can['\u2019]?t|cannot|can\s+not)\b|"
+    r"^\W*(?:beat|kill|defeat|fight|surviv)(?:e|ing)?\b|\bboss(?:\s+fight)?\W*$",
+    re.IGNORECASE,
+)
+
+
 def _fight_phrases(question: str, alone: bool) -> list[str]:
     """What the question asks how to fight, or wants tips on: the words behind each fight word up to the end of
     their clause, and the name in front of "boss fight", "tips" and the like. ``alone``: the whole rest of the
@@ -414,6 +424,9 @@ def asks_how_to_fight(question: str, name: str, *, alone: bool = False, longer: 
             rf"(?<![A-Za-z0-9]){re.escape(other)}(?=s?(?![A-Za-z0-9]))", becomes, question, flags=re.IGNORECASE
         )
     sentences = re.split(r"(?<=[?!\n])|(?<=\.)(?=\s)", question)
-    question = "".join(one for one in sentences if not _ASKS_SOMETHING_ELSE_RE.match(one))
+    question = "".join(
+        one for one in sentences
+        if not _ASKS_SOMETHING_ELSE_RE.match(one) and (not alone or _ASKS_FOR_A_WAY_RE.search(one))
+    )
     wanted = _BEFORE_A_NAME + _THE_NAME + "s?" + _BEHIND_A_NAME if alone else _THE_NAME
     return any(re.search(wanted, phrase, flags=re.IGNORECASE) for phrase in _fight_phrases(question, alone))

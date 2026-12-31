@@ -520,6 +520,23 @@ class TheFightQuestion(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertTrue(asks_how_to_fight(question, name))
 
+    def test_a_last_boss_counts_only_when_a_way_to_win_is_asked_for(self) -> None:
+        for question, name in (
+            ("does arthur beat dutch", "Dutch"), ("can i kill shaun", "Shaun"), ("do you fight glados", "GLaDOS"),
+            ("i want to know if i should kill shaun", "Shaun"), ("will i fight dutch", "Dutch"),
+            ("is it possible to kill father", "Father"), ("hey, should i kill shaun", "Shaun"),
+            ("spoiler free: did arthur kill dutch", "Dutch"), ("how does arthur kill dutch", "Dutch"),
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(asks_how_to_fight(question, name, alone=True))
+        for question, name in (
+            ("how to beat the radiance", "Radiance"), ("how the hell do i kill dutch", "Dutch"),
+            ("i can't beat the radiance", "Radiance"), ("beat the radiance", "Radiance"),
+            ("help me beat glados please", "GLaDOS"), ("best way to kill father", "Father"),
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(asks_how_to_fight(question, name, alone=True))
+
 
 class AButtonsWordsWithMoreAdded(Shut):
     async def test_type_no_name(self) -> None:

@@ -885,13 +885,14 @@ def append_turn(
 
 def remove_question_turn(
     settings_dir: str, slot_id: str, request_id: int, was: dict[str, Any] | None, *, delete_if_empty: bool,
-    logger: Any = None,
+    order: list[str], logger: Any = None,
 ) -> bool:
     """Take the question of ``request_id`` out of its chat again, when it is still the newest thing there. ``was``
     is the chat as it stood before that question (None: there was no chat), and gives back what adding it changed:
     the oldest turn a full chat lost, the name a new chat took from it, its place in the list and what was
     remembered of its subject. A name typed meanwhile stays. ``delete_if_empty``: a chat made for this question
-    goes with it. True when the chat was deleted."""
+    goes with it. ``order``: the list's ids as they stood, which two chats of the same second need to keep their
+    places. True when the chat was deleted."""
     slot = load_slot(settings_dir, slot_id, logger)
     turns = slot["turns"] if slot is not None else []
     if slot is None or not turns or turns[-1]["role"] != "user" or turns[-1]["request_id"] != request_id:
@@ -907,7 +908,9 @@ def remove_question_turn(
         slot["updated_at"] = was["updated_at"]
         slot["subject"] = was["subject"]
     saved = save_slot(settings_dir, slot, logger)
-    save_index(settings_dir, _upsert_index_row(load_index(settings_dir, logger), saved), logger)
+    index = _upsert_index_row(load_index(settings_dir, logger), saved)
+    index["slots"].sort(key=lambda r: (-int(r.get("updated_at") or 0), order.index(r["id"]) if r["id"] in order else -1))
+    save_index(settings_dir, index, logger)
     return False
 
 

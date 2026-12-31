@@ -257,6 +257,111 @@ class AnOfferIsFound(_Base):
         self.assertEqual(kb_followup_memory.snapshot(chat)["subject"], "Old boss")
 
 
+class AnOfferThatIsOver(_Base):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.chat = self.chat_with_a_turn()
+        self.done = await self.ask(self.chat)
+
+    async def status(self) -> str:
+        return (await self.plugin.get_background_game_ai_status())["status"]
+
+    async def test_the_screen_ends_it_by_its_number_and_no_other(self):
+        self.assertEqual(await self.plugin.end_setting_offer(self.done["request_id"] + 1), {"ok": True})
+        self.assertEqual(await self.status(), "setting_offer")
+        await self.plugin.end_setting_offer(self.done["request_id"])
+        self.assertEqual(await self.status(), "idle")
+
+    async def test_stop_and_the_x_end_it_and_hand_back_what_it_was(self):
+        reply = await self.plugin.abort_background_game_ai()
+        self.assertEqual(reply["offer_ended"]["question"], WISH)
+        self.assertEqual(reply["offer_ended"]["setting_offer"], self.done["setting_offer"])
+        self.assertEqual(await self.status(), "idle")
+        self.assertEqual(self.said(self.chat)[-1], "In the cave.")  # no "Request cancelled." turn
+        self.assertEqual(await self.plugin.abort_background_game_ai(), {"ok": True})
+
+    async def test_clearing_the_session_ends_it(self):
+        await self.plugin.forget_background_game_ai()
+        self.assertEqual(await self.status(), "idle")
+
+    async def test_ending_it_never_touches_a_question_being_answered(self):
+        self.ai.look_hangs = True
+        await self.press(self.chat)
+        await self.plugin.end_setting_offer(self.plugin._background_state["request_id"])
+        self.assertEqual(await self.status(), "pending")
+        self.ai.look_hangs = False
+        await self.finished()
+
+
+class TakingTheQuestionOutAgain(_Base):
+    async def looked_at_with(self, chat: str, target: str) -> dict:
+        """The offer is found while ``target`` of the chat store fails."""
+        self.ai.look_hangs = True
+        await self.press(chat)
+        self.assertTrue(await asyncio.to_thread(self.ai.got_look.wait, 5))
+        with patch.object(chat_slot_service, target, side_effect=OSError(28, "No space left on device")):
+            self.ai.look_hangs = False
+            return await self.finished()
+
+    async def test_a_chat_that_cannot_be_written_says_so_with_the_real_error(self):
+        chat = self.chat_with_a_turn()
+        done = await self.looked_at_with(chat, "save_slot")
+        self.assertEqual((done["status"], done["setting_offer"]["chat_gone"]), ("setting_offer", False))
+        self.assertIn("No space left", done["save_error"])
+        self.assertEqual(self.said(chat)[-1], WISH)
+
+    async def test_a_chat_deleted_but_still_in_the_list_is_called_gone(self):
+        chat = await self.chat_made_for(WISH)
+        done = await self.looked_at_with(chat, "save_index")
+        self.assertIsNone(self.slot(chat))
+        self.assertEqual((done["setting_offer"]["chat_gone"], done["chat_slot_id"]), (True, None))
+        self.assertIn("No space left", done["save_error"])
+
+    async def test_two_chats_of_the_same_second_keep_their_places(self):
+        with patch.object(chat_slot_service.time, "time", return_value=1000):
+            first, _second = self.chat_with_a_turn(), self.chat_with_a_turn()
+            before = chat_slot_service.list_slot_summaries(self.settings_dir)
+            for chat in (first, _second):
+                await self.ask(chat)
+                self.assertEqual(chat_slot_service.list_slot_summaries(self.settings_dir), before)
+
+
+class TheTimeLimit(_Base):
+    """Look and answer share one time limit: a load the look waited for is not waited for again."""
+
+    async def limit_of_the_answer(self) -> float:
+        seen: list[float] = []
+        real = ollama_ask_service.post_ollama_chat
+
+        def keeps(url, model, messages, limit, *args, **kwargs):
+            seen.append(limit)
+            return real(url, model, messages, limit, *args, **kwargs)
+
+        with patch.object(ollama_ask_service, "post_ollama_chat", keeps):
+            await self.ask(self.chat_with_a_turn())
+        return seen[0]
+
+    async def whole_limit(self) -> float:
+        self.ai.names = "GAME"
+        return await self.limit_of_the_answer()
+
+    async def test_a_look_that_had_to_load_is_taken_off_the_answers_limit(self):
+        whole = await self.whole_limit()
+        self.ai.loaded = False
+        asyncio.get_running_loop().call_later(1.2, self.ai.load.set)
+        left = await self.limit_of_the_answer()
+        self.assertLess(left, whole)
+        self.assertGreater(left, whole - 10)
+
+    async def test_a_look_with_the_model_loaded_changes_nothing(self):
+        whole = await self.whole_limit()
+        self.assertEqual(await self.limit_of_the_answer(), whole)
+
+    def test_never_under_ten_seconds_and_never_more_than_it_was(self):
+        left = settings_wish_look._time_left
+        self.assertEqual((left(180, 180.4), left(180, 30.0), left(5, 4.0), left(180, 0.0)), (10, 150, 5, 180))
+
+
 class TheAiIsNotLoaded(_Base):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()

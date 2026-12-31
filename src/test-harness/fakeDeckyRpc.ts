@@ -72,6 +72,7 @@ export const FRONTEND_RPC_METHODS = [
   "delete_chat_slot",
   "rename_chat_slot",
   "sum_up_chat_slot",
+  "end_setting_offer",
 ] as const;
 
 function intentPacksFixture() {
@@ -247,6 +248,7 @@ function defaultHandlers(): Record<string, RpcHandler> {
     }),
     delete_chat_slot: () => ({ ok: true }),
     /* Behind a finished answer: nothing named, unless a test says otherwise. */
+    end_setting_offer: () => ({ ok: true }),
     sum_up_chat_slot: () => ({ accepted: false, status: "nothing_to_do" }),
     rename_chat_slot: () => ({
       ok: true,

@@ -356,8 +356,10 @@ async def run_ask_ollama(
         return short
     ask_diagnostics["models_after_installed_filter"] = list(models_to_try)
     # A wish about one of bonsAI's own settings gets the offer to change it in place of an answer.
-    if offer := await look_before_the_answer(plugin_inst, token_stream_request_id, url=url, model=models_to_try[0],
-            keep_alive=keep_alive, settings=settings, app_id=app_id, app_name=app_name, limit=request_timeout_seconds):
+    offer, request_timeout_seconds = await look_before_the_answer(plugin_inst, token_stream_request_id, url=url,
+            model=models_to_try[0], keep_alive=keep_alive, settings=settings, app_id=app_id, app_name=app_name,
+            limit=request_timeout_seconds)
+    if offer:
         return {**offer, **ollama_extras}
     # The chat's own summary, when it has outgrown its room, then what the chat has already
     # covered, appended at the END of what the AI is told -- one call, so this file

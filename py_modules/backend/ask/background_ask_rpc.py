@@ -58,7 +58,7 @@ from backend.answer.transparency_service import build_sanitizer_block_snapshot
 from backend.ask.ask_payload import parse_answer_options, parse_ask_payload
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
-from backend.ask.background_request_state import pending_background_state, setting_offer_state
+from backend.ask.background_request_state import pending_background_state
 from backend.ask.game_titles_around import titles_for_ask
 from backend.ask.ollama_service import close_stopped_chat_connection
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, lines_above, summary_mark_of_a_stopped_answer
@@ -68,7 +68,13 @@ from backend.chats import chat_turn_recorder, question_take_back
 from backend.commands.ask_local_commands import detect_local_ask_commands
 from backend.core.failure_words import file_error
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
-from backend.settings.settings_wish_look import plan_a_look, read_setting_offers, stop_settings_wish
+from backend.settings.settings_wish_look import (
+    end_with_an_offer,
+    plan_a_look,
+    read_setting_offers,
+    stop_settings_wish,
+    take_found_offer,
+)
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
@@ -141,6 +147,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             task.cancel()
         self._background_task = None
 
+        offer_ended = take_found_offer(self)  # the screen gives its words back, or lets them go
         rid = self._background_state.get("request_id")
         if rid is not None and self._background_state.get("status") == "pending":
             words = self._cancelled_response_text(rid, "")
@@ -184,20 +191,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                     except Exception as exc:
                         _note_not_saved(self, rid, exc)
     await self._maybe_app_log("ask.abort", "background ask abort requested")
-    return {"ok": True}
-
-
-async def _end_with_an_offer(self, request_id: int, wish: dict) -> None:
-    """Under ``_background_lock``: the look found an offer, so no answer was written. The question leaves its chat
-    again, and the status says what to offer."""
-    before = self._setting_look.before
-    self._chat_slot_by_request.pop(request_id, None)
-    chat_gone = await question_take_back.take_question_back(self, before, request_id)
-    self._clear_partial_stream_snapshot()
-    self._background_state = {
-        **setting_offer_state(self._background_state, wish, before.chat_id, chat_gone),
-        "completed_at": time.time(),
-    }
+    return {"ok": True, **({"offer_ended": offer_ended} if offer_ended else {})}
 
 
 async def run_background_request(
@@ -245,7 +239,7 @@ async def run_background_request(
         if self._background_state.get("status") != "pending":
             return
         if result.get("setting_offer") and not result.get("cancelled"):
-            await _end_with_an_offer(self, request_id, result["setting_offer"])
+            await end_with_an_offer(self, request_id, result["setting_offer"])
             return
         cancelled_rq = bool(result.get("cancelled"))
         rest_missing = result.get("rest_missing")  # the answer broke off; kept like a stopped answer, with why

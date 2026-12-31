@@ -1564,6 +1564,10 @@ class Plugin:
         """Feature: Background Ask poll. Input: none. Output: pending/completed status for UI bridge."""
         return await background_ask_rpc.get_background_game_ai_status(self)
 
+    async def end_setting_offer(self, request_id: Any = None) -> dict:
+        """The card of a found offer is answered or gone: stop saying that the offer waits."""
+        return await settings_wish_look.end_setting_offer(self, request_id)
+
     async def abort_background_game_ai(self):
         """Frontend Stop: unblock in-flight urllib read(s); Ollama may stop once the TCP session closes."""
         # Looked up here, at call time, and handed in: a test that swaps `spawn_ollama_stop_thread`

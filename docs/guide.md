@@ -236,7 +236,7 @@ yes first. You do not need these for everyday use.
 ## The knowledge base
 
 AI models know a little about a lot of games, and often get details wrong. The knowledge base is a
-set of notes from community wikis — bosses, areas, items, enemies — for 38 games so far, plus Deck
+set of notes from community wikis — bosses, areas, items, enemies — for 48 games so far, plus Deck
 tips for common problems. When a question matches a note, the answer uses it and says where it came
 from.
 

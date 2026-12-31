@@ -47,11 +47,11 @@ Tables that a library built earlier lacks (the glossary, load order, the tip's g
 never rewrites an installed library. `CORPUS_SCHEMA_VERSION` is 4 in `knowledge_base_schema.py`. The glossary and
 load-order tables were added without changing it.
 
-**How much it holds** (counted on 2026-12-19):
+**How much it holds** (the source counted on 2026-12-31, the published library on 2026-12-19):
 
-- **The source folder `data/kb/`:** 38 games with notes, 932 notes, 111 aliases, 185 tips in 28 topics, 351 glossary
-  words. A game holds between 11 and 64 notes. Notes by kind: item 289, enemy 258, mechanic 169, boss 103, area 46,
-  versus 29, starting_out 28, callout 6, and one each of quest, dungeon, survival and realism.
+- **The source folder `data/kb/`:** 48 games with notes, 1,177 notes, 148 aliases, 185 tips in 28 topics, 351 glossary
+  words. A game holds between 11 and 64 notes. Notes by kind: item 360, enemy 292, mechanic 236, boss 152, area 50,
+  starting_out 38, versus 29, quest 11, callout 6, and one each of dungeon, survival and realism.
 - **The published library** (public since 2026-12-26, with 0.7.0): version `2026.12.25`, 38 games, 932 notes, 185 tips,
   351 glossary words, 4,034,698 bytes to download and 7,217,152 bytes unpacked, every note and tip with its
   meaning vector. Against the one before (`2026.11.10`): 42 notes added, one taken out, 216 changed. A player gets it
@@ -331,6 +331,10 @@ plugin ships no corpus. `scripts/plugin_zip_corpus_guard.py` (run by `verify-dec
 bundles `corpus.db` or its files.
 
 ## Building, checking and publishing
+
+**Before the next publish:** the library with the ten new games is published only after a plugin version that holds
+`ed09971b9` is public. The new games' spoiler lists live in plugin code. With 0.7.1 and the new library, 1 of 42 answers
+named late Elden Ring bosses openly.
 
 ```bash
 python scripts/kb/build_rag_db.py --seed --out ./build/knowledge-base

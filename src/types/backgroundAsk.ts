@@ -100,6 +100,8 @@ export type BackgroundRequestStatus = {
   setting_offer?: { wish: SettingsWish; chat_id: string; chat_gone: boolean } | null;
   /** Set by the screen itself on the offer Stop or the X took with them (`abort_background_game_ai` hands it back). */
   offer_over?: "stopped" | "thrown";
+  /** Set with it: that Stop had put the words back into the question box itself. */
+  offer_words_back?: boolean;
   request_id: number | null;
   question: string;
   app_id: string;

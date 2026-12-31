@@ -630,9 +630,16 @@ export function useBonsaiAskOrchestration(
       () => undefined,
     );
   };
-  /* The Stop or the X met an offer the screen had not seen yet: it hands it back, to be taken off the screen. */
-  const endTheOfferItMet = (how: "stopped" | "thrown") => (reply?: { offer_ended?: BackgroundRequestStatus }) => {
-    if (reply?.offer_ended) applyBackgroundStatusToUi({ ...reply.offer_ended, offer_over: how });
+  /* The Stop or the X met an offer the screen had not seen yet: it hands it back, to be taken off the screen. The reply
+     belongs to the question that was stopped, which by then need not be the newest. */
+  const endTheOfferItMet = (how: "stopped" | "thrown") => {
+    const stopped = lastAskContextRef.current;
+    return (reply?: { offer_ended?: BackgroundRequestStatus }) => {
+      const ended = reply?.offer_ended;
+      if (!ended) return;
+      if (stopped !== NOTHING_ASKED) stopped.requestId ??= ended.request_id ?? undefined;
+      applyBackgroundStatusToUi({ ...ended, offer_over: how, offer_words_back: stopped.wordsGivenBack });
+    };
   };
   const clearUnifiedInput = useCallback(() => {
     /* Words typed in another chat than the one being answered: the X clears the box and nothing else. Stop, beside it,
@@ -853,6 +860,7 @@ export function useBonsaiAskOrchestration(
       /* The line about a setting, with its "Undo", stands until the next question: this is it. */
       setSettingLine(null);
       if (mustWait) {
+        offerIsOver(waiting); // its card gives way: the words go into the box
         holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
         emptyTheBox(waiting);
         return;
@@ -963,6 +971,7 @@ export function useBonsaiAskOrchestration(
         setExpandedTurnKey(expandedTurnKey);
         setAskThreadDisplayQuestion(askThreadDisplayQuestion);
         setOllamaResponse(ollamaResponse);
+        setLastExchange(lastExchange); // its rating row: the X and a change of chat had taken it
         setAskStopped(askStopped);
         setOllamaContext(ollamaContext);
         setStrategyGuideBranches(strategyGuideBranches);
@@ -1110,6 +1119,8 @@ export function useBonsaiAskOrchestration(
               : {}),
           },
         ]);
+
+        thisAsk.requestId = data.request_id ?? undefined;
 
         /* Stopped before the back end had it: that stop met nothing, so it goes out again, before anything reads how far
            the answer is. */

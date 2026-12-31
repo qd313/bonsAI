@@ -114,6 +114,8 @@ export type LastAskContext = {
   slotId: string | null;
   /** Stop or X was pressed for it. */
   stopped?: boolean;
+  /** The back end's number for it, once it has taken the question. */
+  requestId?: number;
   /** Stop put its words back into the box. */
   wordsGivenBack?: boolean;
   /** Puts back what the press blanked of the answer on screen, for an offer that comes instead of a new one. */

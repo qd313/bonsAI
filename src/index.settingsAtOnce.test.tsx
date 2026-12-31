@@ -313,6 +313,75 @@ it("the panel closed and opened while it looks: the older answer has its choice 
   expect(document.body.textContent).toContain("At the START gate");
 }, 20000);
 
+/* A chat whose answer has its rating row and choices, a second chat, and a back end that keeps a found offer until
+   it is ended. */
+async function panelWithAnAnswer() {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const branches = { question: "Where are you?", options: [{ id: "a", label: "At the START gate" }, { id: "b", label: "At the END gate" }] };
+  const older = [{ id: "q", role: "user", text: "how do i beat the boss" }, { id: "a", role: "assistant", text: "In the cave.", ask_mode: "strategy", strategy_guide_branches: branches }];
+  const one = { id: "one", label: "Boss", created_at: 1, updated_at: 2, turn_count: 2 };
+  const two = { id: "two", label: "Other", created_at: 1, updated_at: 1, turn_count: 2 };
+  const is = { asked: false, found: false, over: false };
+  setRpcHandler("list_chat_slots", () => ({ slots: [one, two] }));
+  setRpcHandler("get_chat_slot", (id) => ({
+    ok: true,
+    slot: id === "two"
+      ? { ...two, turns: [{ id: "x", role: "user", text: "other question" }, { id: "y", role: "assistant", text: "Other answer." }] }
+      : { ...one, turns: is.asked && !is.found ? [...older, { id: "w", role: "user", text: words, request_id: 1 }] : older },
+  }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("At the START gate"));
+  await wait(300);
+  const status = () => {
+    if (!is.asked || is.over) return idleBackgroundStatusFixture();
+    const base = { ...idleBackgroundStatusFixture(), request_id: 1, question: words, chat_slot_id: "one" };
+    return is.found
+      ? { ...base, status: "setting_offer" as const, setting_offer: { wish: { kind: "change" as const, setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false } }
+      : { ...base, status: "pending" as const };
+  };
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", status);
+  setRpcHandler("abort_background_game_ai", () => {
+    const found = status();
+    if (found.status !== "setting_offer") return { ok: true };
+    is.over = true;
+    return { ok: true, offer_ended: found };
+  });
+  const older_answer = () => [
+    document.querySelectorAll('[aria-label="Mark reply helpful"]').length > 0,
+    document.body.textContent!.includes("At the START gate"),
+    document.body.textContent!.includes("In the cave."),
+  ];
+  return { panel, words, is, older_answer };
+}
+
+it("the X on a found offer leaves the older answer its rating row and choices", async () => {
+  const { panel, words, is, older_answer } = await panelWithAnAnswer();
+  await panel.ask(words);
+  is.found = true;
+  fireEvent.change(panel.box(), { target: { value: "abc" } });
+  await wait(20);
+  await act(async () => void fireEvent.click(document.querySelector<HTMLElement>('[aria-label*="lear" i]')!));
+  await wait(1500);
+  expect(older_answer()).toEqual([true, true, true]);
+}, 25000);
+
+it("to another chat and back while it looks: the older answer keeps its rating row and choices with the offer", async () => {
+  const { panel, words, is, older_answer } = await panelWithAnAnswer();
+  await panel.ask(words);
+  const { getChatTitleState } = await import("./features/chats/title/chatTitleStore");
+  await act(async () => void getChatTitleState().actions!.next());
+  await wait(500);
+  expect(document.body.textContent).toContain("Other answer.");
+  await act(async () => void getChatTitleState().actions!.previous());
+  await wait(500);
+  is.found = true;
+  await waitFor(() => expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")).not.toBeNull(), { timeout: 8000 });
+  await wait(600);
+  expect(older_answer()).toEqual([true, true, true]);
+}, 25000);
+
 it("stepping to the new-chat spot while it looks: the words go into the box, and no card stands there", async () => {
   const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
   const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };

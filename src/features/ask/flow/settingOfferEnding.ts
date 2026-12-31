@@ -16,11 +16,16 @@
  * words go back into the box, as for every question not sent (heldLogQuestion.ts, questionBox.ts). Nothing typed is
  * written over, and a card that already waits stays. After the X they go nowhere.
  *
+ * An offer of an older question, when a newer one has begun, writes nothing on screen. A late status check says nothing
+ * at all. The reply to that question's Stop or X keeps only a Stop's words, in the box, unless they are there already
+ * or are the very words just asked again.
+ *
  * The press remembered what was on screen (`putBack` on the last ask): the rows, the choice buttons and the rest come
  * back as they were. A screen rebuilt meanwhile reads the chat again instead, as a panel opening does. The list of steps is the game's, and
- * comes back on screen and on disk either way.
+ * comes back on disk, and on screen while the running game is the one it belongs to.
  */
 import type { MutableRefObject } from "react";
+import { Router } from "@decky/ui";
 
 import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import type { StrategyChecklistState } from "../../../types/bonsaiUi";
@@ -53,7 +58,7 @@ export type SettingOfferParts = {
   stopRequestedRef: MutableRefObject<boolean>;
   pendingArchiveTurnRef: MutableRefObject<unknown>;
   pendingThreadQuestionDisplayRef: MutableRefObject<string | null>;
-  lastAskContextRef: MutableRefObject<{ slotId: string | null; putBack?: () => void; wordsGivenBack?: boolean }>;
+  lastAskContextRef: MutableRefObject<{ slotId: string | null; rawQuestion: string; requestId?: number; putBack?: () => void; wordsGivenBack?: boolean }>;
   setStrategyChecklist: (next: StrategyChecklistState) => void;
   strategyChecklistRef: MutableRefObject<StrategyChecklistState | null>;
 };
@@ -65,23 +70,36 @@ export type SettingOfferParts = {
 export function endWithSettingOffer(status: BackgroundRequestStatus, parts: SettingOfferParts): void {
   const { args } = parts;
   const offer = status.setting_offer;
-  if (!offer) return;
+  const requestId = status.request_id;
+  if (!offer || typeof requestId !== "number") return;
+  const last = parts.lastAskContextRef.current;
+  const words = (status.question ?? "").trim();
+  /* A newer question has begun (a question has words; before one there is none). */
+  if (last.rawQuestion && last.requestId !== requestId) {
+    if (!status.offer_over || !offerComes(requestId)) return;
+    if (status.save_error) toastFailure("The chat could not be saved", status.save_error, 6000);
+    if (status.offer_over === "stopped" && !status.offer_words_back && words && words !== last.rawQuestion) {
+      giveBackLogQuestion({ question: words, picture: null });
+    }
+    return;
+  }
   const stopped = status.offer_over === "stopped" || parts.stopRequestedRef.current;
   parts.stopRequestedRef.current = false;
   receiveAnswerWait(undefined);
   parts.setIsAsking(false);
   parts.setIsForeignPendingAsk(false);
   args.onGeneratingSlotChange?.(null);
-  const requestId = status.request_id;
-  if (typeof requestId !== "number" || !offerComes(requestId)) return;
+  if (!offerComes(requestId)) return;
   if (status.save_error) toastFailure("The chat could not be saved", status.save_error, 6000);
   const asked = askedHere(requestId);
-  const last = parts.lastAskContextRef.current;
   /* The list a Strategy question cleared at the press. One ticked or drawn since is left alone. */
-  if (asked?.checklist && !parts.strategyChecklistRef.current) {
-    parts.setStrategyChecklist(asked.checklist);
-    parts.strategyChecklistRef.current = asked.checklist;
-    scheduleStrategyChecklistSessionSave(asked.checklist);
+  const list = asked?.checklist;
+  if (list && !parts.strategyChecklistRef.current) {
+    scheduleStrategyChecklistSessionSave(list); // under its own game
+    if ((Router.MainRunningApp?.appid?.toString() ?? "") === (list.appId ?? "")) {
+      parts.setStrategyChecklist(list);
+      parts.strategyChecklistRef.current = list;
+    }
   }
 
   const active = args.activeSlotIdRef?.current ?? null;
@@ -107,7 +125,6 @@ export function endWithSettingOffer(status: BackgroundRequestStatus, parts: Sett
       else args.onChatReopen?.(offer.chat_id);
     }
   }
-  const words = (status.question ?? "").trim();
   if (status.offer_over === "thrown" || !words) return;
   if (stopped) {
     if (!last.wordsGivenBack) giveBackLogQuestion({ question: words, picture: null });

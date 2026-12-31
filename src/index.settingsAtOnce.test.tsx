@@ -5,7 +5,7 @@
  *          what was there, and nothing goes to the AI or into a chat. The same with no AI address and with ten chats
  *          saved and none open. A sentence about a game is asked as always, and takes the line away. "Where is ..." brings
  *          the card, which opens the setting's own tab, or sends the words to the AI after all. And everyday words that
- *          only the AI understands: its answer comes as always, then the offer stands under it, and "Change it" changes the
+ *          only the AI understands: the offer stands under them in place of an answer, and "Change it" changes the
  *          setting.
  * Used for: `npx vitest run src/index.settingsAtOnce.test.tsx`.
  * Solves: Every piece has its own test, and none says that index.tsx, the settings and the Ask code meet.
@@ -45,6 +45,8 @@ async function openPanel(address = "192.168.1.9:11434") {
   setRpcHandler("get_background_game_ai_status", () => idleBackgroundStatusFixture());
   setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 1 }));
   vi.resetModules();
+  /* The panel is open: its question box is on screen, as on a Deck. */
+  vi.mocked((await import("@decky/api")).useQuickAccessVisible).mockReturnValue(true);
   const plugin = (await import("./index")).default as { content?: unknown };
   const { container } = render(plugin.content as ReactElement);
   await waitFor(() => expect(container.querySelector('[aria-label="Ask"]')).toBeTruthy(), { timeout: 4000 });
@@ -146,39 +148,196 @@ it("where a setting is: the card opens its tab and section, or the AI gets the q
   expect(document.querySelector('[data-bonsai-fold-section="voiceinput"]')?.textContent).toContain("Speech model");
 });
 
-it("everyday words: the answer comes as always, then the offer under it, and one press changes the setting", async () => {
+it("everyday words: the offer stands in place of an answer, and one press changes the setting", async () => {
   const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
-  const answer = "Check the TV's own settings.";
   const panel = await openPanel();
   let asked = false;
-  const slot = { id: "one", label: "TV", created_at: 1, updated_at: 1, turn_count: 2 };
+  let madeAndGone = false;
+  const slot = { id: "one", label: words, created_at: 1, updated_at: 1, turn_count: 0 };
   setRpcHandler("create_chat_slot", () => ({ ok: true, slot: { ...slot, turns: [] } }));
-  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
-  setRpcHandler("get_chat_slot", () => ({
-    ok: true,
-    slot: { ...slot, turns: asked ? [{ id: "q", role: "user", text: words }, { id: "a", role: "assistant", text: answer, request_id: 1 }] : [] },
-  }));
+  setRpcHandler("list_chat_slots", () => ({ slots: madeAndGone ? [] : [slot] }));
+  setRpcHandler("get_chat_slot", () => ({ ok: true, slot: { ...slot, turns: [] } }));
   setRpcHandler("start_background_game_ai", () => ((asked = true), { accepted: true, status: "pending", request_id: 1 }));
-  setRpcHandler("get_background_game_ai_status", () => ({
-    ...idleBackgroundStatusFixture(),
-    ...(asked ? { status: "completed", success: true, request_id: 1, question: words, response: answer, model: "gemma4:e2b", chat_slot_id: "one" } : {}),
-  }));
-  setRpcHandler("check_settings_wish", () => ({ wish: { kind: "change", setting: "textSize", value: "Large" } }));
-  await panel.ask(words);
-  await waitFor(() => expect(panel.line()).toBe("Change Text size to Large?"), { timeout: 8000 });
-  expect(document.body.textContent).toContain(answer);
-  expect(panel.bubble()).toBeNull();
-  expect(calls("save_settings").filter((c) => "chat_text_size" in (c.args[0] as object))).toEqual([]);
-  await wait(600);
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!asked) return idleBackgroundStatusFixture();
+    madeAndGone = true;
+    return {
+      ...idleBackgroundStatusFixture(), status: "setting_offer", request_id: 1, question: words, chat_slot_id: null,
+      setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: true },
+    };
+  });
+  const card = () => document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")?.textContent ?? null;
   const press = (label: string) =>
-    act(async () => void fireEvent.click(Array.from(document.querySelectorAll<HTMLElement>(".bonsai-setting-line .bonsai-note-card__btn")).find((b) => b.textContent === label)!));
+    act(async () => void fireEvent.click(Array.from(document.querySelectorAll<HTMLElement>(".bonsai-chat-end-card .bonsai-note-card__btn")).find((b) => b.textContent === label)!));
+  await panel.ask(words);
+  await waitFor(() => expect(card()).toBe("Change Text size to Large?"), { timeout: 8000 });
+  expect((calls("start_background_game_ai")[0].args[0] as { setting_offers: Record<string, string[]> }).setting_offers.textSize).toContain("large");
+  expect(panel.bubble()).toBe(words);
+  expect(calls("save_settings").filter((c) => "chat_text_size" in (c.args[0] as object))).toEqual([]);
   await press("Change it");
+  await wait(900);
   expect(panel.line()).toBe("Text size is now Large.");
+  expect(card()).toBeNull();
   await waitFor(() => expect(disk.chat_text_size).toBe("large"));
-  await wait(200);
-  await press("Undo");
+  await act(async () => void fireEvent.click(panel.undo()!));
   await waitFor(() => expect(disk.chat_text_size).toBe("normal"), { timeout: 3000 });
   expect(panel.line()).toBe("Text size is Normal again.");
+  expect(calls("start_background_game_ai")).toHaveLength(1);
+}, 20000);
+
+it("an offer in a chat that has answers leaves the older answer on screen", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const slot = { id: "one", label: "TV", created_at: 1, updated_at: 1, turn_count: 2 };
+  const turns = [{ id: "q", role: "user", text: "where is the boss" }, { id: "a", role: "assistant", text: "In the cave." }];
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  setRpcHandler("get_chat_slot", () => ({ ok: true, slot: { ...slot, turns } }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("In the cave."));
+  let asked = false;
+  setRpcHandler("start_background_game_ai", () => ((asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () =>
+    asked
+      ? {
+          ...idleBackgroundStatusFixture(), status: "setting_offer", request_id: 1, question: words, chat_slot_id: "one",
+          setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false },
+        }
+      : idleBackgroundStatusFixture(),
+  );
+  await panel.ask(words);
+  await waitFor(() => expect(panel.bubble()).toBe(words), { timeout: 8000 });
+  await wait(600);
+  expect(calls("create_chat_slot")).toEqual([]);
+  expect(document.body.textContent).toContain("In the cave.");
+  expect(document.body.textContent).toContain("Change Text size to Large?");
+  expect(document.querySelectorAll('[aria-label="Mark reply helpful"]').length).toBeGreaterThan(0);
+}, 20000);
+
+it.each([
+  ["the new-chat spot, a step before the newest chat", "spot"],
+  ["the + beside the chat's name", "plus"],
+])("asked from %s: the card stands there after the chat made for the words is gone again", async (_where, how) => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const kept = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const fresh = { id: "made", label: words, created_at: 2, updated_at: 2, turn_count: 0 };
+  const turns = [{ id: "q", role: "user", text: "where is the boss" }, { id: "a", role: "assistant", text: "In the cave." }];
+  const is = { made: false, asked: false, gone: false };
+  setRpcHandler("list_chat_slots", () => ({ slots: is.made && !is.gone ? [fresh, kept] : [kept] }));
+  setRpcHandler("get_chat_slot", (id) => ({ ok: true, slot: id === "made" ? { ...fresh, turns: [] } : { ...kept, turns } }));
+  setRpcHandler("create_chat_slot", () => ((is.made = true), { ok: true, slot: { ...fresh, turns: [] } }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("In the cave."));
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!is.asked) return idleBackgroundStatusFixture();
+    is.gone = true;
+    return {
+      ...idleBackgroundStatusFixture(), status: "setting_offer", request_id: 1, question: words, chat_slot_id: null,
+      setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "made", chat_gone: true },
+    };
+  });
+  const { getChatTitleState } = await import("./features/chats/title/chatTitleStore");
+  const { getChatRowActions } = await import("./features/chats/title/chatRowActions");
+  await act(async () => void (how === "spot" ? getChatTitleState().actions!.previous() : getChatRowActions()!.newChat()));
+  await wait(200);
+  await panel.ask(words);
+  await waitFor(() => expect((calls("start_background_game_ai")[0]?.args[0] as { chat_slot_id?: string }).chat_slot_id).toBe("made"));
+  await wait(1500);
+  expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")?.textContent).toBe("Change Text size to Large?");
+  expect(panel.bubble()).toBe(words);
+  expect(panel.box().value).toBe("");
+  expect(document.body.textContent).not.toContain("In the cave.");
+}, 20000);
+
+it("an offer leaves the older answer's choice buttons as they were", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const branches = { question: "Where are you?", options: [{ id: "a", label: "At the START gate" }, { id: "b", label: "At the END gate" }] };
+  const turns = [{ id: "q", role: "user", text: "how do i beat the boss" }, { id: "a", role: "assistant", text: "In the cave.", ask_mode: "strategy", strategy_guide_branches: branches }];
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  setRpcHandler("get_chat_slot", () => ({ ok: true, slot: { ...slot, turns } }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("At the START gate"));
+  let asked = false;
+  setRpcHandler("start_background_game_ai", () => ((asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () =>
+    asked
+      ? {
+          ...idleBackgroundStatusFixture(), status: "setting_offer", request_id: 1, question: words, chat_slot_id: "one",
+          setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false },
+        }
+      : idleBackgroundStatusFixture(),
+  );
+  await panel.ask(words);
+  await waitFor(() => expect(panel.bubble()).toBe(words), { timeout: 8000 });
+  await wait(600);
+  expect(document.body.textContent).toContain("Where are you?");
+  expect(document.body.textContent).toContain("At the START gate");
+  expect(document.body.textContent).toContain("In the cave.");
+}, 20000);
+
+it("the panel closed and opened while it looks: the older answer has its choice buttons again with the offer", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const branches = { question: "Where are you?", options: [{ id: "a", label: "At the START gate" }, { id: "b", label: "At the END gate" }] };
+  const older = [{ id: "q", role: "user", text: "how do i beat the boss" }, { id: "a", role: "assistant", text: "In the cave.", ask_mode: "strategy", strategy_guide_branches: branches }];
+  const is = { asked: false, found: false };
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  /* As the back end has it: the question stands in the chat while it is looked at, and is taken out with the offer. */
+  setRpcHandler("get_chat_slot", () => ({
+    ok: true,
+    slot: { ...slot, turns: is.asked && !is.found ? [...older, { id: "w", role: "user", text: words, request_id: 1 }] : older },
+  }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("At the START gate"));
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!is.asked) return idleBackgroundStatusFixture();
+    const base = { ...idleBackgroundStatusFixture(), request_id: 1, question: words, chat_slot_id: "one" };
+    return is.found
+      ? { ...base, status: "setting_offer", setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false } }
+      : { ...base, status: "pending" };
+  });
+  await panel.ask(words);
+  cleanup();
+  const plugin = (await import("./index")).default as { content?: unknown };
+  render(plugin.content as ReactElement);
+  await wait(600);
+  is.found = true;
+  await waitFor(() => expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")).not.toBeNull(), { timeout: 8000 });
+  await wait(600);
+  expect(document.body.textContent).toContain("In the cave.");
+  expect(document.body.textContent).toContain("At the START gate");
+}, 20000);
+
+it("stepping to the new-chat spot while it looks: the words go into the box, and no card stands there", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const turns = [{ id: "q", role: "user", text: "where is the boss" }, { id: "a", role: "assistant", text: "In the cave." }];
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  setRpcHandler("get_chat_slot", () => ({ ok: true, slot: { ...slot, turns } }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("In the cave."));
+  const is = { asked: false, found: false };
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!is.asked) return idleBackgroundStatusFixture();
+    const base = { ...idleBackgroundStatusFixture(), request_id: 1, question: words, chat_slot_id: "one" };
+    return is.found
+      ? { ...base, status: "setting_offer", setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false } }
+      : { ...base, status: "pending" };
+  });
+  const { getChatTitleState } = await import("./features/chats/title/chatTitleStore");
+  await panel.ask(words);
+  await act(async () => void getChatTitleState().actions!.previous());
+  await wait(200);
+  is.found = true;
+  await waitFor(() => expect(panel.box().value).toBe(words), { timeout: 8000 });
+  expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")).toBeNull();
 }, 20000);
 
 it("says so when the setting stands there already, and changes nothing", async () => {

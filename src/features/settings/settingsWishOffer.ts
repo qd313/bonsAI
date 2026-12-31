@@ -4,7 +4,8 @@
  * Purpose: The AI only names a setting and a value, or "where is" a setting. This checks that against bonsAI's own list
  * and against where the setting stands now, and gives the offer: one change, the way to one setting, or nothing.
  *
- * Used for: useSettingsOffer.ts, on every draw, so an offer goes away by itself once the setting is already so.
+ * Used for: settingsWish.ts, which asks before a question is sent what would be offered for every value,
+ * useSettingWayCard.tsx for the offer that came back, and bonsaiReplyReadyToast.ts for its words.
  *
  * Solves: The AI takes some sentences about a game for a wish, and may name anything. A change is offered only for a
  * setting that may be changed by asking, to a value it has and does not have yet, and never one that shows more
@@ -18,11 +19,10 @@
  * order does (askSettingsMatch.ts). The Kids lock forbids downloads, permissions and which AI may be used; the AI has
  * no name for any of those (settings_wish.py), so nothing extra is held back under it.
  */
-import { ASK_SETTINGS, type AskSettingValue } from "./askSettingsList";
+import type { SettingsWish } from "../../types/backgroundAsk";
+import { ASK_SETTINGS, type AskSettingEntry, type AskSettingValue } from "./askSettingsList";
 import type { AskSettingsNow, AskSettingsResult } from "./askSettingsMatch";
-
-/** What the back end says the AI named (settings_wish.py). */
-export type SettingsWish = { kind: "change" | "where"; setting: string; value?: string };
+import { changeQuestion, settingWayWords } from "./settingWayWords";
 
 /** How much each tier hides. */
 const HIDES: Record<string, number> = { open: 0, default: 1, strict: 2 };
@@ -35,6 +35,14 @@ function tierOffer(to: string, now: AskSettingsNow): AskSettingsResult | null {
   return HIDES[to] > HIDES[now.spoilerTier] ? change("spoilerTier", now.spoilerTier, to) : null;
 }
 
+/* The value the AI named, or undefined when the setting has none such. */
+function namedValue(entry: AskSettingEntry, value: string | undefined): AskSettingValue | undefined {
+  const said = (value ?? "").trim().toLowerCase();
+  /* The drop-down calls English "Always English"; the AI may say either. */
+  const words = entry.id === "answerLanguage" && said === "english" ? "always english" : said;
+  return entry.values?.find((v) => v.words.toLowerCase() === words)?.value;
+}
+
 export function offerFromWish(wish: SettingsWish | null | undefined, now: AskSettingsNow): AskSettingsResult | null {
   const entry = wish && ASK_SETTINGS.find((s) => s.id === wish.setting);
   if (!entry) return null;
@@ -43,13 +51,24 @@ export function offerFromWish(wish: SettingsWish | null | undefined, now: AskSet
   if (wish.kind !== "change") return null;
   if (entry.may === "show") return wayThere;
 
-  const said = (wish.value ?? "").trim().toLowerCase();
-  /* The drop-down calls English "Always English"; the AI may say either. */
-  const words = entry.id === "answerLanguage" && said === "english" ? "always english" : said;
-  const to = entry.values.find((v) => v.words.toLowerCase() === words)?.value;
+  const to = namedValue(entry, wish.value);
   if (to === undefined) return null;
   if (entry.id === "spoilerTier") return tierOffer(to as string, now);
   if (entry.id === "hideSpoilers" && to === false) return null;
   const from = now[entry.field as keyof AskSettingsNow];
   return from === to ? null : change(entry.id, from, to);
+}
+
+/*
+ * The offer in one sentence, for a pop-up. With the settings to read it is what the card will say, or null when
+ * nothing would be offered any more. With none (the panel is closed) it is what was named.
+ */
+export function offerSentence(wish: SettingsWish, now: AskSettingsNow | null): string | null {
+  const entry = ASK_SETTINGS.find((s) => s.id === wish.setting);
+  const to = entry && wish.kind === "change" && entry.may === "change" ? namedValue(entry, wish.value) : undefined;
+  const offer = now ? offerFromWish(wish, now) : null;
+  if (now && !offer) return null;
+  if (offer?.kind === "change") return changeQuestion(offer.setting, offer.to);
+  if (!offer && entry && to !== undefined) return changeQuestion(entry.id, to);
+  return entry ? settingWayWords(entry.id) : null;
 }

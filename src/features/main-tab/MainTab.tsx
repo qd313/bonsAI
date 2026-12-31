@@ -80,7 +80,6 @@ import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import { useDidItWork } from "../strategy/useDidItWork";
 import { settingsAsk } from "../settings/askSettingsAnswer";
 import { useSettingLineCard } from "../settings/useSettingLineCard";
-import { useSettingOfferRow } from "../settings/useSettingOfferRow";
 import { useSettingWayCard } from "../settings/useSettingWayCard";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
 
@@ -391,9 +390,10 @@ export function MainTab(props: MainTabProps) {
     rate: props.onReplyFeedback,
   });
 
-  /* Words about a setting: the card that shows the way, and the line that says what became of them. The new-chat spot and a chat not saved yet are one place: an empty chat. */
-  const settingWayCard = useSettingWayCard(onAskOllama);
+  /* Words about a setting: the card that shows the way or offers the change, and the line that says what became of
+     them. The new-chat spot and a chat not saved yet are one place: an empty chat. */
   const chatOnScreen = atNewChatSpot ? null : props.activeChatSlotId ?? null;
+  const settingWayCard = useSettingWayCard(onAskOllama, chatOnScreen, atNewChatSpot);
   const settingLine = useSettingLineCard(chatOnScreen, howItWent.whichStep !== null);
 
   /* "Look up the folder of <game>?", after an answer about a game's Proton data. */
@@ -401,14 +401,6 @@ export function MainTab(props: MainTabProps) {
     howItWent.turns,
     props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? settingWayCard ?? settingLine ?? howItWent.whichStep),
   );
-
-  /* "Change Text size to Large?", under the newest answer, once it is saved with the chat. It gives way to all else that
-     asks the person something. */
-  const settingOffer = useSettingOfferRow({
-    chat: chatOnScreen,
-    newestTurn: props.isAsking || props.askThreadDisplayQuestion?.trim() ? null : protonFolder.turns[protonFolder.turns.length - 1]?.id ?? null,
-    givesWay: Boolean(howItWent.pair ?? howItWent.whichStep ?? mic.card ?? logQuestionCard ?? settingWayCard ?? settingLine ?? protonFolder.card),
-  });
 
   const gameRunning = gameIsRunning(props.ollamaContext);
   /* The game's name in the question box is a button while it has achievements still to win. */
@@ -432,7 +424,6 @@ export function MainTab(props: MainTabProps) {
             askThreadCollapsed={protonFolder.turns}
             showEmptySlotPreview={atNewChatSpot}
             chatSumUp={chatSumUp}
-            underAnswerRows={(turnKey) => [settingOffer(turnKey)]}
             chatEndCards={{
               heldQuestion: mic.card ?? logQuestionCard ?? settingWayCard,
               setting: settingLine,

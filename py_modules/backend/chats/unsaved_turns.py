@@ -54,6 +54,11 @@ async def write_in_order(plugin, chat_id: str, write: Write) -> Any:
         return result
 
 
+def holds(plugin, chat_id: str) -> bool:
+    """Whether something said in this chat is still waiting to be written into it."""
+    return bool(_held(plugin).get(chat_id))
+
+
 def has_new_chat(plugin) -> bool:
     return bool(_held(plugin).get(""))
 

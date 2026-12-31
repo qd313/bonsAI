@@ -64,6 +64,10 @@ class AnswerWait:
         self.ordinary = True  # False once this wait is not like the next one
         self.watched = False  # True once the model for this question is known
         self.guess: Optional[asyncio.Task] = None
+        # What the look before the answer took of this wait (settings_wish_look.py): its own time, and the load it
+        # did when it woke the model. Filed, the wait then says what it would have said with nobody looking.
+        self.look_ms = 0
+        self.look_load_ms: Optional[int] = None
 
     def elapsed_ms(self) -> int:
         return int((time.monotonic() - self.started) * 1000)
@@ -161,10 +165,11 @@ class ModelCall:
         wait = self.wait
         if not (self.finished and wait is not None and wait.ordinary and wait.first_ms is not None):
             return
-        loaded = self.load_ms < AWAKE_LOAD_MS if self.load_ms is not None else self.loaded_at_start is True
+        load_ms = self.load_ms if wait.look_load_ms is None else wait.look_load_ms
+        loaded = load_ms < AWAKE_LOAD_MS if load_ms is not None else self.loaded_at_start is True
         add_wait(
             _folder(), model=self.model, base=self.base, game=wait.game, loaded=loaded,
-            kind=self.asked_kind, first_ms=wait.first_ms, load_ms=self.load_ms, read_ms=self.read_ms,
+            kind=self.asked_kind, first_ms=wait.first_ms - wait.look_ms, load_ms=load_ms, read_ms=self.read_ms,
         )
 
 
@@ -197,8 +202,9 @@ async def _follow_the_load(call: ModelCall) -> None:
     if wait.first_ms is not None:
         return
     wait.stage = "reading" if loaded else "waking"
-    if wait.ordinary:
-        wait.expected_ms = usual_first_ms(_folder(), call.model, call.base, wait.game, loaded is True)
+    if wait.ordinary:  # a model the look has just woken makes this the wait of a cold one
+        warm = loaded is True and wait.look_load_ms is None
+        wait.expected_ms = usual_first_ms(_folder(), call.model, call.base, wait.game, warm)
     usual = usual_load_ms(_folder(), call.model, call.base, wait.game)
     while wait.stage == "waking" and wait.first_ms is None:
         await asyncio.sleep(POLL_SECONDS)

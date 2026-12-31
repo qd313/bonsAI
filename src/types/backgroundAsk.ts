@@ -87,8 +87,19 @@ export type AnswerWaitStatus = {
   first_ever?: boolean;
 };
 
+/** What the small AI named of bonsAI's settings (settings_wish.py): a change, or "where is" one. */
+export type SettingsWish = { kind: "change" | "where"; setting: string; value?: string };
+
 export type BackgroundRequestStatus = {
-  status: "idle" | "pending" | "completed" | "failed" | "cancelled";
+  status: "idle" | "pending" | "completed" | "failed" | "cancelled" | "setting_offer";
+  /**
+   * For "setting_offer": the words asked to change one of bonsAI's settings, so no answer was written. `wish` is
+   * what the small AI named, `chat_id` the chat it was asked in, and `chat_gone` true when that chat was made only
+   * for this question and has been deleted again (settingOfferEnding.ts).
+   */
+  setting_offer?: { wish: SettingsWish; chat_id: string; chat_gone: boolean } | null;
+  /** Set by the screen itself on the offer Stop or the X took with them (`abort_background_game_ai` hands it back). */
+  offer_over?: "stopped" | "thrown";
   request_id: number | null;
   question: string;
   app_id: string;

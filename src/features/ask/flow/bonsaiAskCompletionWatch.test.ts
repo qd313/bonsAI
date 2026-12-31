@@ -196,6 +196,19 @@ describe("bonsaiAskCompletionWatch", () => {
     expect(popUps()).toEqual([]);
   });
 
+  it("tells of an offer found in place of an answer, and stops watching", async () => {
+    let polls = 0;
+    const wish = { kind: "change" as const, setting: "textSize", value: "Large" };
+    setRpcHandler("get_background_game_ai_status", () => {
+      polls += 1;
+      return ended({ status: "setting_offer", request_id: 12, setting_offer: { wish, chat_id: "chat-1", chat_gone: false } });
+    });
+    await watchOnce();
+    await vi.runOnlyPendingTimersAsync();
+    expect(popUps().map(([title]) => title)).toEqual(["Change Text size to Large?"]);
+    expect(polls).toBe(1);
+  });
+
   it("stopAskCompletionWatch invalidates in-flight polls", async () => {
     let polls = 0;
     setRpcHandler("get_background_game_ai_status", () => {

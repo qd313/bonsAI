@@ -25,9 +25,9 @@ const WATCHED_SLACK_PX = 48;
 
 /**
  * When a new line brings the page along: `watched`, only while the end of the chat is being looked at; `always`, from
- * anywhere, for a line that answers a press; `never`, for one that comes by itself while somebody may be reading.
+ * anywhere, for a line that answers a press.
  */
-export type ComesUp = "watched" | "always" | "never";
+export type ComesUp = "watched" | "always";
 
 /* One pass. Each one asks again, so a finger or the D-pad that has moved away since the last one is left alone. */
 function liftWhenWatched(line: HTMLElement, comesUp: ComesUp): void {
@@ -55,7 +55,6 @@ export function useComesUpAboveDock(coming: unknown, comesUp: ComesUp = "watched
   );
   /* A frame later, then as the page settles. */
   useEffect(() => {
-    if (comesUp === "never") return undefined;
     const pass = () => lineRef.current && liftWhenWatched(lineRef.current, comesUp);
     const frame = requestAnimationFrame(pass);
     const timers = SETTLE_PASS_DELAYS_MS.map((ms) => window.setTimeout(pass, ms));

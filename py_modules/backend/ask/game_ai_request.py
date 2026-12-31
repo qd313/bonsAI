@@ -766,6 +766,8 @@ async def run_game_ai_request(
             names_to_cover=spoiler_protected_names_for_turn,
             roleplay_meta=rp_meta,  # one character a question: never picked a second time below
         )
+        if ollama_result.get("setting_offer"):  # an offer in place of an answer: nothing to clean, cover or keep
+            return ollama_result
         elapsed = round(time.time() - start, 1)
         base_response_text = str(ollama_result.get("response", "") or "No response text.")
         response_text = base_response_text

@@ -2,15 +2,15 @@
  * Title: Where one of bonsAI's settings is, in one sentence
  *
  * Purpose: "Answer language is on the Settings tab, under About.", from Search's index of settings, with the row it
- * leads to.
+ * leads to. And "Change Text size to Large?", the other sentence a card about a setting says.
  *
- * Used for: useSettingWayCard.tsx and useSettingOfferRow.tsx (the words), goToSetting.ts (the row).
+ * Used for: useSettingWayCard.tsx (the words), goToSetting.ts (the row), bonsaiReplyReadyToast.ts (an offer's words).
  *
  * Does not: Go there, or say that anybody asked where it is.
  */
 import { setupButtonNameNow } from "../ai-connection/deckAiState";
 import { BONSAI_SETTINGS_INDEX, bonsaiSectionTitle, type BonsaiSettingEntry } from "../search-tab/bonsaiSettingsIndex";
-import { askSetting } from "./askSettingsList";
+import { askSetting, askSettingValueWords, type AskSettingValue } from "./askSettingsList";
 
 /* The names on the screen that stand for more than one thing. */
 const SEVERAL = /^(?:Suggestion chips|Spoilers|Characters|Permissions|Screenshots and game logs|Internet downloads|AI models)$/;
@@ -30,3 +30,7 @@ export function settingWayWords(setting: string): string | null {
   const tab = entry.tab === "settings" ? "Settings tab" : "AI tab";
   return `${what} ${SEVERAL.test(what) ? "are" : "is"} on the ${tab}${what === section ? "" : `, under ${section}`}.`;
 }
+
+/** The title of the card that offers a change. */
+export const changeQuestion = (setting: string, to: AskSettingValue): string =>
+  `Change ${askSetting(setting).name} to ${askSettingValueWords(setting, to)}?`;

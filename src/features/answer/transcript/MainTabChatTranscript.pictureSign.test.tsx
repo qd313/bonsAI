@@ -170,7 +170,6 @@ describe("the picture sign on the question on its way", () => {
       fromBox: true,
       button: false,
       pictures: Array.from({ length: pictures }, (_, i) => ref(`live-${i}.jpg`)),
-      pcIp: "",
     });
 
   const live = (words: string, more: Record<string, unknown> = {}) =>

@@ -3,7 +3,8 @@
  *
  * Purpose: When a question finishes being answered while the player is not looking at the part of
  * the screen that would show it, this file is what puts up a small notification (a "toast") saying
- * the reply is ready, or what happened to it if it broke off. It also notifies if checking in on the
+ * the reply is ready, or what happened to it if it broke off. A question that got an offer to change a setting instead
+ * of an answer is told as that offer's own words. It also notifies if checking in on the
  * question itself failed, so losing the connection while waiting does not just go silent. Tapping the
  * "ready" notification takes the player back to see the answer. Each question only ever gets one
  * notification, even if it is checked on more than once.
@@ -26,8 +27,11 @@
  * what actually does it.
  */
 import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
+import { settingsForAsking } from "../../settings/askSettingsChange";
+import { askedHere } from "../../settings/settingsWish";
+import { offerSentence } from "../../settings/settingsWishOffer";
 import { showPhaseToast } from "./bonsaiPhaseToast";
-import { buildToastAnswerLines } from "./toastAnswerPreview";
+import { buildToastAnswerLines, TOAST_TAP_HINT } from "./toastAnswerPreview";
 import { isReplySurfaceVisible, openBonsaiReplyFromToast } from "./bonsaiReplySurface";
 
 /*
@@ -60,6 +64,19 @@ export function handleAskTerminalForToast(status: BackgroundRequestStatus): void
   if (wasRequestToasted(requestId)) return;
 
   if (isReplySurfaceVisible()) {
+    markRequestToasted(requestId);
+    return;
+  }
+
+  /* No answer was written: the pop-up says what is asked, and never that an answer is ready. */
+  if (status.status === "setting_offer") {
+    /* By the settings the question was sent with: with the panel closed there are no others to read. */
+    const stood = askedHere(requestId)?.now ?? settingsForAsking();
+    const words = status.setting_offer ? offerSentence(status.setting_offer.wish, stood) : null;
+    if (words) {
+      const lines = buildToastAnswerLines(words);
+      showPhaseToast({ title: lines?.title ?? words, body: lines?.body ?? TOAST_TAP_HINT, duration: 8000, onClick: openBonsaiReplyFromToast });
+    }
     markRequestToasted(requestId);
     return;
   }

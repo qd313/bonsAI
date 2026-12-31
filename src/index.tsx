@@ -234,6 +234,9 @@ const Content: React.FC = () => {
   const holdAskAtChatLimitRef = useRef<((question: string, opts?: { threadQuestionDisplay?: string }) => boolean) | null>(null);
   /* What an Ask goes through while the microphone listens; filled in below. */
   const askAfterVoiceRef = useRef<ReturnType<typeof useBonsaiAskOrchestration>["onAskOllama"] | null>(null);
+  /* Filled in by the chat list below: a chat the plugin deleted again must leave the screen. */
+  const chatTakenBackRef = useRef<(chatId: string) => void>(() => {});
+  const chatReopenRef = useRef<(chatId: string) => void>(() => {});
   const pluginDataClearSeenRef = useRef(getPluginDataClearedGeneration());
 
   // --- Unified input/search state ---
@@ -532,6 +535,8 @@ const Content: React.FC = () => {
     onSlotTurnsChanged: () => {
       void reloadSlotTranscriptRef.current?.();
     },
+    onChatTakenBack: (chatId) => chatTakenBackRef.current(chatId),
+    onChatReopen: (chatId) => chatReopenRef.current(chatId),
     onGeneratingSlotChange,
     onSlotAnswerFinished: (slotId) => {
       setUnreadSlotIds((prev) => {
@@ -557,6 +562,8 @@ const Content: React.FC = () => {
   });
   reloadSlotTranscriptRef.current = chatSlots.reloadActiveSlotTranscript;
   ensureActiveSlotForAskRef.current = chatSlots.ensureActiveSlotForAsk;
+  chatTakenBackRef.current = chatSlots.chatTakenBack;
+  chatReopenRef.current = (chatId) => void chatSlots.restoreRememberedSlot(chatId);
   holdAskAtChatLimitRef.current = useAskAtChatLimit({
     summaries: chatSlots.summaries,
     activeSlotIdRef,

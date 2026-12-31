@@ -5,8 +5,8 @@
  * ("make the text bigger") is done at once, and a line says so. "Where is ..." and what is never changed by asking wait
  * on a card that shows the way. Anything else is a question for the AI, as always.
  *
- * Used for: useBonsaiAskOrchestration.ts, before it asks for an address or a chat, and MainTab.tsx, which must know
- * before it makes a new chat for the question.
+ * Used for: useBonsaiAskOrchestration.ts, before it asks for an address or a chat, MainTab.tsx, which must know
+ * before it makes a new chat for the question, and useSettingWayCard.tsx, which does the same after "Change it".
  *
  * Solves: The AI knows nothing of bonsAI's settings and wrote directions for something else. All of this works while the
  * AI is off, and none of it goes to the AI or into the chat.
@@ -19,7 +19,7 @@ import { isAButtonsWords } from "../ask/flow/questionBox";
 import { askSettingValueNow, changeSettingByAsking, settingsForAsking } from "./askSettingsChange";
 import { setSettingLine } from "./askSettingLineStore";
 import { askSetting } from "./askSettingsList";
-import { matchSettingsAsk } from "./askSettingsMatch";
+import { matchSettingsAsk, type AskSettingsNow, type AskSettingsResult } from "./askSettingsMatch";
 
 /*
  * In: the words in the box, and whether a picture is with them or an answer is being written.
@@ -28,17 +28,22 @@ import { matchSettingsAsk } from "./askSettingsMatch";
 export function settingsAsk(question: string, moment: { pictureAttached: boolean; answerBeingWritten: boolean }): (() => void) | null {
   const now = settingsForAsking();
   const asked = now && matchSettingsAsk(question, { ...moment, typedInBox: !isAButtonsWords(question), now });
-  if (!asked) return null;
+  return asked ? () => doForWords(question, asked, now) : null;
+}
+
+/*
+ * In: the words, what they ask for and the settings now, and for a press on a card when its "Undo" may hear presses.
+ * Changes it, or says or shows why not.
+ */
+export function doForWords(question: string, asked: AskSettingsResult, now: AskSettingsNow, undoFrom?: number): void {
   const { setting } = asked;
-  return () => {
-    const change = asked.kind === "change" ? changeSettingByAsking(setting, asked.to) : null;
-    if (change) return setSettingLine({ kind: "done", place: "end", question, setting, value: change.to, from: change.from, undo: change.undo });
-    const why = asked.kind === "go" ? asked.why : null;
-    const value = askSettingValueNow(setting, now);
-    if (why === "already" && value !== undefined) return setSettingLine({ kind: "already", place: "end", question, setting, value });
-    /* Also a change that the Kids lock forbids: the gray row there says why. Auto or Quick has no row to go to. */
-    if (askSetting(setting).row === null) return setSettingLine({ kind: "left", place: "end", question });
-    setSettingLine(null);
-    holdLogQuestion({ question, picture: null, wayTo: { setting, showsMore: why === "shows-more" } });
-  };
+  const change = asked.kind === "change" ? changeSettingByAsking(setting, asked.to) : null;
+  if (change) return setSettingLine({ kind: "done", question, setting, value: change.to, from: change.from, undo: change.undo, undoFrom });
+  const why = asked.kind === "go" ? asked.why : null;
+  const value = askSettingValueNow(setting, now);
+  if (why === "already" && value !== undefined) return setSettingLine({ kind: "already", question, setting, value });
+  /* Also a change that the Kids lock forbids: the gray row there says why. Auto or Quick has no row to go to. */
+  if (askSetting(setting).row === null) return setSettingLine({ kind: "left", question });
+  setSettingLine(null);
+  holdLogQuestion({ question, picture: null, wayTo: { setting, showsMore: why === "shows-more" } });
 }

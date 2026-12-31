@@ -182,7 +182,6 @@ import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText 
 import { handRingToClosedRow, landOnOpenedQuestion, placeOpenedQuestion } from "./openedQuestion";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
-import { pickUnderAnswerRow, type UnderAnswerRows } from "./UnderAnswerSlot";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -354,8 +353,6 @@ export type MainTabChatTranscriptProps = {
    * question, which would also hide the empty-slot preview.
    */
   isForeignPendingAsk?: boolean;
-  /** The rows of buttons on offer right under the open question's answer, the most important first; one is drawn. */
-  underAnswerRows?: (turnKey: string) => UnderAnswerRows;
   /** The cards that want the place at the end of the chat; one is drawn. */
   chatEndCards?: ChatEndCards;
 };
@@ -1032,15 +1029,15 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       return focusLastAnswerChunk(placementKey);
     };
     /*
-     * Down from the LAST button onto the row right under the answer when one is drawn, else onto Helpful, through
-     * its own nav node, so it does not land on whichever button the reply row last held.
+     * Down from the LAST button onto Helpful, through Helpful's own nav node, so it
+     * does not land on whichever button the reply row last held.
      * Not while a checklist sits between, nor when Helpful is greyed or
      * gone: Steam's own step already reaches the next row there.
      */
     const downOutOfChoices = () => {
       if (strategyChecklistReady && strategyChecklist) return false;
       if (!ringIsOnLastStrategyBranch(queryTurnSlot(placementKey) ?? queryLiveTurnSlot())) return false;
-      return focusRegisteredReplyStop("under-answer") || focusRegisteredReplyStop("helpful");
+      return focusRegisteredReplyStop("helpful");
     };
     return (
       <Focusable
@@ -1401,9 +1398,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   const transparencyAvailableHere = transparencyUiAvailable(
                     archivedTransparencyFor(turn, turnIndex)
                   );
-                  const underAnswer = props.underAnswerRows?.(turn.id);
                   /* A turn with nothing else to offer has no row at all (Copy is in the answer bubble's corner). */
-                  if (!showFeedbackHere && !transparencyAvailableHere && !pickUnderAnswerRow(underAnswer)) {
+                  if (!showFeedbackHere && !transparencyAvailableHere) {
                     return [];
                   }
                   /* What is drawn under this turn (a day line, the next question) before the dock. */
@@ -1437,7 +1433,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       ? { ...replyDemote.actions, state: replyDemote.state, notes: kbNotesHere }
                       : undefined,
                     suggestTip: showFeedbackHere ? replySuggestTip : undefined,
-                    underAnswer,
                     /* Down must reach this turn's own ladder, then the "From the notes" block when
                        one is attached, then whatever came after this row before any of them existed. */
                     onMoveDownFromUtility: () =>
@@ -1620,7 +1615,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   askInFlight: isAsking,
                   demote: { ...replyDemote.actions, state: replyDemote.state, notes: liveKbNotesShown },
                   suggestTip: replySuggestTip,
-                  underAnswer: props.underAnswerRows?.("live"),
                   onMoveDownFromUtility: () =>
                     focusKbNotesBlock("live") ||
                     focusChipLadderRow("live") ||

@@ -4,7 +4,8 @@
  * Purpose: Before a crash question is sent, a small card may ask whether bonsAI may read the game's log. The question
  * waits here meanwhile: its words, everything it was asked with, and its picture. It leaves in one of two ways. It is
  * taken, once, and sent. Or it goes back into the question box, and nothing is sent.
- * Words about one of bonsAI's own settings wait here in the same way, under the card that shows where it is (`wayTo`).
+ * Words about one of bonsAI's own settings wait here in the same way, under the card that shows where it is (`wayTo`),
+ * and words the AI took for a wish about a setting, under the card with the offer (`offered`).
  *
  * Used for: useBonsaiAskOrchestration.ts (asks, and holds the question), useLogQuestionCard.tsx (the card's answers),
  * askSettingsAnswer.ts and useSettingWayCard.tsx (the same for the settings), index.tsx (says which question box is on screen), and what leaves a chat: useAskSessionSnapshotActions.ts,
@@ -12,7 +13,8 @@
  *
  * Solves: The question must never go out twice, nor without an answer from the person. It is taken away before it is
  * sent, so a second press finds nothing. It is kept outside the screen because closing the panel takes the screen
- * apart: the next one to come up puts the words back.
+ * apart: the next one to come up puts the words back. An offer found in place of an answer is also kept by the back
+ * end, so it is told here when the words have left their card (`offerIsOver`).
  *
  * Does not: Decide which question is about a crash (the back end does), save a permission, or draw the card. Words the
  * person has typed since are never written over: the held words then come back after them.
@@ -22,7 +24,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
-import { dropSettingsWish } from "../../settings/settingsWish";
+import type { AskSettingsResult } from "../../settings/askSettingsMatch";
+import type { SettingsWish } from "../../../types/backgroundAsk";
 import type { AskOllamaOpts } from "./askOrchestration";
 import {
   dropKeptWords,
@@ -40,7 +43,33 @@ export type HeldQuestion = {
   picture: AskAttachment | null;
   /** Set for words about a setting: which one, and whether they asked to see more spoilers. */
   wayTo?: { setting: string; showsMore: boolean };
+  /**
+   * Set for words that got an offer instead of an answer. `chatId`: the chat its card belongs to, null for a new
+   * one. `made`: what is offered, once the card has checked it (null: nothing any more). `keptForAShow`: held while
+   * the panel did not show, so its first showing draws the card instead of putting the words into the box.
+   */
+  offered?: {
+    wish: SettingsWish;
+    chatId: string | null;
+    requestId: number;
+    /** This screen was waiting for it: one that is no offer any more goes on to the AI by itself. */
+    maySendOn: boolean;
+    made?: AskSettingsResult | null;
+    keptForAShow?: boolean;
+  };
 };
+
+/**
+ * The words of an offer have left their card, answered or put back: the back end stops saying that the offer waits,
+ * so a screen started again does not bring it back.
+ */
+export function offerIsOver(over: HeldQuestion | null | undefined): void {
+  const requestId = over?.offered?.requestId;
+  if (requestId === undefined) return;
+  void callDeckyWithTimeout<[number], unknown>("end_setting_offer", [requestId]).catch((e) =>
+    console.error("[bonsAI] the offer could not be ended", e),
+  );
+}
 
 /** How long the back end has to say whether to ask. No answer by then: the question is just sent. */
 const ANSWER_WITHIN_MS = 1000;
@@ -68,13 +97,13 @@ function useHeld(): HeldQuestion | null {
 /** The crash question that waits, or null. */
 export function useHeldLogQuestion(): HeldQuestion | null {
   const waits = useHeld();
-  return waits?.wayTo ? null : waits;
+  return waits?.wayTo || waits?.offered ? null : waits;
 }
 
-/** The words about a setting that wait, or null. */
+/** The words about a setting that wait, with or without an offer, or null. */
 export function useHeldSettingWords(): HeldQuestion | null {
   const waits = useHeld();
-  return waits?.wayTo ? waits : null;
+  return waits?.wayTo || waits?.offered ? waits : null;
 }
 
 /** The picture attached in the question box, in the shape a question carries it. */
@@ -89,7 +118,6 @@ export function picturesInTheBox(picture: AskAttachment | null): AskAttachmentSn
  * begun, or the person has left the chat (`leaveHeldLogQuestion`) or emptied the box (`cancelAskOnItsWay`).
  */
 export function beginAsk(): () => boolean {
-  dropSettingsWish(); // the look behind the last answer must not be in this question's way
   const mine = ++newestAsk;
   return () => mine === newestAsk;
 }
@@ -131,6 +159,7 @@ export function takeHeldLogQuestion(): HeldQuestion | null {
 export function putHeldLogQuestionBack(): void {
   const back = questionBoxOnScreen() ? takeHeldLogQuestion() : null;
   if (back) putQuestionBack(back.question, back.picture);
+  offerIsOver(back);
 }
 
 /**
@@ -138,9 +167,11 @@ export function putHeldLogQuestionBack(): void {
  * `first`: before words typed meanwhile, because a message says that it is there.
  */
 export function giveBackLogQuestion(taken: HeldQuestion, first = false): void {
-  if (putQuestionBack(taken.question, taken.picture, first)) return;
-  if (held) keepQuestion(taken.question, taken.picture);
-  else setHeld(taken);
+  if (!putQuestionBack(taken.question, taken.picture, first)) {
+    if (!held) return setHeld(taken);
+    keepQuestion(taken.question, taken.picture);
+  }
+  offerIsOver(taken);
 }
 
 /** The question that went past this one was not sent: this one waits on its card again, unless a newer one does. */
@@ -149,10 +180,14 @@ export function holdLogQuestionAgain(taken: HeldQuestion): void {
   else setHeld(taken);
 }
 
-/** The person left the chat: nothing on its way there is sent, and a waiting question goes back into the box. */
-export function leaveHeldLogQuestion(): void {
+/**
+ * The person left the chat: nothing on its way there is sent, and a waiting question goes back into the box.
+ * `offerStays`: the screen is only being cleared for a chat read, which also happens as the panel comes back. An
+ * offer's card then goes on waiting, and sees for itself whether its chat was left (useSettingWayCard.tsx).
+ */
+export function leaveHeldLogQuestion(offerStays = false): void {
   cancelAskOnItsWay();
-  putHeldLogQuestionBack();
+  if (!(offerStays && held?.offered)) putHeldLogQuestionBack();
 }
 
 /**
@@ -169,7 +204,8 @@ export function useQuestionBoxForHeldQuestion(now: QuestionBox, ready: boolean, 
   useEffect(() => {
     if (!ready || !panelShows) return undefined;
     const leaves = showQuestionBox(mine);
-    putHeldLogQuestionBack();
+    if (held?.offered?.keptForAShow) held.offered.keptForAShow = false;
+    else putHeldLogQuestionBack();
     return leaves;
   }, [ready, panelShows]);
   useKeptWordsComeBack(now, ready && panelShows && !waits);

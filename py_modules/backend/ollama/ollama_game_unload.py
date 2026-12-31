@@ -52,7 +52,6 @@ from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
 from backend.ollama import ollama_keep_alive_rule
 from backend.ollama.ollama_health_probe import probe_ollama_health
 from backend.ollama.ollama_memory_guard import read_available_mb, take_asked_anyway
-from backend.settings.settings_wish_rpc import stop_settings_wish
 
 try:  # the Decky host provides its own log; a plain test run falls back to the standard one
     import decky
@@ -179,7 +178,6 @@ def _start_follow_up(reason: str, let_go: list[str], before: int | None) -> None
 async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[str], list[str], int]:
     """Unload each model in this Deck's own Ollama, with one log line for what went. Returns what was let
     go, what Ollama refused, and the bytes the let-go models held."""
-    stop_settings_wish()  # a check still waiting on the AI would load it again
     before = read_available_mb()
     let_go: list[str] = []
     refused: list[str] = []
@@ -242,7 +240,6 @@ async def on_game_session(plugin: Any, app_id: str, running: bool, any_game_runn
     ollama_keep_alive_rule.note_game_running(any_game_running)
     if not running:
         return {"acted": "noted"}
-    stop_settings_wish()
     task = getattr(plugin, _TASK_ATTR, None)
     if task is None or task.done():
         setattr(
@@ -285,7 +282,6 @@ async def free_memory_now(plugin: Any) -> dict:
     once; a pending answer is seen before the worker's 2 s sample), ``"refused"`` (Ollama kept a model) or
     ``"failed"``. ``loaded_bytes`` is what is still loaded. Never raises into the screen."""
     try:
-        stop_settings_wish()  # else its own work reads as "an answer is being written"
         loaded = await _loaded_models()
         if not loaded:
             if loaded is not None:

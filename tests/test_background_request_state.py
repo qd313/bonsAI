@@ -65,6 +65,8 @@ EXPECTED_KEYS = {
     "turn_id",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
+    # What an offer found in place of an answer, or None.
+    "setting_offer",
 }
 
 

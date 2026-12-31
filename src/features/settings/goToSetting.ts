@@ -4,7 +4,7 @@
  * Purpose: Shows the setting's tab with its section open and the highlight on its row. B there comes back to the question
  * box.
  *
- * Used for: useSettingWayCard.tsx and useSettingOfferRow.tsx.
+ * Used for: useSettingWayCard.tsx.
  *
  * Solves: The second A of a quick hand must not press the switch that the first one led to.
  *

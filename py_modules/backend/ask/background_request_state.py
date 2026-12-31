@@ -104,6 +104,25 @@ def new_background_state() -> dict[str, Any]:
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.
         "note_offer": None,
+        # What an offer found in place of an answer: ``{"wish", "chat_id", "chat_gone"}``, the state then being
+        # "setting_offer". ``wish`` is what the small AI named, ``chat_id`` the chat the question was asked in,
+        # ``chat_gone`` true when that chat was made only for it and has been deleted again. Else None.
+        "setting_offer": None,
+    }
+
+
+def setting_offer_state(
+    pending: dict[str, Any], wish: dict[str, str], chat_id: str, chat_gone: bool
+) -> dict[str, Any]:
+    """A question that gets an offer to change a setting and no answer: finished, and in no chat once it is gone."""
+    return {
+        **pending,
+        "status": "setting_offer",
+        "setting_offer": {"wish": wish, "chat_id": chat_id, "chat_gone": chat_gone},
+        "chat_slot_id": None if chat_gone else chat_id or None,
+        "response": "",
+        "partial_response": None,
+        "streaming": False,
     }
 
 

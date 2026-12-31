@@ -45,8 +45,6 @@ export type ReplyStopId =
   | "show-details"
   | "show-reasoning"
   | "copy"
-  /** The first button of the row right under the answer (UnderAnswerSlot.tsx), when something is offered there. */
-  | "under-answer"
   | "summary-note"
   /** The "Read N of your notes" line between the question and the answer (user-notes/NotesReadLine.tsx). */
   | "notes-line"
@@ -87,9 +85,6 @@ export type ReplyStopId =
  * their choices and the note card, on a finished answer with text, whether or not it was rated. It stands in for
  * `note-keep` (STAND_INS below), so every chain that goes down past the note card reaches it before Show details.
  *
- * `under-answer` is the first button of the row between the answer (its choices and checklist too) and `helpful`. It is
- * mounted only while something is offered there.
- *
  * `show-reasoning` is the one stop that is NOT below the answer: it is the Show reasoning line
  * between the question and the answer, on a turn whose model thought first. It sits
  * between `retry` and `copy` because that is where a person meets it walking down — Retry is on
@@ -102,7 +97,6 @@ export const REPLY_STOP_ORDER: readonly ReplyStopId[] = [
   "show-reasoning",
   "summary-note",
   "copy",
-  "under-answer",
   "helpful",
   "not-really",
   "reason-chips",

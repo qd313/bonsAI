@@ -14,6 +14,8 @@ import {
   handleAskTerminalForToast,
   resetReplyReadyToastState,
 } from "./bonsaiReplyReadyToast";
+import { publishSettingsForAsking } from "../../settings/askSettingsChange";
+import { noteAsked, resetSettingsWishForTests } from "../../settings/settingsWish";
 
 function terminalStatus(
   overrides: Partial<BackgroundRequestStatus> = {},
@@ -34,6 +36,53 @@ function terminalStatus(
     ...overrides,
   };
 }
+
+describe("an offer to change a setting, found in place of an answer", () => {
+  afterEach(() => {
+    dismissPhaseToast();
+    resetReplySurfaceState();
+    resetReplyReadyToastState();
+    publishSettingsForAsking(null, {});
+    vi.clearAllMocks();
+  });
+
+  const offer = (wish: { kind: "change" | "where"; setting: string; value?: string }) =>
+    terminalStatus({
+      status: "setting_offer",
+      success: null,
+      response: "",
+      setting_offer: { wish, chat_id: "one", chat_gone: false },
+    });
+  const said = () => vi.mocked(toaster.toast).mock.calls.map(([t]) => `${String(t.title)} ${String(t.body)}`.replace(/ Tap to open$/, ""));
+
+  it("says what is asked, and never that an answer is ready", () => {
+    setReplySurfaceVisible(false);
+    handleAskTerminalForToast(offer({ kind: "change", setting: "textSize", value: "Large" }));
+    handleAskTerminalForToast(offer({ kind: "change", setting: "textSize", value: "Large" }));
+    expect(said()).toEqual(["Change Text size to Large?"]);
+  });
+
+  it("says what the card will say: the settings as they stood when the question was sent", () => {
+    setReplySurfaceVisible(false);
+    noteAsked(42, { strategySpoilerMaskingEnabled: false, spoilerTier: "default" } as never);
+    handleAskTerminalForToast(offer({ kind: "change", setting: "spoilerTier", value: "Hide more" }));
+    expect(said()[0].replace(/\s+/g, " ")).toContain("Change Hide spoilers until I tap to On?");
+    resetSettingsWishForTests();
+  });
+
+  it("says where a setting is, over Steam's two lines", () => {
+    setReplySurfaceVisible(false);
+    handleAskTerminalForToast(offer({ kind: "where", setting: "answerLanguage" }));
+    expect(said()[0].replace(/\s+/g, " ")).toContain("Answer language is on the Settings tab");
+  });
+
+  it("is quiet when the setting already stands there: the question goes on when the panel opens", () => {
+    setReplySurfaceVisible(false);
+    publishSettingsForAsking({ chatTextSize: "large" } as never, {});
+    handleAskTerminalForToast(offer({ kind: "change", setting: "textSize", value: "Large" }));
+    expect(toaster.toast).not.toHaveBeenCalled();
+  });
+});
 
 describe("bonsaiReplyReadyToast", () => {
   afterEach(() => {

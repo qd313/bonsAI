@@ -64,11 +64,17 @@ from backend.ask.ollama_service import close_stopped_chat_connection
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, lines_above, summary_mark_of_a_stopped_answer
 from backend.ask.no_models_reply import own_error_message
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
-from backend.chats import chat_turn_recorder
+from backend.chats import chat_turn_recorder, question_take_back
 from backend.commands.ask_local_commands import detect_local_ask_commands
 from backend.core.failure_words import file_error
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
-from backend.settings.settings_wish_rpc import stop_settings_wish
+from backend.settings.settings_wish_look import (
+    end_with_an_offer,
+    plan_a_look,
+    read_setting_offers,
+    stop_settings_wish,
+    take_found_offer,
+)
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
@@ -141,6 +147,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             task.cancel()
         self._background_task = None
 
+        offer_ended = take_found_offer(self)  # the screen gives its words back, or lets them go
         rid = self._background_state.get("request_id")
         if rid is not None and self._background_state.get("status") == "pending":
             words = self._cancelled_response_text(rid, "")
@@ -184,7 +191,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                     except Exception as exc:
                         _note_not_saved(self, rid, exc)
     await self._maybe_app_log("ask.abort", "background ask abort requested")
-    return {"ok": True}
+    return {"ok": True, **({"offer_ended": offer_ended} if offer_ended else {})}
 
 
 async def run_background_request(
@@ -230,6 +237,9 @@ async def run_background_request(
         if active_request_id != request_id:
             return
         if self._background_state.get("status") != "pending":
+            return
+        if result.get("setting_offer") and not result.get("cancelled"):
+            await end_with_an_offer(self, request_id, result["setting_offer"])
             return
         cancelled_rq = bool(result.get("cancelled"))
         rest_missing = result.get("rest_missing")  # the answer broke off; kept like a stopped answer, with why
@@ -350,7 +360,6 @@ async def run_background_request(
 async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
     """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""
 
-    stop_settings_wish()  # before anything: this question must not wait behind the check on the last one
     logger.info("start_background_game_ai: RPC entry (arg type=%s)", type(question).__name__)
     (
         parsed_question,
@@ -441,6 +450,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
                 "response": "A request is already in progress.",
             }
 
+        stop_settings_wish()  # no question is in flight: a look still running is nobody's
         lingering = self._background_task
         if lingering is not None and not lingering.done():
             lingering.cancel()
@@ -539,6 +549,13 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         # actually sends) -- read once here and handed to the background task too, so the
         # live progress line and Show details agree with what got saved.
         display_question_text = chat_turn_recorder.parse_chat_slot_display_question(question)
+        # The look before the answer: only for a plain typed question, and only where it could be taken back.
+        chat_is_new = question_take_back.made_for(self, chat_slot_id, parsed_question)
+        plain = not attachments and not reply_followup and not achievement
+        look = plan_a_look(request_id, parsed_question, read_setting_offers(question)) if plain else None
+        if look is not None:
+            look.before = await question_take_back.note_chat_before(self, chat_slot_id, chat_is_new)
+        self._setting_look = look if look is not None and look.before is not None else None
         try:  # with no chat ("", a new chat that could not be made) the question is held for the one made later
             await chat_turn_recorder.record_user_turn(
                 self,
@@ -552,6 +569,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
             )
         except Exception as exc:  # asked all the same; the screen says it is not saved
             _note_not_saved(self, request_id, exc)
+            self._setting_look = None
         self._chat_slot_by_request[request_id] = chat_slot_id
         self._background_task = asyncio.create_task(
             self._run_background_request(

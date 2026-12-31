@@ -108,6 +108,7 @@ import {
   giveBackLogQuestion,
   holdLogQuestion,
   holdLogQuestionAgain,
+  offerIsOver,
   picturesInTheBox,
   shouldAskForLogs,
   takeHeldLogQuestion,
@@ -144,6 +145,8 @@ import type {
 } from "../../../types/bonsaiUi";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { settingsAsk } from "../../settings/askSettingsAnswer";
+import { settingsForAsking } from "../../settings/askSettingsChange";
+import { moveTurnedDown, noteAsked, settingOffersFor, type SettingOffers } from "../../settings/settingsWish";
 import { setSettingLine } from "../../settings/askSettingLineStore";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
@@ -623,7 +626,13 @@ export function useBonsaiAskOrchestration(
      soon as it is there. A plain function, so it adds nothing to the hook order. */
   const stopTheAnswer = () => {
     if (lastAskContextRef.current !== NOTHING_ASKED) lastAskContextRef.current.stopped = true;
-    return callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => undefined);
+    return callDeckyWithTimeout<[], { ok?: boolean; offer_ended?: BackgroundRequestStatus }>("abort_background_game_ai", []).catch(
+      () => undefined,
+    );
+  };
+  /* The Stop or the X met an offer the screen had not seen yet: it hands it back, to be taken off the screen. */
+  const endTheOfferItMet = (how: "stopped" | "thrown") => (reply?: { offer_ended?: BackgroundRequestStatus }) => {
+    if (reply?.offer_ended) applyBackgroundStatusToUi({ ...reply.offer_ended, offer_over: how });
   };
   const clearUnifiedInput = useCallback(() => {
     /* Words typed in another chat than the one being answered: the X clears the box and nothing else. Stop, beside it,
@@ -638,7 +647,7 @@ export function useBonsaiAskOrchestration(
     if (isAsking) {
       /* Ask-bar ✕ while a request is in flight: abort the backend too (it only reset UI state
          before, so Ollama kept generating — the "x doesn't stop it" regression). */
-      void stopTheAnswer();
+      void stopTheAnswer().then(endTheOfferItMet("thrown"));
       invalidateRequests();
       stopAskCompletionWatch();
       setIsAsking(false);
@@ -670,7 +679,7 @@ export function useBonsaiAskOrchestration(
   }, [args, invalidateRequests, isAsking, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
-    void stopTheAnswer();
+    void stopTheAnswer().then(endTheOfferItMet("stopped"));
     /*
      * Deliberately does NOT invalidate the poll, and does NOT write a cancel literal over the body.
      *
@@ -711,6 +720,7 @@ export function useBonsaiAskOrchestration(
       if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) {
         args.setUnifiedInput(pendingQuestion);
         args.setSelectedAttachment((there) => there ?? pictureAskedWithOwn(pendingQuestion));
+        if (lastAskContextRef.current !== NOTHING_ASKED) lastAskContextRef.current.wordsGivenBack = true;
       }
     }
     syncOllamaContextFromRunningApp();
@@ -780,6 +790,7 @@ export function useBonsaiAskOrchestration(
           : null;
       if (doSettingsAsk) {
         const waiting = takeHeldLogQuestion();
+        offerIsOver(waiting); // the typed order goes on; an offer's words go back into the box
         doSettingsAsk();
         emptyTheBox(waiting);
         return;
@@ -848,6 +859,8 @@ export function useBonsaiAskOrchestration(
       }
 
       const arch = pendingArchiveTurnRef.current;
+      const flushedBefore = lastFlushedExchangeQuestionRef.current;
+      const listBefore = strategyChecklistRef.current;
       /*
        * This guard keeps a "ghost question" out: this flush exists to replay the just-finished
        * turn into `askThreadCollapsed` synchronously, ahead of the disk reload's own race (see
@@ -942,13 +955,32 @@ export function useBonsaiAskOrchestration(
         control: thisOne,
         slotId: args.activeSlotIdRef?.current ?? null,
       });
-      noteQuestionSent({
+      /* What this press is about to blank of the answer on screen, should an offer come instead of a new one. */
+      thisAsk.putBack = () => {
+        pendingArchiveTurnRef.current = arch;
+        lastFlushedExchangeQuestionRef.current = flushedBefore;
+        setAskThreadCollapsed(askThreadCollapsed);
+        setExpandedTurnKey(expandedTurnKey);
+        setAskThreadDisplayQuestion(askThreadDisplayQuestion);
+        setOllamaResponse(ollamaResponse);
+        setAskStopped(askStopped);
+        setOllamaContext(ollamaContext);
+        setStrategyGuideBranches(strategyGuideBranches);
+        setModelPolicyDisclosure(modelPolicyDisclosure);
+        setPresetCarouselInject(presetCarouselInject);
+        setShortcutSetupVariant(shortcutSetupVariant);
+        setLastTransparency(lastTransparency);
+        setKbAttachedNotes(kbAttachedNotes);
+        setLiveReasoning(liveReasoning);
+        setLastApplied(lastApplied);
+        setElapsedSeconds(elapsedSeconds);
+      };
+      const ownWords = noteQuestionSent({
         sent: q,
         shown: lastAskContextRef.current.shownAs,
         fromBox: overrideQuestion === undefined,
         button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
         pictures: followUpPending?.attachments?.length ? [] : attachments,
-        pcIp: ip,
       });
 
       if (followUpPending) {
@@ -1007,7 +1039,12 @@ export function useBonsaiAskOrchestration(
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
+      /* What was turned down on a new chat goes with the chat just made for it. */
+      if (!thisAsk.slotId && chatSlotIdForRequest) moveTurnedDown(null, chatSlotIdForRequest);
       thisAsk.slotId = chatSlotIdForRequest;
+      /* What may be offered in place of an answer, when these words turn out to be a wish about a setting. */
+      const sentNow = settingsForAsking();
+      const offers = ownWords ? settingOffersFor(chatSlotIdForRequest, sentNow) : null;
       let onItsWay = false;
       try {
         const data = await callDeckyWithTimeout<
@@ -1029,6 +1066,7 @@ export function useBonsaiAskOrchestration(
               };
               chat_slot_id?: string;
               display_question?: string;
+              setting_offers?: SettingOffers;
             } & AnswerControlFields,
           ],
           BackgroundStartResponse
@@ -1043,6 +1081,7 @@ export function useBonsaiAskOrchestration(
             spoiler_consent: spoilerConsentForRequest,
             ...answerControlFields(args, q, thisOne),
             ...(chatSlotIdForRequest ? { chat_slot_id: chatSlotIdForRequest } : {}),
+            ...(offers ? { setting_offers: offers } : {}),
             /*
              * The friendly caption the user saw, when it differs from the composed prompt (a
              * branch pick shows "I'm at: …" but sends "[Strategy follow-up] I'm at: …"). The
@@ -1075,6 +1114,7 @@ export function useBonsaiAskOrchestration(
         /* Stopped before the back end had it: that stop met nothing, so it goes out again, before anything reads how far
            the answer is. */
         if (thisAsk.stopped && data.status === "pending") await stopTheAnswer();
+        if (offers && data.status === "pending") noteAsked(data.request_id, sentNow, listBefore);
 
         if (!isRequestActive(seq)) {
           /* The panel was closed right after the press. The question is on its way, so it must not be sent twice. */
@@ -1225,6 +1265,19 @@ export function useBonsaiAskOrchestration(
       askThreadDisplayQuestion,
       expandedTurnKey,
       lastExchange,
+      /* What `putBack` keeps of the screen as it was at the press. */
+      askStopped,
+      elapsedSeconds,
+      kbAttachedNotes,
+      lastApplied,
+      lastTransparency,
+      liveReasoning,
+      modelPolicyDisclosure,
+      ollamaContext,
+      ollamaResponse,
+      presetCarouselInject,
+      shortcutSetupVariant,
+      strategyGuideBranches,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,

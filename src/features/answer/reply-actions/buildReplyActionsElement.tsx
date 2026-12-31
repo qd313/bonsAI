@@ -88,7 +88,6 @@ import {
   focusUpFromReplyActions,
   queryLiveTurnSlot,
   queryTurnSlot,
-  underAnswerRowIsAhead,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import {
   focusRegisteredReplyStop,
@@ -124,7 +123,6 @@ import {
   renderDemoteRows,
   type ReplyDemoteView,
 } from "./kbDemoteRows";
-import { UnderAnswerSlot, pickUnderAnswerRow, type UnderAnswerRows } from "../transcript/UnderAnswerSlot";
 import { renderSuggestTipRow } from "./suggestTipRow";
 import type { ReplySuggestTipView } from "./useReplySuggestTip";
 import { FailureLines } from "../../../shared/failureWords";
@@ -176,8 +174,6 @@ export type BuildReplyActionsElementArgs = {
    * half-written one after Stop) gets the button between the note card and the Show details line, rated or not.
    */
   suggestTip?: ReplySuggestTipView;
-  /** What is offered right under the answer, above the rating row (UnderAnswerSlot.tsx). */
-  underAnswer?: UnderAnswerRows;
 };
 
 /**
@@ -368,7 +364,6 @@ export function buildReplyActionsElement(
     onMoveDownFromUtility,
     demote,
     suggestTip,
-    underAnswer,
   } = args;
 
   /* Half an answer has no rating row, nor anything that hangs on one. */
@@ -439,16 +434,14 @@ export function buildReplyActionsElement(
   const turnSlot = () => queryTurnSlot(replyKey) ?? queryLiveTurnSlot();
   /*
    * True when a strategy branch picker or checklist is mounted between the answer bubble and this
-   * row (MainTabChatTranscript draws them there, not this file), or the row right under the answer is drawn and the
-   * press did not start on it. Checked before calling
+   * row (MainTabChatTranscript draws them there, not this file). Checked before calling
    * `focusUpFromReplyActions`: that function's own last resort focuses the whole bubble rather than
    * its last section, which would put the ring on the whole bubble for the ordinary reply if it ran on
    * every Up press. Gating on real presence keeps this row's own last-section fallback for the case
    * neither panel exists, and only adds this hand-off when one of them does.
    */
   const hasStrategyChromeAboveReply = (slot: HTMLElement | null): boolean =>
-    Boolean(slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel")) ||
-    underAnswerRowIsAhead(slot);
+    Boolean(slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel"));
   /*
    * Up from the thumbs row (Helpful / Not really); the outer reply-actions container's own
    * `onMoveUp` falls back to the same handler. It must not be a bare `() => false` that yields to
@@ -677,15 +670,7 @@ export function buildReplyActionsElement(
     (showThumbs && focusThumbEvenIfGreyed("not-really", thumbsRowNav)) || focusReplyHelpful(turnSlot()) || moveUpFromReply();
   const downFromDemoteRows = () => focusRegisteredReplyStop("note-keep") || downPastNoteCard();
 
-  /* Down from the row right under the answer: the first stop below it that can be pressed. */
-  const downFromUnderAnswer = () =>
-    focusRegisteredReplyStop("helpful") ||
-    focusRegisteredReplyStop("reason-chips") ||
-    focusRegisteredReplyStop("note-keep") ||
-    downPastNoteCard();
-  const underAnswerRow = pickUnderAnswerRow(underAnswer);
-
-  if (!showFeedback && !showDetailsDivider && !showChipRows && rating === null && !underAnswerRow) {
+  if (!showFeedback && !showDetailsDivider && !showChipRows && rating === null) {
     return null;
   }
 
@@ -698,7 +683,6 @@ export function buildReplyActionsElement(
         onMoveUp: moveUpFromReply,
       } as Record<string, unknown>)}
     >
-      <UnderAnswerSlot row={underAnswerRow} up={moveUpFromReply} down={downFromUnderAnswer} />
       {savedLabel}
       {showThumbs ? (
         <>

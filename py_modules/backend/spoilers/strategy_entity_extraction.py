@@ -351,3 +351,53 @@ def kb_text_covers_asked_entity(kb_text: str, entity: str) -> bool:
         return True
     tokens = [t for t in re.split(r"[\s\-_/]+", entity_l) if len(t) >= 4]
     return bool(tokens) and sum(1 for t in tokens if t in kb_l) >= max(1, len(tokens) - 1)
+
+
+# What asks how to get past somebody, for ``asks_how_to_fight``: the words of the patterns above that are about a
+# fight or a tip. "Use" and "play as" are not.
+_FIGHT_WORDS_RE = re.compile(
+    r"(?<![a-z])(?:beat|defeat|kill|fight|survive(?:[ \t]+against)?|deal(?:ing)?[ \t]+with|beating|defeating|killing|"
+    r"fighting|surviving|counter(?:ing)?|(?:tips?|strategy)[ \t]+(?:for|on|against))(?![a-z])",
+    re.IGNORECASE,
+)
+# Around a last or secret boss's name nothing else may stand: "smoke grenades", "the guard protecting father".
+_BEFORE_A_NAME = r"^\s*(?:.*?\b(?:and|or)\s+)?(?:(?:the|a|an|that|this|final|last|boss)\s+)*"
+_BEHIND_A_NAME = (
+    r"(?:['\u2019]s)?(?=\s*$|\s+(?:in|on|at|as|and|or|the|second|third|phase|boss|fight|please|pls|plz|who|that|"
+    r"without|after|before|when|while|if|so|because|but|with|from|using|"
+    + "|".join(sorted(_ENTITY_TRAILING_ADVERBS))
+    + r")\b)"
+)
+# The name asked about, while the question is cut into clauses: "the one who waits" is not cut at "who".
+_THE_NAME = "bonsainamehere"
+
+
+def _fight_phrases(question: str) -> list[str]:
+    """What the question asks how to fight, or wants tips on: the words behind each fight word up to the end of
+    their clause, and the name in front of "boss fight", "tips" and the like."""
+    found = []
+    for verb in _FIGHT_WORDS_RE.finditer(question):
+        words = re.split(r"[?!,;:\n(]|\.(?=\s|$)", question[verb.end() :], maxsplit=1)[0].split()
+        for index, word in enumerate(words):
+            if word.lower() in _ENTITY_CLAUSE_BREAKS:
+                words = words[:index]
+                break
+        found.append(" ".join(words))
+    for pattern in _ENTITY_FIRST_PATTERNS:
+        match = re.search(pattern, question.strip(), flags=re.IGNORECASE)
+        if match:
+            found.append(_clean_asked_entity(match.group(1), entity_first=True))
+    return [phrase for phrase in found if phrase]
+
+
+def asks_how_to_fight(question: str, name: str, *, alone: bool = False, longer: tuple = ()) -> bool:
+    """True when ``question`` asks how to beat, fight or survive ``name``, or for tips on him. A mention is not
+    enough. ``alone``: the name must be all that is asked about, not a part of something else. ``longer``: other
+    bosses' names that hold ``name``; inside one of them it is that other boss."""
+    for other in (*longer, name):
+        becomes = _THE_NAME if other == name else "someone else"
+        question = re.sub(
+            rf"(?<![A-Za-z0-9]){re.escape(other)}(?=s?(?![A-Za-z0-9]))", becomes, question, flags=re.IGNORECASE
+        )
+    wanted = _BEFORE_A_NAME + _THE_NAME + "s?" + _BEHIND_A_NAME if alone else _THE_NAME
+    return any(re.search(wanted, phrase, flags=re.IGNORECASE) for phrase in _fight_phrases(question))

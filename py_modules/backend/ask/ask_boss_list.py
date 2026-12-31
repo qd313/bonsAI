@@ -44,7 +44,7 @@ def names_for_a_boss_list(
 
     ``question``: the person's own words in this turn, and nothing remembered from an earlier one. ``consent``: this
     question allows spoilers. ``title_profile``: how strictly this turn's game is covered. ``typed_before``: the
-    questions this chat's person typed earlier about this game; a boss named in one is not hidden.
+    last and secret bosses an earlier question of this chat asked how to fight, one a line; they are not hidden.
     """
     where: dict[str, Any] = {
         "app_id": game.app_id, "app_name": game.app_name, "shortcut_name": shortcut_name,

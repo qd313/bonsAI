@@ -48,7 +48,8 @@ class TurnNames(list):
 
     def __bool__(self) -> bool:
         """A game with no boss note has no names of its own to cover, and may still have names here."""
-        return len(self) > 0 or bool(self.boss_list.hidden) or bool(getattr(self, "beside", None))
+        carried = getattr(self, "beside", None) or getattr(self, "beside_always", None)
+        return len(self) > 0 or bool(self.boss_list.hidden or carried)
 
 
 # What could say who somebody is, or what becomes of him.

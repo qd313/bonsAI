@@ -29,6 +29,7 @@ from backend.knowledge import kb_followup_memory
 from backend.spoilers.strategy_entity_extraction import asks_how_to_fight
 
 SILKSONG = {"appId": "1030300", "appName": "Hollow Knight: Silksong"}
+MONSTER_HUNTER = {"appId": "582010", "appName": "Monster Hunter: World"}
 ELDEN_RING = {"appId": "1245620", "appName": "ELDEN RING"}
 FALLOUT = {"appId": "377160", "appName": "Fallout 4"}
 PORTAL = {"appId": "620", "appName": "Portal 2"}
@@ -139,6 +140,191 @@ class AMentionInThisQuestion(Shut):
                 self.assertIn(hidden, self.told(chat, "spoiler_still_hidden"))
 
 
+# (the first questions, the game, this question, the thinking, the name in it that must not be read)
+BESIDE_IN_THE_THINKING = (
+    (("how do i beat megaera",), HADES, "which bosses are there?",
+     "Megaera comes first and Charon is a secret boss.", "Charon"),
+    (("how do i beat the mantis lords",), HOLLOW_KNIGHT, "which bosses are there?",
+     "The Mantis Lords come before the Radiance, the true last boss.", "Radiance"),
+    (("how do i beat margit",), ELDEN_RING, "list all the bosses", "Margit is Morgott in disguise.", "Morgott"),
+    (("how do i beat margit",), ELDEN_RING, "list all the bosses", "Margit and ```_Queen Marika_ wait.",
+     "Marika"),
+)
+
+# Two bosses typed, one of them called by an everyday word: (the first questions, the game, the answer, hidden)
+AFTER_TWO = (
+    (("how do i beat widow", "tips for moorwing"), SILKSONG, "Widow serves Grand Mother Silk in the end.",
+     "Grand Mother Silk"),
+    (("how do i kill a deathclaw", "tips for the mirelurk queen"), FALLOUT,
+     "The deathclaw is a lab beast, made on Father's order.", "Father"),
+)
+
+# (the answer after "how do i beat margit", what must not be read in it)
+POINTS_BACK = (
+    ("Margit is weak to bleed. He is really Morgott.", "Morgott"),
+    ("Margit is weak to bleed.\nHis true name is Morgott.", "Morgott"),
+    ("- Margit is weak to bleed.\n- That boss is Morgott.", "Morgott"),
+    ("1. Margit is weak to bleed.\n2. The fight is a test for Morgott.", "Morgott"),
+    ("## Margit\nHe is really Morgott.", "Morgott"),
+    ("Margit is weak to bleed. He is fast. It is said that he is Morgott.", "Morgott"),
+)
+
+
+class TheThinkingBesideAList(Shut):
+    """Asked for the list of bosses, the answer may show names. The thinking never may."""
+
+    async def test_keeps_the_sentence_covered(self) -> None:
+        for firsts, game, then, thinking, hidden in BESIDE_IN_THE_THINKING:
+            with self.subTest(thinking=thinking):
+                chat = await self.after(firsts[0], game)
+                kb_followup_memory.forget()
+
+                polls, done = await self.letter_by_letter(then, game, chat, "Wait.", thinking=thinking)
+
+                for poll in polls:
+                    self.assertNotIn(hidden, str(poll.get("reasoning_partial") or ""))
+                self.assertNotIn(hidden, str(done.get("reasoning_text") or ""))
+
+
+class AnEverydayNameAfterTwo(Shut):
+    async def test_keeps_the_sentence_covered(self) -> None:
+        for firsts, game, answer, hidden in AFTER_TWO:
+            for how in WAYS:
+                with self.subTest(first=firsts[0], **how):
+                    chat = await self.after(firsts[0], game, **how)
+                    await self.said(chat, firsts[1], "Wait.", game, **how)
+                    kb_followup_memory.forget()
+
+                    polls, done = await self.letter_by_letter(
+                        "and in the second phase?", game, chat, answer, thinking=f"Let me see. {answer}", **how
+                    )
+
+                    for poll in polls:
+                        self.assertNotIn(hidden, outside_covers(str(poll.get("partial_response") or "")))
+                        self.assertNotIn(hidden, str(poll.get("reasoning_partial") or ""))
+                    self.assert_covered(hidden, done)
+
+
+class AnotherBossInTheThinking(Shut):
+    async def test_stays_hidden_where_its_name_is_an_ordinary_word(self) -> None:
+        """"Deathclaw" is a name by how the thinking uses it, also where the sentence showing so is hidden."""
+        chat = await self.after("how do i beat mirelurk queen", FALLOUT, ask_mode="strategy")
+        thinking = "Mirelurk\nqueen hits, then Deathclaw strikes! Run.\n1. DEATHCLAW waits in the hall."
+
+        kb_followup_memory.forget()
+
+        polls, _done = await self.letter_by_letter(
+            THEN, FALLOUT, chat, "Wait for it, then run.", thinking=thinking, ask_mode="strategy"
+        )
+
+        self.assertNotIn("DEATHCLAW waits", str(polls[-1].get("reasoning_partial") or ""))
+
+
+class ASentenceThatPointsBack(Shut):
+    async def test_to_the_typed_boss_and_names_a_hidden_one(self) -> None:
+        for answer, hidden in POINTS_BACK:
+            with self.subTest(answer=answer):
+                chat = await self.after("how do i beat margit", ELDEN_RING)
+                kb_followup_memory.forget()
+
+                polls, done = await self.letter_by_letter(THEN, ELDEN_RING, chat, answer, thinking=answer)
+
+                for poll in polls:
+                    shown = str(poll.get("partial_response") or "").split("```bonsai-spoiler")[0]
+                    self.assertNotIn(hidden[:-2], shown)
+                    self.assertNotIn(hidden, str(poll.get("reasoning_partial") or ""))
+                self.assert_covered(hidden, done)
+                self.assertNotIn(hidden, str(done.get("reasoning_text") or ""))
+
+    async def test_another_paragraph_or_no_pointing_word_changes_nothing(self) -> None:
+        for answer in (
+            "Margit is weak to bleed.\n\nHe is nothing like Morgott.",
+            "Margit is weak to bleed. Morgott is another fight.",
+        ):
+            with self.subTest(answer=answer):
+                chat = await self.after("how do i beat margit", ELDEN_RING)
+
+                done = await self.said(chat, THEN, answer, ELDEN_RING, **QUICK)
+
+                self.assert_open("Morgott", done)
+                self.assert_open("Margit", done)
+
+
+class WhileItIsWritten(Shut):
+    async def test_no_words_show_and_then_get_covered(self) -> None:
+        """A short form, a closing quote and a line that goes on further in end no sentence."""
+        answers = (
+            "Margit vs. Morgott is the same man.",
+            "Margit, Mr. Morgott himself, waits.",
+            "Margit says \"jump.\" and is Morgott.",
+            "Margit (the guard.) is Morgott.",
+            "- Margit jumps\n  *and* turns into Morgott.",
+        )
+        for answer in answers:
+            with self.subTest(answer=answer):
+                chat = await self.after("how do i beat margit", ELDEN_RING)
+                kb_followup_memory.forget()
+
+                polls, _done = await self.letter_by_letter(THEN, ELDEN_RING, chat, answer)
+
+                for poll in polls:
+                    shown = str(poll.get("partial_response") or "").split("```bonsai-spoiler")[0]
+                    self.assertNotIn("Margit", shown, "shown, and covered later")
+
+    async def test_nor_in_a_list_of_the_bosses(self) -> None:
+        """A link's dot ends no sentence, and what follows makes the whole of it one of the story."""
+        chat = await self.after("how do i beat the radiance", HOLLOW_KNIGHT)
+        kb_followup_memory.forget()
+
+        polls, _done = await self.letter_by_letter(
+            "which bosses are there?", HOLLOW_KNIGHT, chat,
+            "Radiance and [Soul Master](http://a.b) are who is really behind it.",
+        )
+
+        for poll in polls:
+            shown = str(poll.get("partial_response") or "").split("```bonsai-spoiler")[0]
+            self.assertNotIn("Radiance", shown, "shown, and covered later")
+
+    async def test_thinking_that_is_so_far_one_everyday_word(self) -> None:
+        """"Widow" alone may still be "widowed": nothing is left to show, which used to stop the answer."""
+        for firsts in (("how do i beat widow", "tips for moorwing"), ("how do i beat widow",)):
+            with self.subTest(firsts=firsts):
+                chat = await self.after(firsts[0], SILKSONG)
+                for more in firsts[1:]:
+                    await self.said(chat, more, "Wait.", SILKSONG, **QUICK)
+                kb_followup_memory.forget()
+
+                polls, done = await self.letter_by_letter(
+                    "and then?", SILKSONG, chat, "Jump over her, then dash.", thinking="Widow is fast. I will say so."
+                )
+
+                self.assertTrue(done.get("success"), done.get("response"))
+
+
+class ANameOverABrokenLine(Shut):
+    async def test_is_still_a_hidden_name(self) -> None:
+        chat = await self.after("how do i beat rathalos", MONSTER_HUNTER)
+
+        done = await self.said(
+            chat, THEN, '## "Furious\nRajang" joins Rathalos here.', MONSTER_HUNTER, **QUICK
+        )
+
+        self.assertNotIn("Rajang", outside_covers(str(done["response"])))
+
+
+class ACoverOverTheWholeAnswer(Shut):
+    async def test_stays_where_broken_marks_brought_it(self) -> None:
+        answer = (
+            "Grand Mother Silk waits. \n```bonsai-spoiler\nLast Judge: **Last Judge** hits. `Last Judge` falls; "
+            "```bonsai-spoiler `Last Judge` again.) who is really\nmoves fast.\"\n```."
+        )
+        chat = await self.after("is the last judge hard", SILKSONG)
+
+        done = await self.said(chat, "and then?", answer, SILKSONG, **QUICK)
+
+        self.assert_covered("Grand Mother Silk", done)
+
+
 class AButtonDrawnByThePlugin(Shut):
     async def test_a_choice_and_a_step_that_name_both_lose_both(self) -> None:
         answer = (
@@ -153,6 +339,18 @@ class AButtonDrawnByThePlugin(Shut):
         labels = [option["label"] for option in done["strategy_guide_branches"]["options"]]
         self.assertNotIn("Margit", labels[0])
         self.assertIn("Margit", labels[1])
+
+    async def test_also_beside_a_list_of_the_bosses(self) -> None:
+        answer = (
+            "Wait.\n```bonsai-strategy-branches\n"
+            '{"question": "Where are you?", "options": [{"id": "a", "label": "Margit, who is Morgott"},'
+            ' {"id": "b", "label": "Margit at the bridge"}]}\n```'
+        )
+        chat = await self.after("how do i beat margit", ELDEN_RING, ask_mode="strategy")
+
+        done = await self.said(chat, "list all the bosses", answer, ELDEN_RING, ask_mode="strategy")
+
+        self.assertNotIn("Margit", done["strategy_guide_branches"]["options"][0]["label"])
 
 
 class ABoxTheAiDrew(Shut):
@@ -238,6 +436,7 @@ class TheLastAndTheTitle(Shut):
             ("how do i beat father", FALLOUT, "Father"),
             ("any tips for shaun?", FALLOUT, "Shaun"),
             ("radiance boss fight", HOLLOW_KNIGHT, "Radiance"),
+            ("how do i beat father in fallout 4", FALLOUT, "Father"),
         ):
             with self.subTest(first=first):
                 chat = await self.after(first, game, ask_mode="strategy")
@@ -279,8 +478,10 @@ class TheFightQuestion(unittest.TestCase):
     def test_a_last_boss_must_be_all_that_is_asked_about(self) -> None:
         for question, name in (
             ("how do i beat father", "Father"),
-            ("how do i beat the radiance without getting hit", "Radiance"),
-            ("how do i beat the radiance and father", "Father"),
+            ("how do i beat the radiance, please", "Radiance"),
+            ("how do i beat the radiance in the second phase", "Radiance"),
+            ("how do i beat the radiance phase two", "Radiance"),
+            ("radiance boss fight", "Radiance"),
             ("how do i beat the one who waits", "The One Who Waits"),
             ("shaun tips", "Shaun"),
         ):
@@ -293,6 +494,11 @@ class TheFightQuestion(unittest.TestCase):
             ("my father plays this with me, any tips?", "Father"),
             ("how do i beat the nightmare king grimm", "Nightmare King"),
             ("how do i beat the boss after radiance", "Radiance"),
+            ("how do i deal with smoke in the burning house", "Smoke"),
+            ("how do i deal with father at the end", "Father"),
+            ("tips for shaun, my little brother who just started", "Shaun"),
+            ("tips for a father with little time", "Father"),
+            ("how do i beat father and son co-op night", "Father"),
         ):
             with self.subTest(question=question):
                 self.assertFalse(asks_how_to_fight(question, name, alone=True))

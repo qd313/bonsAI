@@ -399,10 +399,13 @@ def cover_named_spoilers(
     covered = _cover_for_the_turn(
         response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list, beside
     )
+    again = partial(cover_named_spoilers, answer_is_whole=answer_is_whole)
+    if beside:
+        covered = beside.keeping_a_whole_cover(response_text, covered, again, hold_back_incomplete_trailing)
     if boss_list and boss_list.hidden and response_text:
         covered = cover_unnoted(
             response_text, covered, boss_list.hidden, boss_list.listed, boss_list.games, hold_back_incomplete_trailing,
-            partial(cover_named_spoilers, answer_is_whole=answer_is_whole),
+            again,
         )
     return covered
 
@@ -419,8 +422,7 @@ def _cover_for_the_turn(
     )
     if any(isinstance(name, UnfoundBossName) for name in protected_names):
         def _covering(text: str, names: Sequence[str], writing: bool) -> str:
-            todo = text and (names or beside)
-            return _cover_by_names(text, names, writing, answer_is_whole, boss_list, beside) if todo else text
+            return _cover_by_names(text, names, writing, answer_is_whole, boss_list, beside) if text and (names or beside) else text
 
         return cover_opening_nothing(
             response_text, protected_names, _covering, hold_back_incomplete_trailing,
@@ -435,7 +437,7 @@ def _cover_by_names(
 ) -> str:
     """``cover_named_spoilers``, sentence by sentence."""
     if hold_back_incomplete_trailing:
-        response_text = cut_before_an_untold_word(response_text, [*protected_names, *(beside.opened if beside else ())])
+        response_text = cut_before_an_untold_word(response_text, protected_names)
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
     names = [kept(n) for n in counted.names if (n or "").strip()]
@@ -499,7 +501,7 @@ def _cover_outside_blocks(
                     hold_back_len = max(hold_back_len, len(trailing_units[-1]))
         if beside and last_kind != "fence":
             units = _split_sentence_units(last_chunk[: len(last_chunk) - hold_back_len])
-            hold_back_len += beside.waiting(units, named_units(units, names))
+            hold_back_len += beside.waiting(units, named_units(units, () if boss_list else names))
         # What may become an unfound name waits too, cut off what is handed on: the names above see all of it first.
         if last_kind != "fence" or not _fence_chunk_is_closed(last_chunk):
             handed_on = last_chunk[: len(last_chunk) - hold_back_len]
@@ -558,7 +560,7 @@ def build_live_spoiler_cover(
     named = f"{question}\n{getattr(names_to_cover, 'typed_before', '')}"
     names = protected_spoiler_names(named, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
-    names = carrying(names, "", getattr(names_to_cover, "beside", None))
+    names = carrying(names, "", getattr(names_to_cover, "beside", None), getattr(names_to_cover, "beside_always", None))
     cover_needed = cover_needed or bool(names)
     boss_list = getattr(names_to_cover, "boss_list", None)
 

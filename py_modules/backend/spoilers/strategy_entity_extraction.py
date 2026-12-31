@@ -360,26 +360,32 @@ _FIGHT_WORDS_RE = re.compile(
     r"fighting|surviving|counter(?:ing)?|(?:tips?|strategy)[ \t]+(?:for|on|against))(?![a-z])",
     re.IGNORECASE,
 )
-# Around a last or secret boss's name nothing else may stand: "smoke grenades", "the guard protecting father".
-_BEFORE_A_NAME = r"^\s*(?:.*?\b(?:and|or)\s+)?(?:(?:the|a|an|that|this|final|last|boss)\s+)*"
-_BEHIND_A_NAME = (
-    r"(?:['\u2019]s)?(?=\s*$|\s+(?:in|on|at|as|and|or|the|second|third|phase|boss|fight|please|pls|plz|who|that|"
-    r"without|after|before|when|while|if|so|because|but|with|from|using|"
-    + "|".join(sorted(_ENTITY_TRAILING_ADVERBS))
-    + r")\b)"
+# Around a last or secret boss's name almost nothing may stand, since his name is often an ordinary word ("smoke",
+# "father"): an article before it, and behind it the end of the sentence, a please, or words about the fight.
+_BEFORE_A_NAME = r"^\s*(?:(?:the|a|an|that|this|final|last|boss)[\s,]+)*"
+_PHASE = (
+    r"(?:(?:in|on|during|at)\s+)?(?:(?:the|his|her|its|their)\s+)?"
+    r"(?:(?:first|second|third|fourth|last|final|next|1st|2nd|3rd)\s+(?:phase|fight|form|stage)"
+    r"|(?:phase|form|stage)\s+(?:one|two|three|four|\d))"
 )
+# "|" stands where the game's title was taken out of the question: "in Hollow Knight".
+_BEHIND_A_NAME = rf"(?:[\s,]+(?:please|pls|plz|boss\s+fight|boss|fight|{_PHASE}|in\s+\|))*[\s,]*$"
 # The name asked about, while the question is cut into clauses: "the one who waits" is not cut at "who".
 _THE_NAME = "bonsainamehere"
 
 
-def _fight_phrases(question: str) -> list[str]:
+def _fight_phrases(question: str, alone: bool) -> list[str]:
     """What the question asks how to fight, or wants tips on: the words behind each fight word up to the end of
-    their clause, and the name in front of "boss fight", "tips" and the like."""
+    their clause, and the name in front of "boss fight", "tips" and the like. ``alone``: the whole rest of the
+    sentence, so that what follows the name is seen, and not "deal with", which smoke and fathers are too."""
     found = []
     for verb in _FIGHT_WORDS_RE.finditer(question):
-        words = re.split(r"[?!,;:\n(]|\.(?=\s|$)", question[verb.end() :], maxsplit=1)[0].split()
+        if alone and verb.group().lower().startswith("deal"):
+            continue
+        rest = question[verb.end() :]
+        words = re.split(r"[?!\n]|\.(?=\s|$)" if alone else r"[?!,;:\n(]|\.(?=\s|$)", rest, maxsplit=1)[0].split()
         for index, word in enumerate(words):
-            if word.lower() in _ENTITY_CLAUSE_BREAKS:
+            if not alone and word.lower() in _ENTITY_CLAUSE_BREAKS:
                 words = words[:index]
                 break
         found.append(" ".join(words))
@@ -392,12 +398,12 @@ def _fight_phrases(question: str) -> list[str]:
 
 def asks_how_to_fight(question: str, name: str, *, alone: bool = False, longer: tuple = ()) -> bool:
     """True when ``question`` asks how to beat, fight or survive ``name``, or for tips on him. A mention is not
-    enough. ``alone``: the name must be all that is asked about, not a part of something else. ``longer``: other
-    bosses' names that hold ``name``; inside one of them it is that other boss."""
+    enough. ``alone``: a last or secret boss, whose name must be all that is asked about. ``longer``: other bosses'
+    names that hold ``name``; inside one of them it is that other boss."""
     for other in (*longer, name):
         becomes = _THE_NAME if other == name else "someone else"
         question = re.sub(
             rf"(?<![A-Za-z0-9]){re.escape(other)}(?=s?(?![A-Za-z0-9]))", becomes, question, flags=re.IGNORECASE
         )
     wanted = _BEFORE_A_NAME + _THE_NAME + "s?" + _BEHIND_A_NAME if alone else _THE_NAME
-    return any(re.search(wanted, phrase, flags=re.IGNORECASE) for phrase in _fight_phrases(question))
+    return any(re.search(wanted, phrase, flags=re.IGNORECASE) for phrase in _fight_phrases(question, alone))

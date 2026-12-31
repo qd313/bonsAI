@@ -57,15 +57,16 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    beside = getattr(protected_names, "beside", None)
+    beside = getattr(protected_names, "beside_always", None)
     if any(isinstance(name, UnfoundBossName) for name in protected_names or ()):
         # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
         # changed the marks left behind, and the words of a cover the AI had written came into view.
         found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
         first = cover_thinking_text(
-            text, carrying(found, "", beside), hold_back_incomplete_trailing=hold_back_incomplete_trailing
+            text, carrying(found, "", None, beside), hold_back_incomplete_trailing=hold_back_incomplete_trailing
         )
-        shown = _without_the_names(first, protected_names, hold_back_incomplete_trailing)
+        # An ordinary word is told by how the whole thinking uses it, hidden sentences and all.
+        shown = _without_the_names(first, protected_names, hold_back_incomplete_trailing, judged=text if beside else "")
         # Only a name in two parts can lose one of them, and only where the first step hid something.
         in_parts = [name for name in protected_names if re.search(r"\W", name.strip())]
         if not in_parts or HIDDEN_WORDS not in first:
@@ -77,14 +78,17 @@ def cover_thinking_text(
 
 
 def _without_the_names(
-    text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, beside: Optional[Beside] = None
+    text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, beside: Optional[Beside] = None,
+    judged: str = "",
 ) -> str:
     """``cover_thinking_text`` for the names alone."""
     if not text:
         return text  # all of it held back already
     if hold_back_incomplete_trailing:
-        text = cut_before_an_untold_word(text, [*protected_names, *(beside.opened if beside else ())])
-    counted = names_that_count(protected_names, _split_sentence_units(text), hold_back_incomplete_trailing)
+        text = cut_before_an_untold_word(text, protected_names)
+    if not text:
+        return text  # one word so far, which may still be an ordinary one or a boss
+    counted = names_that_count(protected_names, _split_sentence_units(judged or text), hold_back_incomplete_trailing)
     names = [kept(n) for n in counted.names if (n or "").strip()]
     if not names and not beside:
         return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]

@@ -202,9 +202,10 @@ def names_typed(
         for one in (name, name.split(":")[0], without_file_tags(name)) if one.strip()
     }
     # The game's title is in the questions about it, and is no boss typed there, whatever he is called.
-    text = earlier.typed
+    text, now = earlier.typed, question
     for one in sorted(titles, key=len, reverse=True):
-        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(one.strip())}(?![A-Za-z0-9])", "|", text, flags=re.IGNORECASE)
+        title_in = rf"(?<![A-Za-z0-9]){re.escape(one.strip())}(?![A-Za-z0-9])"
+        text, now = (re.sub(title_in, "|", said, flags=re.IGNORECASE) for said in (text, now))
     called = {normalize_alias(one) for one in titles}
     bare = {name.lower() for name in unnoted}
     noted = tuple(name for name in every if name.lower() not in bare)
@@ -222,7 +223,7 @@ def names_typed(
         elif name.lower() in bare:
             if _asked(name, text):
                 counted.append(name)
-            elif not _asked(name, question):  # a mention now opens nothing beside an earlier name either
+            elif not _asked(name, now):  # a mention now opens nothing beside an earlier name either
                 hidden.append(name)
         elif name_appears_in_text(text, name):
             counted.append(name)
@@ -245,16 +246,25 @@ def beside_the_typed(typed: Typed, names: list[str], without_typing: list[str]) 
     """``names``, the turn's names to cover, carrying what stays covered beside the names typed earlier.
 
     ``without_typing``: the names this turn would cover had nothing been typed earlier. A sentence stays covered
-    where it names one of those that ``names`` no longer has, and a name still hidden."""
+    where it names one of those that ``names`` no longer has, and a name still hidden. A list of bosses lets the
+    answer show some names; the thinking, the buttons and the steps never do, so they are judged without it."""
     if not typed.names:
         return names
     listed = getattr(getattr(names, "boss_list", None), "listed", frozenset())
     before = [*without_typing, *getattr(getattr(without_typing, "boss_list", None), "hidden", ())]
     now = {*names, *getattr(getattr(names, "boss_list", None), "hidden", ()), *listed}
-    opened = tuple(name for name in before if name not in now)
-    hidden = tuple(name for name in typed.hidden if name not in listed)
-    beside = Beside(opened, hidden, tuple(_own_names(typed.names.split("\n"), hidden))) if opened and hidden else None
-    return carrying(names, typed.names, beside)
+
+    def _beside(opened: list, hidden: tuple) -> Any:
+        if not opened or not hidden:
+            return None
+        own = tuple(_own_names(typed.names.split("\n"), hidden))
+        return Beside(tuple(str(name) for name in opened), hidden, own, without_typing)
+
+    return carrying(
+        names, typed.names,
+        _beside([name for name in before if name not in now], tuple(n for n in typed.hidden if n not in listed)),
+        _beside([name for name in without_typing if name not in names], typed.hidden),
+    )
 
 
 def telling_the_screen(

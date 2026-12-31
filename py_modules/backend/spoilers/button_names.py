@@ -50,7 +50,7 @@ def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
 def words_without_protected_names(text: str, protected_names: Sequence[str]) -> str:
     """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss"), however it is
     written. A line that names a boss typed earlier and one still hidden loses both (beside_a_hidden_name.py)."""
-    beside = getattr(protected_names, "beside", None)
+    beside = getattr(protected_names, "beside_always", None)
     if beside and beside.both([text]):
         protected_names = [*protected_names, *beside.opened]
 
@@ -80,8 +80,7 @@ def neutralize_protected_names_in_branch_menu(
     if not branches or not protected_names:
         return branches
     names = [kept(n) for n in protected_names if (n or "").strip()]
-    beside = getattr(protected_names, "beside", None)
-    names = carrying(names, "", beside)
+    names = carrying(names, "", None, getattr(protected_names, "beside_always", None))
     if not names:
         return branches
 

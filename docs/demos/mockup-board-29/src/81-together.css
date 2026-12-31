@@ -1,0 +1,7 @@
+<style>
+/* Board 29. Every name starts with g29. All else is board 27's and board 25's. */
+@media (min-width: 1000px) { .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1290px; } }
+@media (min-width: 1340px) { .opt:last-child > .t22-stage { margin-top: 54px; } .t22-line { min-height: 4.4em; } }
+.f27-count th:first-child { padding-left: 0; text-align: left; }
+.v .g29-card .v-btns { display: grid; grid-template-columns: 1fr 1fr; }
+</style>

@@ -91,11 +91,13 @@ All notable changes to this project are documented in this file.
 - **A boss stays hidden** even when bonsAI found no note about him.
 - **"Save to Desktop" warns the reader.** Hidden parts stand between two SPOILER lines in the file.
 - **"Install Ollama" asks first what to install,** and Cancel downloads nothing.
+- **Ten more games have notes.** They come with the knowledge base download, not with the plugin.
 
 ### Added
 
 - **Settings by asking.** A short order such as "no spoilers please" or "always answer in German" is done at once, also while the AI is off. Ask where a setting is, and one press takes you there.
-- **An offer for your own words.** Ask something like "I can't read a thing, blow the words right up", and a change may be offered under the answer. Nothing changes until you press. This needs the AI.
+- **An offer for your own words.** Say something like "I can't read a thing, blow the words right up", and bonsAI may ask "Change Text size to Large?" in the place of an answer, with "Change it", "Leave it" and "Ask the AI instead". No answer is written and the question does not stay in the chat. "Change it" changes it at once and puts the highlight on "Undo". After "Leave it" or "Ask the AI instead" the same offer does not come again in that chat. B puts your words back into the box. It also works while the AI still has to load, with Stop and with the panel closed. This needs the AI.
+- **Notes for ten more games:** Elden Ring, The Witcher 3, Stardew Valley, Hollow Knight: Silksong, Monster Hunter: World, Slay the Spire 2, Dave the Diver, Cult of the Lamb, Vampire Survivors and Grand Theft Auto VI. That is 245 notes. They come with the knowledge base download, not with the plugin.
 
 ### Changed
 
@@ -130,6 +132,7 @@ All notable changes to this project are documented in this file.
 
 **Search and notes**
 
+- A question about making wine no longer gets tips about Wine, the program.
 - When your chats, notes or the knowledge base cannot be read, bonsAI says so, shows the real error and lets you try again, instead of saying there is nothing.
 - A notes file that cannot be read is never written over. A note that cannot be saved or removed now says why.
 
@@ -144,7 +147,8 @@ All notable changes to this project are documented in this file.
 - The small AI often answers "Which bosses are there?" vaguely.
 - A boss the knowledge base does not know is hidden only if the AI hides him.
 - While a game runs, bonsAI takes every question to be about that game. Ask about another game then, and its bosses are hidden only if the AI hides them.
-- Settings by asking understands English only, and does not catch every way of asking.
+- Settings by asking understands English only, and does not catch every way of asking. About 1 wish in 4 is not noticed and gets an ordinary answer (44 of 60 noticed on 28 December).
+- A question held because ten chats are saved, or one that waited on the game log card, is not checked for a wish about a setting.
 - The thinking line may show a story twist that is told without a name and without saying it is a secret.
 - Words behind a hidden part can still be hidden with it when the answer is oddly laid out.
 

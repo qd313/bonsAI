@@ -278,6 +278,41 @@ it("an offer leaves the older answer's choice buttons as they were", async () =>
   expect(document.body.textContent).toContain("In the cave.");
 }, 20000);
 
+it("the panel closed and opened while it looks: the older answer has its choice buttons again with the offer", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };
+  const branches = { question: "Where are you?", options: [{ id: "a", label: "At the START gate" }, { id: "b", label: "At the END gate" }] };
+  const older = [{ id: "q", role: "user", text: "how do i beat the boss" }, { id: "a", role: "assistant", text: "In the cave.", ask_mode: "strategy", strategy_guide_branches: branches }];
+  const is = { asked: false, found: false };
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  /* As the back end has it: the question stands in the chat while it is looked at, and is taken out with the offer. */
+  setRpcHandler("get_chat_slot", () => ({
+    ok: true,
+    slot: { ...slot, turns: is.asked && !is.found ? [...older, { id: "w", role: "user", text: words, request_id: 1 }] : older },
+  }));
+  window.localStorage.setItem("bonsai:active-chat-slot", "one");
+  const panel = await openPanel();
+  await waitFor(() => expect(document.body.textContent).toContain("At the START gate"));
+  setRpcHandler("start_background_game_ai", () => ((is.asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => {
+    if (!is.asked) return idleBackgroundStatusFixture();
+    const base = { ...idleBackgroundStatusFixture(), request_id: 1, question: words, chat_slot_id: "one" };
+    return is.found
+      ? { ...base, status: "setting_offer", setting_offer: { wish: { kind: "change", setting: "textSize", value: "Large" }, chat_id: "one", chat_gone: false } }
+      : { ...base, status: "pending" };
+  });
+  await panel.ask(words);
+  cleanup();
+  const plugin = (await import("./index")).default as { content?: unknown };
+  render(plugin.content as ReactElement);
+  await wait(600);
+  is.found = true;
+  await waitFor(() => expect(document.querySelector(".bonsai-chat-end-card .bonsai-allow-card__title")).not.toBeNull(), { timeout: 8000 });
+  await wait(600);
+  expect(document.body.textContent).toContain("In the cave.");
+  expect(document.body.textContent).toContain("At the START gate");
+}, 20000);
+
 it("stepping to the new-chat spot while it looks: the words go into the box, and no card stands there", async () => {
   const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
   const slot = { id: "one", label: "Boss", created_at: 1, updated_at: 1, turn_count: 2 };

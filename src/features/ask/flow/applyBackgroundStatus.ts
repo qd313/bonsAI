@@ -143,7 +143,7 @@ type BackgroundStatusParts = {
   /** The hook's own arguments; only these four are read. */
   args: Pick<
     UseBonsaiAskOrchestrationArgs,
-    "activeSlotIdRef" | "onGeneratingSlotChange" | "onSlotTurnsChanged" | "onSlotAnswerFinished" | "onChatTakenBack"
+    "activeSlotIdRef" | "onGeneratingSlotChange" | "onSlotTurnsChanged" | "onSlotAnswerFinished" | "onChatTakenBack" | "onChatReopen"
   >;
 
   // --- State it writes ---

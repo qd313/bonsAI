@@ -89,6 +89,8 @@ export type UseBonsaiAskOrchestrationArgs = {
   askAfterVoiceRef?: RefObject<((question?: string, opts?: AskOllamaOpts) => Promise<void>) | null>;
   /** The back end deleted a chat it was given for a question that got an offer: the screen must leave it. */
   onChatTakenBack?: (chatId: string) => void;
+  /** Read the chat on screen again as a panel opening does, so its newest answer gets its rating row and choices. */
+  onChatReopen?: (chatId: string) => void;
   /** Reload slot transcript from disk after terminal Ask completion. */
   onSlotTurnsChanged?: () => void;
   /** Which slot the backend is generating for right now, or null when nothing is pending. */

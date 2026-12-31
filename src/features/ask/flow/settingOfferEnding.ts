@@ -17,7 +17,7 @@
  * written over, and a card that already waits stays. After the X they go nowhere.
  *
  * The press remembered what was on screen (`putBack` on the last ask): the rows, the choice buttons and the rest come
- * back as they were. A screen rebuilt meanwhile reads the chat again instead. The list of steps is the game's, and
+ * back as they were. A screen rebuilt meanwhile reads the chat again instead, as a panel opening does. The list of steps is the game's, and
  * comes back on screen and on disk either way.
  */
 import type { MutableRefObject } from "react";
@@ -36,7 +36,7 @@ export type SettingOfferParts = {
   args: {
     activeSlotIdRef?: { readonly current: string | null };
     onGeneratingSlotChange?: (slotId: string | null) => void;
-    onSlotTurnsChanged?: () => void;
+    onChatReopen?: (chatId: string) => void;
     onChatTakenBack?: (chatId: string) => void;
   };
   setIsAsking: (next: boolean) => void;
@@ -104,7 +104,7 @@ export function endWithSettingOffer(status: BackgroundRequestStatus, parts: Sett
     parts.pendingArchiveTurnRef.current = null;
     if (!offer.chat_gone) {
       if (last.putBack && last.slotId === offer.chat_id) last.putBack();
-      else args.onSlotTurnsChanged?.();
+      else args.onChatReopen?.(offer.chat_id);
     }
   }
   const words = (status.question ?? "").trim();

@@ -111,7 +111,8 @@ All notable changes to this project are documented in this file.
 
 **Hidden words and spoilers**
 
-- A boss you have not named is hidden wherever he stands, also when his note was not found, and his cover does not come off while you read. A short follow-up such as "and in the second phase?" keeps the boss from the question before covered.
+- A boss you have not named is hidden wherever he stands, also when his note was not found, and his cover does not come off while you read. A short follow-up such as "and in the second phase?" keeps the boss from the question before covered, unless you typed his name yourself earlier in that chat.
+- A boss you typed yourself earlier in the chat stays readable in later answers about the same game. Ask "how do i beat the soul master", then "and in the second phase?", and his name is no longer hidden. A sentence that also names a boss you never typed stays hidden, and a sentence with your boss comes once it is finished.
 - Words the AI writes right behind a hidden part, on the same line, no longer stay hidden with it when the rest of the answer is tidy.
 - A boss with an everyday name, such as Bear in Red Dead Redemption 2, no longer hides every sentence with that word.
 - A few oddly laid out answers, mostly with hidden parts in lists, no longer leave hidden words or a protected name readable. A hidden part with nothing in it is gone, and Copy keeps the safety line.

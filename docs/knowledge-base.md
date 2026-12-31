@@ -238,8 +238,13 @@ beside it is the writer's record of where each row came from, and the build skip
   needs a change in `_STRUCTURED_CARD_LABELS` in `ollama_prompts.py` too.
 - `section_id` and `game_id` must be unique across the seed and every notes file. `source_version` is the wiki revision
   the text was read at. It is what makes a note `wiki_verified`.
-- **Wiki notes are trimmed, not rewritten.** `scripts/kb/extract_wiki_notes.py` cuts a wiki page's own tactics text to
-  length, with no word changed and no sentence added. An AI may cut. It may not write a sentence into a wiki note.
+- **Wiki notes are written from a bare list of facts, not from the page's sentences** (since November 2026). Trimmed page
+  text lost facts and carried the game's own words along. Every sentence is then read against its page by somebody who did
+  not write it, and the text that lands is the text that was read. The older trimming tool,
+  `scripts/kb/extract_wiki_notes.py`, still exists.
+- **A new game is one file.** Its `games` row, its other names and its notes stand together in `data/kb/notes/<game>.json`. It
+  also needs a place on the story or no-story list (`spoiler_title_profiles.py` and its screen twin) and, for a story game, an
+  entry in `boss_list_unnoted.py`. A game Steam never numbered carries a made-up key in `igdb_id`.
 - **Tips** (`data/kb/compat_patterns.json`) have a topic, platforms, text, and may name one game by its key. The 28
   topics are the ones the router knows. A new topic needs a routing rule in `compat_topic_router.py`.
 - **A "Starting out in X" name needs the `starting_out` kind.** The build refuses otherwise.

@@ -2,7 +2,7 @@
 
 Purpose: The words of one short question to the small AI, and the strict reading of what it says back: nothing, a
 change (which setting, to what) or "where is it" (which setting).
-Used for: settings_wish_look.py, which asks behind a finished answer. The screen checks what is named against its own
+Used for: settings_wish_look.py, which asks before a typed question is answered. The screen checks what is named against its own
 list of settings (settingsWishOffer.ts) before anything is shown.
 Solves: A list of words understood 5 of 60 requests in everyday words; this question understood 43 of 60 on the
 Deck's model (plan 118). It also took 29 of 120 trick sentences about a game for a wish, so what it says is only

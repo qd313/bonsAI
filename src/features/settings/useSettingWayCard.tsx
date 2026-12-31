@@ -63,7 +63,7 @@ export function useSettingWayCard(ask: (question: string) => unknown, chat: stri
     if (!offered || offered.made !== null) return;
     const words = takeHeldLogQuestion();
     if (words) askTheAi(words, askRef.current);
-  }, [offered]);
+  }, [offered, offered?.made]);
 
   const wasOn = useRef(chat);
   useEffect(() => {
@@ -100,7 +100,7 @@ export function useSettingWayCard(ask: (question: string) => unknown, chat: stri
     const words = take();
     if (!words) return;
     if (words.offered?.made) turnDownOffer(words.offered.chatId, words.offered.made);
-    setSettingLine({ kind: "left", place: "end", question: words.question });
+    setSettingLine({ kind: "left", question: words.question });
   };
   const askAi = () => {
     const words = take();

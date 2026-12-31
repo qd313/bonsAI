@@ -2,8 +2,7 @@
 
 Purpose: The look that may put an offer in the place of an answer. The screen sends along what may be offered; the
 look asks the small AI what the words name, and hands the name back only when it is one of those. Also the one
-`stop_settings_wish()` that ends a running look, and, for a screen that still asks behind a finished answer,
-`check_settings_wish()`.
+`stop_settings_wish()` that ends a running look.
 Used for: ollama_ask_service.py (`look_before_the_answer`), background_ask_rpc.py (`plan_a_look`, and what becomes
 of the question when an offer is found), main.py (Stop's neighbours: clearing and unloading).
 Solves: An answer that knew nothing of the offer under it contradicted it. An offer found first needs no answer.
@@ -39,9 +38,7 @@ from backend.ask.ollama_loading_line import AWAKE_LOAD_MS, wait_of, watch_model_
 from backend.ask.ollama_window_fit import ollama_base_from_chat_url
 from backend.core.abort_blocked_read import shut_socket
 from backend.core.early_socket_connection import open_reporting_socket
-from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_reply_limits import read_json_capped
-from backend.ollama.ollama_urls import OllamaAddressRefused, normalize_ollama_base
 from backend.ollama.token_accounting_service import choose_window_tokens, loaded_window_tokens
 from backend.settings.settings_wish import SETTING_IDS, read_wish, wish_messages
 from backend.settings.settings_wish_words import may_be_a_wish
@@ -57,7 +54,7 @@ _MAX_ALLOWED_CHARS = 40
 
 
 class _Check:
-    """One check: whether it was told to stop, and the socket it is waiting on."""
+    """One look: whether it was told to stop, and the socket it is waiting on."""
 
     def __init__(self) -> None:
         self.stopped = threading.Event()
@@ -77,7 +74,7 @@ _running: Optional[_Check] = None
 
 
 def stop_settings_wish() -> None:
-    """End the running check, if there is one. Returns at once."""
+    """End the running look, if there is one. Returns at once."""
     global _running
     check, _running = _running, None
     if check is not None:
@@ -103,15 +100,6 @@ def _body(model: str, question: str, game: str, keep_alive: str, window: int) ->
         "keep_alive": keep_alive,
         "options": {"temperature": 0, "seed": 1, "num_predict": 14, **({"num_ctx": window} if window > 0 else {})},
     }
-
-
-def _ask(check: _Check, base: str, model: str, question: str, game: str, keep_alive: str) -> Optional[dict]:
-    """Blocking. Out: what the AI named, or None; None too when the model is not loaded or the check was stopped."""
-    window = loaded_window_tokens(base, model)
-    if not window or check.stopped.is_set():
-        return None
-    said = _request(check, base, _body(model, question, game, keep_alive, window), _LOADED_SECONDS)
-    return read_wish(said["message"]["content"])
 
 
 def read_setting_offers(payload: Any) -> dict[str, frozenset[str]]:
@@ -232,61 +220,5 @@ async def look_before_the_answer(
     finally:
         if watch is not None:
             watch.cancel()
-        if _running is check:
-            _running = None
-
-
-def _finished_question(state: dict, request_id: Any) -> str:
-    """The question of the finished answer with this number, or "" when there is no such answer to look behind."""
-    finished = (
-        state.get("status") == "completed"
-        and state.get("success") is True
-        and state.get("kind", "ask") == "ask"
-        and state.get("request_id") == request_id
-        and state.get("model")
-        and not state.get("low_memory")
-        and not state.get("rest_missing")
-    )
-    return str(state.get("question") or "") if finished else ""
-
-
-async def check_settings_wish(plugin: Any, request_id: Any = None, pc_ip: str = "") -> dict:
-    """In: the finished answer's number and the address it was asked at. Out: {"wish": what the AI named, or None}."""
-    global _running
-    stop_settings_wish()
-    check = _running = _Check()
-    nothing = {"wish": None}
-    try:
-        state = dict(plugin._background_state)
-        question = _finished_question(state, request_id)
-        if not may_be_a_wish(question):
-            return nothing
-        settings = await plugin.load_settings()
-        app_id, game = str(state.get("app_id") or ""), str(state.get("app_name") or "")
-        if app_id and question_wants_game_log(question, titles_around(settings, game)):
-            return nothing
-        try:
-            base = normalize_ollama_base(str(pc_ip or ""))[2]
-        except OllamaAddressRefused:
-            return nothing
-        if check.stopped.is_set():
-            return nothing
-        keep_alive = effective_keep_alive(settings.get("ollama_keep_alive"), base, source="settings wish")
-        started = time.monotonic()
-        wish = await asyncio.to_thread(_ask, check, base, str(state["model"]), question, game, keep_alive)
-        if check.stopped.is_set():
-            logger.info("settings wish: stopped after %.1f s", time.monotonic() - started)
-            return nothing
-        logger.info(
-            "settings wish: checked in %.1f s, %s",
-            time.monotonic() - started,
-            f"named {wish['kind']} {wish['setting']}" if wish else "nothing to offer",
-        )
-        return {"wish": wish}
-    except Exception as exc:  # the answer is on screen; a failed check shows nothing
-        if not check.stopped.is_set():
-            logger.error("settings wish: the check failed (%s: %s)", type(exc).__name__, exc)
-        return nothing
-    finally:
         if _running is check:
             _running = None

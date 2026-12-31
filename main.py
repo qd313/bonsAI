@@ -1457,18 +1457,8 @@ class Plugin:
 
     # --- Ask RPC (foreground + background lifecycle) ---
 
-    async def check_settings_wish(self, request_id: Any = None, pc_ip: str = "") -> dict:
-        """Behind a finished answer: did its question ask to change a setting? Names it; changes nothing."""
-        return await settings_wish_look.check_settings_wish(self, request_id, pc_ip)
-
-    async def stop_settings_wish(self) -> dict:
-        """The screen has moved on (another question, another chat): end that check now."""
-        settings_wish_look.stop_settings_wish()
-        return {"ok": True}
-
     async def ask_game_ai(self, question: Any = "", PcIp: str = ""):
         """Feature: Foreground Ask RPC. Input: question payload + PcIp. Output: terminal result dict."""
-        settings_wish_look.stop_settings_wish()
         logger.info("ask_game_ai: RPC entry (arg type=%s)", type(question).__name__)
         (
             parsed_question,

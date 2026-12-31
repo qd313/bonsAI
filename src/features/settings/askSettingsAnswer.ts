@@ -35,12 +35,12 @@ export function settingsAsk(question: string, moment: { pictureAttached: boolean
 export function doForWords(question: string, asked: AskSettingsResult, now: AskSettingsNow): void {
   const { setting } = asked;
   const change = asked.kind === "change" ? changeSettingByAsking(setting, asked.to) : null;
-  if (change) return setSettingLine({ kind: "done", place: "end", question, setting, value: change.to, from: change.from, undo: change.undo });
+  if (change) return setSettingLine({ kind: "done", question, setting, value: change.to, from: change.from, undo: change.undo });
   const why = asked.kind === "go" ? asked.why : null;
   const value = askSettingValueNow(setting, now);
-  if (why === "already" && value !== undefined) return setSettingLine({ kind: "already", place: "end", question, setting, value });
+  if (why === "already" && value !== undefined) return setSettingLine({ kind: "already", question, setting, value });
   /* Also a change that the Kids lock forbids: the gray row there says why. Auto or Quick has no row to go to. */
-  if (askSetting(setting).row === null) return setSettingLine({ kind: "left", place: "end", question });
+  if (askSetting(setting).row === null) return setSettingLine({ kind: "left", question });
   setSettingLine(null);
   holdLogQuestion({ question, picture: null, wayTo: { setting, showsMore: why === "shows-more" } });
 }

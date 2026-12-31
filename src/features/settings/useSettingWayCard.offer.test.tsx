@@ -313,6 +313,18 @@ describe("an offer in place of an answer", () => {
     expect(starts()[1]!.question).toBe(WISH);
   });
 
+  it("comes before the settings have loaded: it is checked once they have", async () => {
+    draw();
+    await send();
+    publishSettingsForAsking(null, {});
+    look.done = true;
+    await wait(1800);
+    expect([card(), starts().length]).toEqual([null, 1]);
+    act(() => publishSettingsForAsking({ ...NOW, chatTextSize: "large" }, setters));
+    await wait(300);
+    expect(starts().map((p) => p.setting_offers !== undefined)).toEqual([true, false]);
+  });
+
   it("in a chat made only for it, the screen leaves that chat and the card is still there", async () => {
     look.chatGone = true;
     await offered(null);
@@ -418,7 +430,7 @@ describe("with the panel closed meanwhile", () => {
 
 it("an older line about a setting is gone once the next question is sent", async () => {
   draw();
-  act(() => setSettingLine({ kind: "left", place: "end", question: "old words" }));
+  act(() => setSettingLine({ kind: "left", question: "old words" }));
   await send();
   expect(line()).toBeNull();
 });

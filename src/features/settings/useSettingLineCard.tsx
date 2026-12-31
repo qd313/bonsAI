@@ -25,7 +25,7 @@ import { useStandingLine } from "./useStandingLine";
  * Out: the words with their line, or null.
  */
 export function useSettingLineCard(chat: string | null, whichStepOpen = false): ChatEndCard | null {
-  const standing = useStandingLine(chat, "end");
+  const standing = useStandingLine(chat);
   const undoNav = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
     if (whichStepOpen) dropLineAtTheEnd();

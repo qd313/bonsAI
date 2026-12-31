@@ -32,7 +32,7 @@
  *   - The count below is written as a comment rather than as a value anything can
  *     read. Nothing would use it, and an unused value fails one of the checks.
  *
- * 77 names at the time this was written.
+ * 75 names at the time this was written.
  */
 export type BonsaiRpcMethod =
   | "abort_background_game_ai"
@@ -48,7 +48,6 @@ export type BonsaiRpcMethod =
   | "cancel_voice_install"
   | "check_ask_log_permission"
   | "check_proton_folder_card"
-  | "check_settings_wish"
   | "clear_plugin_data"
   | "clear_rag_corpus_demotes"
   | "clear_strategy_checklist_session"
@@ -104,7 +103,6 @@ export type BonsaiRpcMethod =
   | "start_local_ollama_setup"
   | "start_rag_corpus_download"
   | "start_voice_transcription"
-  | "stop_settings_wish"
   | "stop_voice_transcription"
   | "suggest_rag_corpus_tip"
   | "sum_up_chat_slot"

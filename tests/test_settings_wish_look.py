@@ -12,7 +12,7 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 
@@ -24,7 +24,7 @@ from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 from backend.ask import answer_wait_times, ollama_ask_service  # noqa: E402
 from backend.chats import chat_slot_service  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
-from backend.ollama import ollama_keep_alive_rule, token_accounting_service  # noqa: E402
+from backend.ollama import ollama_game_unload, ollama_keep_alive_rule, token_accounting_service  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
 from backend.settings import settings_wish_look  # noqa: E402
@@ -419,6 +419,18 @@ class WhileItLooks(_Base):
         await self.plugin.forget_background_game_ai()
         self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
         self.assertEqual((await self.plugin.get_background_game_ai_status())["status"], "idle")
+
+    async def test_unloading_the_plugin_lets_go(self):
+        await self.looking(self.chat_with_a_turn())
+        await self.plugin._unload()
+        self.assertTrue(await asyncio.to_thread(self.ai.client_gone.wait, 2), "the connection is still open")
+
+    async def test_a_game_that_starts_leaves_it_alone_as_it_leaves_an_answer_being_written(self):
+        await self.looking(self.chat_with_a_turn())
+        self.addCleanup(ollama_keep_alive_rule.note_game_running, False)
+        with patch.object(ollama_game_unload, "_wait_task", new=AsyncMock()):
+            await self.plugin.note_ollama_game_session("1145360", True, True)
+        self.assertFalse(await asyncio.to_thread(self.ai.client_gone.wait, 0.3))
 
     async def test_a_deleted_chat_stays_deleted(self):
         chat = await self.chat_made_for(WISH)

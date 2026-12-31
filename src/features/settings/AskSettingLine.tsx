@@ -4,7 +4,7 @@
  * Purpose: The framed line "Text size is now Large." with "Undo", and the same line with other words and no, one or two
  * buttons.
  *
- * Used for: useSettingLineCard.tsx, at the end of the chat, and UnderAnswerSlot.tsx, under an answer. Drawn after docs/demos/mockup-board-25 (`s1-said`) and
+ * Used for: useSettingLineCard.tsx, at the end of the chat. Drawn after docs/demos/mockup-board-25 (`s1-said`) and
  * mockup-board-27 (`f27-line`).
  *
  * Does not: Know what a press does, change a setting, or answer Up and Down.
@@ -14,7 +14,7 @@
  *   [ first ] <- Left, Right -> [ second ]       `entryNav` is the first one's node
  *
  * Up, Down, Left on the first and Right on the last are not claimed here. They go to the container the line stands in,
- * which must answer them (ChatEndSlot.tsx and UnderAnswerSlot.tsx).
+ * which must answer them (at the end of the chat that is ChatEndSlot.tsx).
  *
  * The buttons draw the white ring themselves and Steam's frame is off on them. Steam places its frame once, when a
  * button takes the highlight, and a press here moves the button: the frame stayed where "Change it" had been.
@@ -33,8 +33,6 @@ export type AskSettingLineProps = {
   buttons?: ReadonlyArray<{ label: string; onPress: () => void }>;
   /** The nav node of the first button: where the highlight enters. */
   entryNav?: NavRefHolder;
-  /** The first button's own element, for a place that is found by it. */
-  entryEl?: (el: HTMLElement | null) => void;
   /** What tells this line from the last one, and whether the page comes along to a new one. */
   coming?: unknown;
   comesUp?: ComesUp;
@@ -49,7 +47,7 @@ export function settingAndValue(setting: string, between: string, value: AskSett
   );
 }
 
-export function AskSettingLine({ children, buttons = [], entryNav, entryEl, coming, comesUp }: AskSettingLineProps) {
+export function AskSettingLine({ children, buttons = [], entryNav, coming, comesUp }: AskSettingLineProps) {
   const lineRef = useComesUpAboveDock(coming, comesUp);
   const navs = useRef<NavRefHolder[]>([]);
   const els = useRef<(HTMLElement | null)[]>([]);
@@ -70,7 +68,6 @@ export function AskSettingLine({ children, buttons = [], entryNav, entryEl, comi
               className="bonsai-note-card__btn"
               ref={(el: HTMLDivElement | null) => {
                 els.current[i] = el;
-                if (i === 0) entryEl?.(el);
               }}
               onOKButton={onPress}
               onClick={onPress}

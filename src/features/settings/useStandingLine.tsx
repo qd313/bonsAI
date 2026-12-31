@@ -11,7 +11,8 @@
  *
  * How it works: The line stands only in the chat it belongs to, and only while the setting still is what the line says:
  * changed on its tab since, the line is gone. After "Undo" the setting changes at once. The button stays, deaf, until
- * the highlight has left it for the question box, which lets the second A of a quick hand pass by.
+ * the highlight has left it for the question box, which lets the second A of a quick hand pass by. A line brought by
+ * a press on a card has its "Undo" under the highlight from the start, so there it is deaf at first (`undoFrom`).
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -65,7 +66,7 @@ export function useStandingLine(chat: string | null): StandingLine | null {
   if (!line || !stands) return null;
 
   const undo = async () => {
-    if (leaving.current || line.kind !== "done" || !line.undo()) return;
+    if (leaving.current || line.kind !== "done" || performance.now() < (line.undoFrom ?? 0) || !line.undo()) return;
     leaving.current = true;
     setSettingLine({ kind: "undone", question: line.question, setting: line.setting, value: line.from, chat });
     /* Pressed "0": it need not stay half a second, because the question box itself lets a second A pass by. */

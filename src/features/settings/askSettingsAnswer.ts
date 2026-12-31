@@ -31,11 +31,14 @@ export function settingsAsk(question: string, moment: { pictureAttached: boolean
   return asked ? () => doForWords(question, asked, now) : null;
 }
 
-/* In: the words, what they ask for and the settings now. Changes it, or says or shows why not. */
-export function doForWords(question: string, asked: AskSettingsResult, now: AskSettingsNow): void {
+/*
+ * In: the words, what they ask for and the settings now, and for a press on a card when its "Undo" may hear presses.
+ * Changes it, or says or shows why not.
+ */
+export function doForWords(question: string, asked: AskSettingsResult, now: AskSettingsNow, undoFrom?: number): void {
   const { setting } = asked;
   const change = asked.kind === "change" ? changeSettingByAsking(setting, asked.to) : null;
-  if (change) return setSettingLine({ kind: "done", question, setting, value: change.to, from: change.from, undo: change.undo });
+  if (change) return setSettingLine({ kind: "done", question, setting, value: change.to, from: change.from, undo: change.undo, undoFrom });
   const why = asked.kind === "go" ? asked.why : null;
   const value = askSettingValueNow(setting, now);
   if (why === "already" && value !== undefined) return setSettingLine({ kind: "already", question, setting, value });

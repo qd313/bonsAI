@@ -3,7 +3,8 @@
  *
  * Purpose: Draws the typed words with the card under them, and does what its presses say. Two cards. The way: "Take me
  * there" shows the setting's tab with the highlight on its row, and B comes back. The offer, found by the AI in place
- * of an answer: "Change it" makes the change and says so, with "Undo". On both, "Leave it" changes nothing and says so,
+ * of an answer: "Change it" makes the change, and the line that says so takes the card's place at once, with the
+ * highlight on its "Undo" (useSettingLineCard.tsx). On both, "Leave it" changes nothing and says so,
  * "Ask the AI instead" sends the words as an ordinary question, and B puts them back into the question box.
  *
  * Used for: MainTab.tsx, which hands it to the end of the chat (ChatEndSlot.tsx).
@@ -35,6 +36,9 @@ import { SettingWayCard } from "./SettingWayCard";
 import { changeQuestion, settingWayWords } from "./settingWayWords";
 import { forgetNewChatTurnedDown, turnDownOffer } from "./settingsWish";
 import { offerFromWish } from "./settingsWishOffer";
+
+/* "Undo" comes where the highlight goes next, so it hears nothing for this long. */
+const UNDO_DEAF_MS = 500;
 
 /* The words go to the AI from the box, as if typed: words the back end turns down, or that need an address first, are
    then still there. An offer they had is turned down in their chat, and this question takes none along. */
@@ -91,10 +95,16 @@ export function useSettingWayCard(ask: (question: string) => unknown, chat: stri
     if (words && way && !goToSetting(way.setting)) giveBackLogQuestion(words, true);
   };
   const changeIt = () => {
-    const words = take();
-    if (!words || !change || !now) return;
-    const already = askSettingValueNow(change.setting, now) === change.to;
-    doForWords(words.question, already ? { kind: "go", setting: change.setting, why: "already" } : change, now);
+    if (!change || !now) return;
+    /* Already so: nothing to undo, so the card goes as after any press, and the highlight to the question box. */
+    if (askSettingValueNow(change.setting, now) === change.to) {
+      const words = take();
+      if (words) doForWords(words.question, { kind: "go", setting: change.setting, why: "already" }, now);
+      return;
+    }
+    /* The card goes at once: its line, or the way card when the change is refused, takes the highlight. */
+    const words = takeHeldLogQuestion();
+    if (words) doForWords(words.question, change, now, performance.now() + UNDO_DEAF_MS);
   };
   const leave = () => {
     const words = take();

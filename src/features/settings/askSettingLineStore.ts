@@ -24,8 +24,9 @@ export type SettingLine = {
   chat?: string | null;
 } & (
   | { kind: "left" }
-  /* `value`: what the setting is now. */
-  | ({ setting: string; value: AskSettingValue } & ({ kind: "done"; from: AskSettingValue; undo: () => boolean } | { kind: "undone" | "already" }))
+  /* `value`: what the setting is now. `undoFrom`: set when a press on a card brought the line. "Undo" then takes the
+     highlight, and hears nothing until that time (`performance.now()`). */
+  | ({ setting: string; value: AskSettingValue } & ({ kind: "done"; from: AskSettingValue; undo: () => boolean; undoFrom?: number } | { kind: "undone" | "already" }))
 );
 
 let line: SettingLine | null = null;

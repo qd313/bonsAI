@@ -227,16 +227,67 @@ describe("an offer in place of an answer", () => {
     expect(ring(s)).toBe(CHANGE);
   });
 
-  it("Change it changes the setting once and says so under the typed words, with Undo", async () => {
+  it("Change it changes the setting once, and the highlight is on Undo under the typed words", async () => {
     const s = await offered();
     await s.button("onOKButton");
-    await s.button("onOKButton");
-    await wait(900);
+    await wait(100);
     expect(changed()).toEqual(["large"]);
     expect(line()).toBe("Text size is now Large.Undo");
     expect(held()).toBe(WISH);
-    expect(ring(s)).toBe(BOX);
+    expect(card()).toBeNull();
+    expect(ring(s)).toBe("Undo");
     expect(starts()).toHaveLength(1);
+  });
+
+  it("a second A within half a second does not take the change back, a later one does", async () => {
+    const s = await offered();
+    await s.button("onOKButton");
+    await wait(200);
+    await s.button("onOKButton");
+    expect(changed()).toEqual(["large"]);
+    expect(line()).toBe("Text size is now Large.Undo");
+    await wait(450);
+    await s.button("onOKButton");
+    await wait(300);
+    expect(changed()).toEqual(["large", "normal"]);
+    expect(line()).toBe("Text size is Normal again.");
+    expect(ring(s)).toBe(BOX);
+  });
+
+  it("Down from Undo reaches the suggestion chips and then the question box", async () => {
+    const s = await offered();
+    await s.button("onOKButton");
+    await wait(300);
+    await s.press("onMoveDown");
+    expect(ring(s)).toBe("suggestion chips");
+    await s.press("onMoveDown");
+    expect(ring(s)).toBe(BOX);
+  });
+
+  it("the panel closed and opened after Change it: Undo is there, works, and does not pull the highlight", async () => {
+    const s = await offered();
+    await s.button("onOKButton");
+    await wait(700);
+    cleanup();
+    page().host.innerHTML = "";
+    const again = draw();
+    again.put(BOX);
+    await wait(900);
+    expect(line()).toBe("Text size is now Large.Undo");
+    expect(ring(again)).toBe(BOX);
+    again.put("Undo");
+    await again.button("onOKButton");
+    await wait(100);
+    expect(changed()).toEqual(["large", "normal"]);
+  });
+
+  it("an order typed and done at once leaves the highlight where it was", async () => {
+    const s = draw();
+    s.put(BOX);
+    await send("make the text bigger");
+    await wait(900);
+    expect(line()).toBe("Text size is now Large.Undo");
+    expect(ring(s)).toBe(BOX);
   });
 
   it("Leave it says nothing was changed, and that chat does not get the offer again", async () => {
@@ -296,6 +347,7 @@ describe("an offer in place of an answer", () => {
       await wait(900);
       expect(changed()).toEqual([]);
       expect(card()).toContain("Text size is on the Settings tab");
+      expect(ring(s)).toBe(GO);
     } finally {
       entry.underKidsLock = true;
     }

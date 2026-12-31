@@ -56,6 +56,39 @@ UNNOTED: dict[str, tuple[str, ...]] = {
         "Miraak", "Harkon", "Vyrthur", "Mercer Frey", "Ancano", "Karstaag", "Ebony Warrior",
     ),
     "The Legend of Zelda: Ocarina of Time": ("Ganon", "Ganondorf", "Nabooru"),
+    # The ten games of 2026-12-31: from each wiki's boss pages, read by the writer and again by the checker.
+    "Cult of the Lamb": (
+        "The One Who Waits", "One Who Waits", "Narinder", "Chained One", "Baal", "Aym", "Marchosias", "Yngya",
+        "Executioner", "Hagar", "Witness Agares", "Agares", "Bathin", "Astaroth", "Allocer",
+    ),
+    "Dave the Diver": (
+        "Yawie", "Lusca", "Kronosaurus", "Phantom Jellyfish", "Helicoprion", "Giant Gadon", "Gadon", "Goblin Shark",
+        "Clione", "Clione Queen", "Ebirah", "Torben",
+    ),
+    "Elden Ring": (
+        "Radagon", "Elden Beast", "Promised Consort", "Queen Marika", "Godfrey", "Hoarah Loux", "Gideon Ofnir",
+        "Sir Gideon", "Messmer", "Morgott", "Maliketh", "Gurranq", "Malenia", "Mohg", "Rykard",
+        "God-Devouring Serpent", "Placidusax", "Fortissax", "Fire Giant", "Godskin Duo", "Romina", "Bayle", "Midra",
+        "Metyr",
+    ),
+    "Grand Theft Auto VI": (
+        "Aldo Méndez", "Aldo Mendez", "Giorgio Gallo", "Gallo", "Karkinos",
+    ),
+    "Hollow Knight: Silksong": (
+        "Grand Mother Silk", "Mother Silk", "Lost Lace", "Bell Eater", "Lost Garmond", "Clover Dancers", "Karmelita",
+        "Carmelita", "Plasmified Zango", "Watcher at the Edge", "Seth", "Crust King Khann", "Nyleth", "First Sinner",
+        "The Unravelled", "Skull Tyrant", "Pinstress",
+    ),
+    "Monster Hunter: World": (
+        "Xeno'jiiva", "Xeno", "Shara Ishvalda", "Fatalis", "Alatreon", "Safi'jiiva", "Zorah Magdaros", "Nergigante",
+        "Velkhana", "Namielle", "Vaal Hazak", "Kulve Taroth", "Kushala Daora", "Teostra", "Lunastra", "Kirin",
+        "Behemoth", "Leshen", "Deviljho", "Bazelgeuse", "Raging Brachydios", "Furious Rajang",
+    ),
+    "The Witcher 3: Wild Hunt": (
+        "Eredin", "King of the Wild Hunt", "Caranthir", "Imlerith", "Nithral", "Crones", "Whispess", "Brewess",
+        "Weavess", "Ladies of the Wood", "Dettlaff", "Beast of Beauclair", "Gaunter O'Dimm", "O'Dimm",
+        "Master Mirror", "Man of Glass", "Olgierd", "The Caretaker", "Unseen Elder",
+    ),
 }
 
 # Where a name that is also the game's title means the game.

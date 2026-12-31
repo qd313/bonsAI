@@ -1,0 +1,304 @@
+{
+ "games": [
+  {
+   "game_id": 46,
+   "app_id": "582010",
+   "igdb_id": null,
+   "canonical_title": "Monster Hunter: World",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "action",
+    "rpg"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "monster hunter world",
+   "game_id": 46
+  },
+  {
+   "alias": "mh world",
+   "game_id": 46
+  },
+  {
+   "alias": "mhw",
+   "game_id": 46
+  },
+  {
+   "alias": "monster hunter world iceborne",
+   "game_id": 46
+  },
+  {
+   "alias": "mhw iceborne",
+   "game_id": 46
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 5300,
+   "game_id": 46,
+   "section_type": "starting_out",
+   "name": "Starting out in Monster Hunter: World",
+   "card": "Summary: Starting out in Monster Hunter: World means being a Hunter of the Fifth Fleet, based in Astera. You make your own Hunter and a Palico partner. You take quests to slay or capture monsters, then craft weapons and armor from their parts.\nTips: Gather traces such as footprints, drool and mucus, and your Scoutflies will lead you to the monster.\nTips: Add a piece of gear to the Wishlist to be told when you have all the materials for it.\nTips: The Whetstone never runs out. Sharpen when your melee weapon starts to bounce off.\nTips: When a quest is done you can stay and keep exploring in Expedition Mode.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Monster_Hunter:_World",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "909016",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5301,
+   "game_id": 46,
+   "section_type": "mechanic",
+   "name": "Choosing a weapon type",
+   "card": "Summary: There are 14 weapon types to choose from. Eleven are melee: Great Sword, Long Sword, Sword and Shield, Dual Blades, Hammer, Hunting Horn, Lance, Gunlance, Switch Axe, Charge Blade and Insect Glaive. Three are ranged: Bow, Light Bowgun and Heavy Bowgun.\nTips: Any armor goes with any weapon.\nTips: Cutting damage can sever the tail of some monsters. Repeated blunt hits to the head can stun and tire out most of them.\nTips: Each weapon has its own moves and its own upgrade path, and upgrades call for certain monster parts.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHW:_Weapons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "790384",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5302,
+   "game_id": 46,
+   "section_type": "mechanic",
+   "name": "Sharpness, bouncing and affinity",
+   "card": "Summary: Sharpness matters for melee weapons. Its color sets how much damage you do and what you can cut into, and it drops as you land hits. Affinity is your chance to hit harder or weaker.\nTips: If your weapon bounces, sharpen it or hit another part. Green or better usually gets through. What you need differs from part to part, and rage can change it too.\nTips: The Whetstone can be used forever. Let the whole sharpening move finish or it does not count. Whetfish Fins sharpen faster but do not last forever.\nTips: The Speed Sharpening skill makes sharpening quicker, Handicraft makes the sharpness gauge longer, and Mind's Eye/Ballistics stops bouncing.\nTips: Positive affinity is a chance of a stronger hit, negative affinity a chance of a weaker one. The Critical Eye skill raises it.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Sharpness",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "897697",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5303,
+   "game_id": 46,
+   "section_type": "mechanic",
+   "name": "Status ailments, blights and cures",
+   "card": "Summary: Poison, paralysis, sleep, stun, bleed and other status ailments each call for a different answer.\nTips: Poison drains your health. Drink an Antidote, which you make from Antidote Herb or buy from Provisions.\nTips: With paralysis you wait it out. Sleep and stun end if something hits you, and you can shorten a stun by tilting the stick and mashing buttons.\nTips: Bleeding hurts you when you run, roll or attack. Walking is safe, and crouching stops the bleeding after a while.\nTips: With Blastblight, roll a few times right away, because a hit or a long wait sets it off. Effluvium lowers your maximum health, and a Nullberry cures it.\nTips: The Cleanser Booster tool removes status ailments and elemental blights.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Status_Effects",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "918469",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5304,
+   "game_id": 46,
+   "section_type": "mechanic",
+   "name": "Mounting and the Clutch Claw",
+   "card": "Summary: Mounting lets you move around on a monster's body and hit chosen parts. The Clutch Claw, added in Iceborne, is another way to latch on.\nTips: The Glider Mantle, the Master Mounter skill and the Felyne Rider meal skill make mounting easier.\nTips: For the Clutch Claw, sheathe your weapon and press Aim and Interact. Your stamina drains while you hang on, and attacks still hurt you.\nTips: Strike one spot with your weapon enough times while latched to soften it for a while.\nTips: While latched on, a Flinch Shot fires all your Slinger ammo at once. Aimed at the head, it sends the monster the way it is facing, and crashing into a wall hurts it badly. It does not work on an enraged monster.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Slinger",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "898591",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5305,
+   "game_id": 46,
+   "section_type": "mechanic",
+   "name": "Canteen meals",
+   "card": "Summary: The Canteen in Astera and at Base Camps serves meals that give you boosts. Pay with zenny, Research Points or a voucher.\nTips: Meat raises attack, fish raises defense and vegetables raise elemental resistance. Drinks add no stat.\nTips: Fresh ingredients add health and make Food Skills more likely. Most Food Skills last until you faint.\nTips: Pick the Chef's Choice Platter when health is what you want.\nTips: Quests and deliveries add to the menu. After eating, you must wait 10 minutes or for the ingredients to refill.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHWI:_Canteen",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "878164",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5306,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Mantles and boosters",
+   "card": "Summary: Mantles and boosters are Specialized Tools. Equip one, then use it like an item. They never run out, but each has a cooldown.\nUses: The Ghillie Mantle hides you until you attack or get hurt. The Glider Mantle gives longer jumps and easier mounting.\nUses: The Rocksteady Mantle stops flinching from most hits and guards against roars, wind and tremors. Big knockdowns still get through. The Temporal Mantle dodges powerful attacks for you.\nUses: The Fireproof, Waterproof, Thunderproof, Iceproof and Dragonproof Mantles reduce damage from that element and stop its blight.\nTips: The Tool Specialist skill shortens cooldowns. You carry one tool at first, and two after the High Rank story.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHW:_Specialized_Tools",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "842619",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5307,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Flash, Screamer and Dung Pods",
+   "card": "Summary: Flash Pods, Screamer Pods and Dung Pods are Slinger ammo that does no damage but controls monsters. Item Boxes supply them, or you can craft them.\nUses: A Flash Pod, made from Flashbugs, briefly blinds nearby monsters and knocks flying ones out of the air.\nUses: A Screamer Pod forces burrowed monsters up. You make it from a Screamer Sac, carved from Noios.\nUses: A Dung Pod, made from Dung, drives off a monster it hits. It can take a moment and does not always work.\nTips: The Slinger holds one kind of ammo at a time. In the base game only Sword and Shield can fire it with the weapon out. Iceborne lets every weapon do it.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Slinger",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "898591",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5308,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Traps and Tranq Bombs",
+   "card": "Summary: Shock Traps, Pitfall Traps and Tranq Bombs are the items for trapping and capturing monsters.\nUses: For a Shock Trap, combine a Trap Tool with a Thunderbug. For a Pitfall Trap, combine a Trap Tool with a Net. Provisions sells the Trap Tool.\nUses: Make Tranq Bombs from Sleep Herb and Parashroom. Bowguns can fire Tranq Ammo, made from a Tranq Bomb and Normal Ammo 1.\nTips: You can carry one of each trap and eight Tranq Bombs.\nTips: Traps do not work on Elder Dragons, so do not rely on them there.\nTips: The Capture Master set bonus gives a high chance of better capture rewards, but not if you join the quest partway.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHW:_Item_List",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "784117",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5309,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Palico gadgets",
+   "card": "Summary: Palico gadgets are tools your Palico uses on hunts and expeditions. A gadget gets better as its proficiency rises.\nUses: Vigorwasp Spray is the starting gadget and heals you. With the Flashfly Cage, from the Bugtrappers in the Ancient Forest, your Palico sets down a cage you can use to flash and blind a monster.\nUses: Shieldspire, from the Protectors in the Wildspire Waste, draws a monster's attention. Coral Orchestra, from the Troupers in the Coral Highlands, plays boosting songs.\nUses: Plunderblade, from the Plunderers in the Rotten Vale, steals materials from monsters. Meowlotov Cocktail, from the Gajalakas, throws bombs.\nTips: In Iceborne, Vigorwasp Spray at proficiency 11 or higher also revives you once per quest or expedition when your health runs out.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHWI:_Palico_Gadgets",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "847230",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5310,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Potions and healing",
+   "card": "Summary: You get health back with a Potion, a Mega Potion, Vigorwasps or the Health Booster.\nUses: Make a Potion from Herb or buy it from Provisions. Combine a Potion with Honey for a Mega Potion. You can carry ten of each.\nUses: Vigorwasps in the field heal you. The Health Booster is a smoker that slowly restores health, and your Palico's Vigorwasp Spray heals too.\nTips: The Health Boost skill raises your maximum health, and Recovery Up makes healing restore more.\nTips: If Effluvium has shrunk your health bar, a Nullberry cures it.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHW:_Item_List",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "784117",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5311,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Scoutflies and tracking",
+   "card": "Summary: Scoutflies are your guides for tracking monsters. Gather traces like footprints, drool and mucus, and they home in on where the monster is.\nUses: They can also lead you to places you pick on the map, such as certain flowers or creatures.\nTips: The Scenthound skill makes the Scoutfly gauge fill faster when you find a monster's tracks or other traces.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Monster_Hunter:_World",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "909016",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5312,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Charms, decorations and armor skills",
+   "card": "Summary: Armor skills can come from armor, charms and decorations. Decorations are jewels that go into empty slots on armor and weapons.\nUses: Charms are crafted at the Smithy. You can upgrade many of them with monster materials.\nTips: Use charms and decorations to add a new skill or to raise one you already have.\nTips: Some armor sets give a special skill only when you wear enough pieces of the set.\nTips: Poison Charm I, for poison resistance, is made with Pukei-Pukei parts.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/MHW:_Charm_List",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "810872",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5313,
+   "game_id": 46,
+   "section_type": "item",
+   "name": "Long Sword moves",
+   "card": "Summary: The Long Sword is a melee weapon built around its Spirit Gauge. Hits fill the gauge, and it drains when you stop attacking.\nUses: Foresight Slash is a short stance, then a side slash, with a moment where attacks cannot hurt you. Without spending Spirit Gauge you lose that safety.\nUses: Spirit Thrust is a stab. If it lands, you leap and slash downward for several hits. It uses some Spirit Gauge, and landing it takes one Spirit level.\nTips: Iceborne adds Special Sheathe, done with the Spirit and Evade buttons. From it, the attack button does the Iai Slash. If it hits, your Spirit Gauge refills by itself for a short time.\nTips: With enough Spirit Gauge and Spirit level, the special attack button does the Iai Spirit Slash from that stance. It is the hardest single hit the weapon has, and it costs one Spirit level.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Long_Sword",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "906062",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5314,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Pukei-Pukei",
+   "card": "Summary: Pukei-Pukei is a green Bird Wyvern that spits poison. It lives in the Ancient Forest and Wildspire Waste.\nWeak points: Thunder is best. Fire and ice also work. Do not use water, it does nothing. Sleep and paralysis work very well on it.\nTips: It spits poison from its mouth and tail, and what it last ate changes the poison. After eating Scatternuts, its poison can stun. Carry Antidotes.\nTips: You can wound its head, back and wings, and you can cut off its tail.\nLooks like: A bit like a chameleon, with eyes like a frog and a pair of wings. The feathers on its head and wings turn red when it is angry.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Pukei-Pukei",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "828404",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5315,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Barroth",
+   "card": "Summary: Barroth is a Brute Wyvern with a heavy crown on its head that armors itself in mud. In World you find it in the Wildspire Waste.\nWeak points: On muddy parts use water, and do not use fire there. On clean parts use fire, and do not use water. Ice works on it too. Thunder does nothing.\nWeak points: Poison, paralysis and Blast work very well on it.\nTips: Wash the mud off with water weapons or your Slinger. Watermoss, a kind of Slinger ammo, breaks mud off. Look for green clumps beside water or acid.\nTips: It also throws mud off its body as an attack, so be ready to dodge it. Its legs can be wounded.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Barroth",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "823265",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5316,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Tobi-Kadachi",
+   "card": "Summary: Tobi-Kadachi is a Fanged Wyvern of the Ancient Forest that charges its fur with static electricity and can glide long distances.\nWeak points: Water is best. Fire and ice also work. Never use thunder, it does nothing. Poison works very well.\nTips: Brushing against trees and the ground charges it, and the charge makes its attacks stronger. The fur on its back stands up when it is fully charged.\nTips: The Thunderproof Mantle cuts its thunder damage and stops Thunderblight.\nTips: In Master Rank, one left clinging to a wall for a long time overcharges, glows silvery and hits much harder with thunder, though it moves slower. Breaking its tail stops this.\nLooks like: Grayish blue scales, white fur on its back and a bushy tail covered in spikes.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Tobi-Kadachi",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "827491",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5317,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Anjanath",
+   "card": "Summary: Anjanath is a large, T. rex-like Brute Wyvern that breathes fire. It lives in the Ancient Forest and Wildspire Waste.\nWeak points: Water is best, then thunder and ice. Do not use fire, it does nothing. Hit the nose and head. Wounding its legs makes them softer.\nTips: When it is angry and breathing fire, puffs of flame near its head hurt you and cause Fireblight. Stay away from the head then, or wear the Fireproof Mantle.\nTips: Once you provoke it, it chases you even into other areas, unless you hide very well.\nTips: You can wound its head and legs, and cut off its tail. Its footprints and mucus help you track it.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Anjanath",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "813009",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5318,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Odogaron",
+   "card": "Summary: Odogaron is a fast, very aggressive red Fanged Wyvern with a double row of claws. It lives in the Rotten Vale and also hunts up in the Coral Highlands.\nWeak points: Ice is best, then thunder. Dragon does nothing. Paralysis works very well.\nTips: Its claws make you bleed. While bleeding, do not run, roll or attack. Walk away and crouch until it stops.\nTips: When it is exhausted it attacks much less, so hit it then. In that state it eats meat you drop. Do not give it plain Raw Meat, which puts it into a special rage. Drugged, Tinged or Poisoned Meat is the better pick.\nTips: If you stagger it, be ready, because it may get straight up and attack. You can break its head and front claws and sever its tail.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Odogaron",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "832119",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5319,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Diablos",
+   "card": "Summary: Diablos is a horned Flying Wyvern that burrows under the ground. In World you find it in the Wildspire Waste.\nWeak points: Ice is best. Water and dragon also work. Do not use fire, it does nothing. Paralysis works very well.\nTips: When it is underground, fire a Screamer Pod to force it up.\nTips: In the Wildspire Waste, Area 8 has a sand trap. With Diablos below in Area 13 or 14, fire a Screamer Pod or hit a Noios over the trap. It comes up, and whatever stands on the trap falls in, you too. Only monsters get hurt.\nTips: Watch the Noios. They can copy the roar of Diablos and call it in when they feel threatened.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Diablos",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "824704",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5320,
+   "game_id": 46,
+   "section_type": "boss",
+   "name": "Rathalos",
+   "card": "Summary: Rathalos is a red flying wyvern that breathes fire. In World it is the top monster of the Ancient Forest.\nWeak points: Dragon is best, then thunder. Do not use fire, it does nothing. Sleep, paralysis and stun work well.\nTips: When it is flying, shoot a Flash Pod to knock it out of the air.\nTips: It can poison and stun you. Its talons are poisonous, so carry Antidotes. Watch for its attacks from the sky.\nTips: The Fireproof Mantle cuts its fire damage and stops Fireblight. If it has a turf war with Anjanath, one or both of them take heavy damage.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Rathalos",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "832756",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5321,
+   "game_id": 46,
+   "section_type": "enemy",
+   "name": "Jagras and Girros",
+   "card": "Summary: Jagras and Girros are small pack monsters. Jagras swarm around the Great Jagras in the Ancient Forest. Girros live in the Rotten Vale and paralyze with their fangs.\nWeak points: Jagras are weak to fire and thunder. Girros are weak to thunder, and water does nothing to them.\nTips: Both kinds flee when they see one of their pack die.\nTips: Both gang up on a large monster that is knocked down. Girros often paralyze it that way.\nTips: Jagras are drawn to raw meat you drop, and they hide in the trees while a large monster is around.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Jagras",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "825938",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5322,
+   "game_id": 46,
+   "section_type": "enemy",
+   "name": "Shamos",
+   "card": "Summary: Shamos are small, aggressive hunters of the Coral Highlands that attack in packs. They see well in the dark.\nWeak points: Fire and thunder.\nTips: Light blinds them easily, and most of the time they back off. Throwing fire their way works too.\nTips: By day they stay in dark caves and under overhangs, and they come out to hunt at night.\nLooks like: A wolf-like body with huge orange eyes, red scales on the face and a small fin on the back.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Shamos",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "811423",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5323,
+   "game_id": 46,
+   "section_type": "enemy",
+   "name": "Gajalaka",
+   "card": "Summary: Gajalaka are small masked folk who turn hostile when you come close. They fight both hunters and large monsters.\nWeak points: Thunder.\nTips: The color trim on a mask tells you what the weapon does. Blue puts you to sleep, yellow paralyzes and purple poisons.\nTips: A beaten Gajalaka digs away, so there is nothing to carve. It can leave supplies such as Poison, Sleep or Paralysis Knives.\nLooks like: Short, human-like figures in big tribal masks that show only their bright yellow eyes.",
+   "source_url": "https://monsterhunter.fandom.com/wiki/Gajalaka",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "832069",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

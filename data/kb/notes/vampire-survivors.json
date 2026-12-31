@@ -1,0 +1,292 @@
+{
+ "games": [
+  {
+   "game_id": 44,
+   "app_id": "1794680",
+   "igdb_id": null,
+   "canonical_title": "Vampire Survivors",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "bullet-heaven",
+    "roguelike"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "vampire survivors",
+   "game_id": 44
+  },
+  {
+   "alias": "vampire survivor",
+   "game_id": 44
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 5100,
+   "game_id": 44,
+   "section_type": "starting_out",
+   "name": "Starting out in Vampire Survivors",
+   "card": "Summary: In Vampire Survivors you begin as Antonio, who carries the Whip, on the Mad Forest stage. Lasting until the 30:00 time limit completes the stage.\nTips: Pick up the Experience Gems that enemies drop. Each level up lets you choose a new weapon or passive item, or raise one you own. Level ups can give you up to six weapons and six passive items.\nTips: In Mad Forest, passive items lie on the map. Spinach is east of the start, Hollow Heart north, Pummarola south, Clover southwest and Skull O'Maniac northwest. Skull O'Maniac makes enemies tougher and more numerous.\nTips: Break light sources to look for Floor Chicken, which restores health, and for coins. Gold buys new characters and PowerUps.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Mad_Forest",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "24864",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5101,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "Evolving weapons with chests",
+   "card": "Summary: To evolve a weapon, raise it to its max level, hold the matching passive item, then collect a Treasure Chest. Bosses can drop these chests. Some recipes also need the passive item at max level.\nTips: As a rule, a chest cannot evolve anything until the run has reached 10 minutes, though some stages and chests are exceptions. A chest usually evolves only one weapon, even a chest with several rewards.\nTips: Not every weapon has an evolution. The evolved weapon replaces the old one. The Grim Grimoire, far west in Inlaid Library, adds a list of evolutions to the pause menu. It hides the ones you have not found yet.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Weapons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "30028",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5102,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "Weapon and passive item evolution pairs",
+   "card": "Summary: Which passive item evolves which weapon, for twelve of the basic weapons. Max the weapon, hold the passive item, then open a chest.\nUses: Whip with Hollow Heart makes Bloody Tear. Magic Wand with Empty Tome makes Holy Wand. Knife with Bracer makes Thousand Edge. Axe with Candelabrador makes Death Spiral.\nUses: Cross with Clover makes Heaven Sword. King Bible with Spellbinder makes Unholy Vespers. Fire Wand with Spinach makes Hellfire. Garlic with Pummarola makes Soul Eater.\nUses: Santa Water with Attractorb makes La Borra. Runetracer with Armor makes NO FUTURE. Lightning Ring with Duplicator makes Thunder Loop. Pentagram with Crown makes Gorgeous Moon.\nTips: Peachone and Ebony Wings are different. A chest unites those two weapons with each other into Vandalier, with no passive item.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Evolution",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "30164",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5103,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "PowerUps and gold: what to buy",
+   "card": "Summary: PowerUps are stat upgrades bought with gold. Every rank you buy raises the price of all later ranks, but you can refund them all.\nUses: Might adds damage, Max Health adds health, Recovery heals over time and Greed adds coins. These four start at 200 gold. Armor, which cuts damage taken, starts at 600.\nUses: Amount gives your weapons one more projectile and costs 5,000 at first. Revival gives you an extra life and costs 10,000 at first.\nTips: The order you buy in does not change the total cost. Be careful with Curse, which makes enemies faster, tougher and more numerous. A maxed PowerUp can be switched off, except Reroll, Skip, Banish and Seal.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/PowerUps",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29269",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5104,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "What the stats do",
+   "card": "Summary: Stats shape your character, and you can see them on the pause screen. PowerUps and passive items change them.\nUses: Might is damage. Area is the size of attacks. Cooldown is the wait between attacks. Speed is how fast projectiles move. Duration is how long effects last. Amount is extra projectiles.\nUses: Growth raises experience gained. Magnet is how far away you collect gems and pickups. Curse makes enemies stronger and more frequent.\nUses: Luck helps with a fourth level up choice, better chests and drops from light sources. Higher Luck also makes swarms and other map events less likely.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Player_stats",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29266",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5105,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "Unlocking stages and characters",
+   "card": "Summary: Reach level 20 in Mad Forest to unlock Inlaid Library. In Inlaid Library, level 40 unlocks Dairy Plant. In Dairy Plant, level 60 unlocks Gallo Tower. In Gallo Tower, level 80 unlocks Cappella Magna.\nTips: A stage's Hyper mode is faster and pays more gold. In the first three stages, unlock it by beating a boss at 25:00: Giant Blue Venus in Mad Forest, Hag in the Library, Sword Guardian in Dairy Plant.\nTips: Some characters must be unlocked before you can buy them. Arca needs Fire Wand at level 4, Poe needs Garlic at level 7, Clerici needs 1,000 health healed in total, and Krochi needs 100,000 enemies defeated in total.\nTips: Imelda, Pasqualina and Gennaro are sold from the start. Each character you buy raises the price of the next. Coffins in some stages hold more characters: defeat the ring of enemies, walk over the coffin, then buy the freed character.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Stages",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "30054",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5106,
+   "game_id": 44,
+   "section_type": "mechanic",
+   "name": "Surviving to 30 minutes",
+   "card": "Summary: To last the full run, build weapons that keep enemies off you, freeze them, or take a hit for you.\nTips: With enough Duration, Cooldown and Amount bonuses, Santa Water can keep a circle of puddles around you. Add King Bible and Garlic, and enemies will practically never get to you. Garlic makes enemies easier to knock back.\nTips: Laurel makes a shield that takes hits for you. Once you have four or five good weapons, it is a great extra pick. Clock Lancet freezes enemies, and frozen enemies cannot hurt you.\nTips: Attractorb widens your pickup range, so you can grab gems and Floor Chicken from a safer distance.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Santa_Water",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29246",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5107,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Garlic and Soul Eater",
+   "card": "Summary: Garlic is a damaging ring around you. It pushes enemies back harder and makes them easier to freeze. It is Poe's starting weapon.\nUses: Unlock it by eating five Floor Chicken. To evolve it into Soul Eater, max Garlic and get Pummarola. Soul Eater is much wider, can drop little hearts that heal, and hits harder as you heal.\nTips: Garlic can kill most weak enemies instantly. If you plan to stand still, add Attractorb, since gems may drop just out of reach.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Garlic",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29971",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5108,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Magic Wand and Holy Wand",
+   "card": "Summary: Magic Wand shoots missiles at the closest enemy. It is Imelda's starting weapon and is unlocked from the start.\nUses: To evolve it into Holy Wand, max Magic Wand and get Empty Tome. Holy Wand waits half as long between volleys, and its missiles fly twice as fast.\nTips: It is good against single targets and weak against crowds, so treat it as a support weapon. Its shots cannot pass through walls. If it aims at the wrong enemy, wiggle your character a little.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Magic_Wand",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29543",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5109,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Whip and Bloody Tear",
+   "card": "Summary: The Whip slashes sideways through every enemy in its path. It is Antonio's starting weapon.\nUses: To evolve it into Bloody Tear, max the Whip and get Hollow Heart. Bloody Tear can land critical hits, and those can heal you.\nTips: With more than one slash, they alternate between the way you face and the way behind you. Switch quickly between left and right to send several the same way. It is a handy tool for cutting an escape path when enemies close in.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Whip",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29694",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5110,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "King Bible and Unholy Vespers",
+   "card": "Summary: King Bible sends books circling clockwise around you, hurting what they touch. It is Dommario's starting weapon.\nUses: To evolve it into Unholy Vespers, max King Bible and get Spellbinder. Unholy Vespers knocks enemies back much harder, and by default there is no gap between one ring and the next.\nTips: Circle enemies counterclockwise so the books hit them more often. A bigger Area can leave wider gaps between books. Spellbinder keeps the books out longer, and Bracer makes them spin faster.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/King_Bible",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29235",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5111,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Santa Water and La Borra",
+   "card": "Summary: Santa Water drops bottles that leave burning puddles on the ground. It is Clerici's starting weapon.\nUses: To evolve it into La Borra, max Santa Water and get Attractorb. La Borra's puddles creep toward you. With Speed or Move Speed bonuses, they also grow as they travel.\nTips: Do not rely on Santa Water as your main damage early in a run. Its cooldown is long and its pattern hard to predict. Duration, Area, Might and Cooldown all help it, but projectile Speed does nothing for Santa Water.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Santa_Water",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29246",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5112,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Pentagram and Gorgeous Moon",
+   "card": "Summary: Pentagram wipes enemies off the screen every so often. It can also destroy their drops and the items lying around, though not stage items.\nUses: Unlock it by surviving 20 minutes with any character. To evolve it into Gorgeous Moon, max Pentagram and get Crown. Gorgeous Moon no longer destroys pickups and gives extra experience.\nTips: Do not take it too early, because it can erase gems, pickups and chests. Luck lowers that risk. Taking or upgrading it sets it off at once, which can save you or destroy your loot. Some enemies are not affected.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Pentagram",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29853",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5113,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Clock Lancet",
+   "card": "Summary: Clock Lancet fires freezing beams around you, one direction after another like a clock hand. It does no damage.\nUses: Unlock it by picking up an Orologion for the first time. It helps weapons that struggle to hold back crowds. Frozen enemies cannot hurt you, so you can touch them without harm.\nTips: Never make it your only weapon. Garlic makes enemies easier to freeze, even some bosses. Its evolution, Infinite Corridor, needs Silver Ring and Gold Ring both maxed, and you normally find those rings only after a late unlock.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Clock_Lancet",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "24172",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5114,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Arcanas",
+   "card": "Summary: Arcanas are cards that change how a run works. Unlock them with the Randomazzo relic in Gallo Tower, then switch them on at stage selection.\nUses: You pick one at the start. In a normal 30 minute stage, a special boss at 11:00 drops a chest with a second one, and another at 21:00 drops a third. The first one you unlock is Sarabande of Healing.\nTips: For healing, Sarabande of Healing doubles the heal from Bloody Tear and adds a damage pulse to it. Awake helps with Revivals and Beginning with Amount. Many Arcanas unlock by taking particular characters to level 50.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Arcanas",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "28728",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5115,
+   "game_id": 44,
+   "section_type": "item",
+   "name": "Floor Chicken, Rosary and other pickups",
+   "card": "Summary: Pickups fall from broken light sources and can get you out of trouble. Luck affects how often the good ones drop.\nUses: Floor Chicken restores 30 health. Rosary kills all enemies except those that resist it, and can drop once you reach level 8 in a run.\nUses: Orologion freezes enemies for 10 seconds, so they cannot move or hurt you, and can drop once you reach level 4. Vacuum pulls in all gems on the ground and can drop once you reach level 12. Little Clover raises Luck for the rest of the stage.\nTips: Some enemies also resist being frozen, so keep watching them.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Rosary",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29573",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5116,
+   "game_id": 44,
+   "section_type": "boss",
+   "name": "Glowing Bat",
+   "card": "Summary: Glowing Bat is a boss bat and one of the first bosses in Mad Forest, where it shows up at 1:00 and returns several times.\nLooks like: A bat with a glow. It has no entry in the game's Bestiary, so Glowing Bat may not be its official name.\nTips: Its health grows with your level. Bosses can drop Treasure Chests, and the first Glowing Bat chest in Mad Forest can already evolve a weapon.\nTips: In Mad Forest, the Glowing Bats at 11:00 and 21:00 carry an Arcana chest, and only appear if you turned Arcanas on. Dairy Plant and Gallo Tower only have this boss with Arcanas on.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Glowing_Bat",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "23887",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5117,
+   "game_id": 44,
+   "section_type": "boss",
+   "name": "Mantichana",
+   "card": "Summary: Mantichana is a mantis boss in Mad Forest. It arrives at 5:00, and the Mantichana Lord follows at 10:00.\nTips: Both are hard to knock back. The Lord gains health with your level and resists freezing, and it moves twice as fast as an ordinary Mantichana.\nTips: Watch for the Flower Wall that comes in the same minute. It is a ring of flowers around you that slowly closes in. The Lord's chest can evolve a weapon.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Mantichana",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29471",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5118,
+   "game_id": 44,
+   "section_type": "boss",
+   "name": "Giant Blue Venus",
+   "card": "Summary: Giant Blue Venus is a flower boss of Mad Forest that arrives at 25:00. Beating it unlocks the stage's Hyper mode.\nTips: It moves twice as fast as the ordinary Venus and hits harder. It resists freezing, is hard to knock back, and gains health with your level.\nTips: Flower Walls keep arriving during that minute, so be ready to break out of the rings. Its chest can evolve a weapon.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Venus",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18898",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5119,
+   "game_id": 44,
+   "section_type": "boss",
+   "name": "Nesufritto and Hag",
+   "card": "Summary: These are Inlaid Library bosses. Nesufritto arrives at 20:00 and Hag at 25:00. Beating Hag unlocks the Library's Hyper mode.\nTips: Both are hard to knock back, resist freezing and gain health with your level. Nesufritto's chest can, as an exception, evolve up to three weapons if it gives enough rewards.\nTips: Hag is fast. Do not count on freeze, instant kill, Rosary or weakening effects against Hag.\nTips: Skull swarms also come during both of those minutes.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Hag",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "29465",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5120,
+   "game_id": 44,
+   "section_type": "boss",
+   "name": "Sword Guardian",
+   "card": "Summary: Sword Guardian is an armored boss with a sword, met in Dairy Plant at 25:00. Beating it unlocks the stage's Hyper mode.\nTips: It is fast, hard to knock back and gains health with your level. Do not count on freeze, instant kill or weakening effects against the boss.\nTips: Some Sword Guardians also stand guard in groups in Dairy Plant, for example around the Milky Way Map. Expect them if you go to collect it.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Sword_Guardian",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "28703",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5121,
+   "game_id": 44,
+   "section_type": "enemy",
+   "name": "Bat swarms and Flower Walls",
+   "card": "Summary: Mad Forest throws special events at you: bat swarms, ghost swarms and Flower Walls.\nTips: Bat and ghost swarms sweep across the map in a straight line, so step out of their path. They can shove other enemies along with them.\nTips: A Flower Wall is a ring of flowers that surrounds you and slowly closes in. The first one can come at 5:00, and another at 10:00 lasts longer. Do not wait for it to close on you. More Luck lowers the chance of swarms and walls.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Mad_Forest",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "24864",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5122,
+   "game_id": 44,
+   "section_type": "enemy",
+   "name": "Shades and Medusa heads in the Library",
+   "card": "Summary: In Inlaid Library, enemies pour in from the left and right, often in upright crowds. Watch out for Shades and for lines of Medusa heads.\nTips: Do not let a Shade reach you. Shade is the wiki's word for an enemy there that chases you at high speed and blows itself up for heavy damage. It can come from the first minute. The game's Bestiary calls it Sig.ra Rossi.\nTips: Medusa heads fly in a wavy line in a fixed direction. A Medusa Wall comes from either side and a Medusa Swarm from one side only, so move out of the line.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Inlaid_Library",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19738",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5123,
+   "game_id": 44,
+   "section_type": "enemy",
+   "name": "Dairy Plant traps, walls and rushes",
+   "card": "Summary: In Dairy Plant enemies come from all four directions, with jellyfish rings, minotaur rushes, rings of shooters and floor traps.\nTips: Do not step on the round brass plates. Each one sets off an event you cannot avoid, and the plates need at least 20 seconds before they can go off again.\nTips: A minotaur rush is a fast cluster crossing the map in a straight line, so get out of its way. A jellyfish wall rings you and moves closer and farther by turns. Shooter rings fire bullets at you.",
+   "source_url": "https://vampire-survivors.fandom.com/wiki/Dairy_Plant",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "28753",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

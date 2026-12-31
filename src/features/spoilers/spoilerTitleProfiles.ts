@@ -45,6 +45,9 @@ export const LOW_NARRATIVE_APP_IDS = new Set([
   "1222670", // The Sims 4
   "782330", // DOOM Eternal — named bosses, no reveal
   "1942280", // Brotato — wave-survival, no story
+  "413150", // Stardew Valley — farming and friendships, no story to give away
+  "2868840", // Slay the Spire 2 — a run-based card game, its bosses are shown on the map
+  "1794680", // Vampire Survivors — waves and unlocks, no story
 ]);
 
 /** Keep in sync with PROTECT_PROGRESSION_APP_IDS in spoiler_title_profiles.py */
@@ -66,6 +69,12 @@ export const PROTECT_PROGRESSION_APP_IDS = new Set([
   "22380", // Fallout: New Vegas
   "1623730", // Palworld — Tower fights gate real story progression
   "489830", // The Elder Scrolls V: Skyrim Special Edition — story-driven main quest
+  "1245620", // Elden Ring — built on discovery
+  "1030300", // Hollow Knight: Silksong — built on discovery, like the first game
+  "292030", // The Witcher 3: Wild Hunt — a story of choices
+  "1868140", // Dave the Diver — a chapter story with bosses that surprise
+  "582010", // Monster Hunter: World — its late monsters are reveals
+  "1313140", // Cult of the Lamb — a story that turns at the end
 ]);
 
 /**
@@ -97,6 +106,10 @@ const LOW_NARRATIVE_TITLES = [
   // Brotato is on the id list above, but with nothing running a turn has no id, so its name
   // is the only handle (tests/contracts/spoiler-title-profiles.json names every id-list game).
   "brotato",
+  // With nothing running these have no number either.
+  "stardew valley",
+  "slay the spire",
+  "vampire survivors",
 ];
 
 const PROTECT_PROGRESSION_TITLES = [
@@ -134,6 +147,20 @@ const PROTECT_PROGRESSION_TITLES = [
   "palworld",
   // Skyrim has a Steam AppID too; the name matches its story-driven siblings.
   "skyrim",
+  // Silksong in full too, as in the Python table: the longest name wins there.
+  "elden ring",
+  "hollow knight: silksong",
+  "hollow knight silksong",
+  "silksong",
+  "the witcher 3",
+  "witcher 3",
+  "dave the diver",
+  "monster hunter: world",
+  "monster hunter world",
+  "cult of the lamb",
+  "grand theft auto vi",
+  "gta vi",
+  "gta 6",
 ];
 
 function normalizeTitle(name: string): string {

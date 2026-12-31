@@ -1,0 +1,1497 @@
+{
+ "wiki": "https://eldenring.wiki.gg",
+ "licence_printed_by_fetcher": "Creative Commons Attribution-ShareAlike 4.0 License https://creativecommons.org/licenses/by-sa/4.0",
+ "licence_stored": "CC-BY-SA-4.0",
+ "game_id": 39,
+ "game": "Elden Ring",
+ "number_range": [
+  4600,
+  4699
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py through the wiki's own API, saved under .scratch/p120/pages/elden-ring/",
+ "sections": [
+  {
+   "section_id": 4600,
+   "name": "Starting out in Elden Ring",
+   "kind": "starting_out",
+   "main_page": "Elden Ring Guide",
+   "main_revision": "101720",
+   "lines": [
+    {
+     "line": "Summary: Starting out in Elden Ring, pick any Origin you like, then head into Limgrave. You do not need to beat the first boss, the Grafted Scion. If it kills you, the game moves you to the Stranded Graveyard.",
+     "drawn_from": [
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "Select whatever starting class and item you want."
+       ]
+      },
+      {
+       "page": "Grafted Scion",
+       "revision": "113173",
+       "quoted": [
+        "This is the first boss encountered in the game, however killing it is not mandatory. If the player is killed by the Grafted Scion, it will trigger a cutscene and move the player to the Stranded Graveyard."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Sneak past the mounted Tree Sentinel to the Church of Elleh, where a merchant sells a crafting kit. Then rest at the Gatefront Ruins grace to meet Melina. Accept her offer, since you cannot finish the game without it and she gives you the whistle that calls your horse.",
+     "drawn_from": [
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "sneak past the Tree Sentinel knight uphill to the Church of Elleh, where you will find the merchant Kalé",
+        "buy the crafting kit from Kalé",
+        "Simply accept her accord, you can't beat the game without it anyway. Melina will give you the Spectral Steed Whistle for Torrent."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Runes are both your money and your experience. When you die you drop them. Go back to that spot to pick them up, because dying again first loses them for good. Rune items in your bag are safe until you use them.",
+     "drawn_from": [
+      {
+       "page": "Runes",
+       "revision": "113545",
+       "quoted": [
+        "act as both the currency and experience points (XP)",
+        "they'll be lost on death and the only way to get them back is to return to the area where they were lost",
+        "if one should die before they can retrieve the lost runes, they'll be lost permanently",
+        "Golden Runes and any other item that grants runes are not lost on death"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Resting at a Site of Grace heals you, refills your flasks and brings back most enemies. If the boss at the gate of Stormveil Castle is too hard, explore elsewhere and come back stronger.",
+     "drawn_from": [
+      {
+       "page": "Sites of Grace",
+       "revision": "113604",
+       "quoted": [
+        "Restores the player's HP and FP and cures status ailments",
+        "Refills all sacred flasks",
+        "Respawns most enemies that were killed"
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "If you still can't seem to defeat Margit, you can skip ahead to Step 6 and return to Stormveil Castle a little later."
+       ]
+      },
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "at the gates of Stormveil Castle"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4601,
+   "name": "Poise and stance breaking",
+   "kind": "mechanic",
+   "main_page": "Poise",
+   "main_revision": "102552",
+   "lines": [
+    {
+     "line": "Summary: Poise decides when you stagger from a hit, and when an enemy gets its stance broken. You raise your own poise with heavier armor or the Bull-Goat's Talisman.",
+     "drawn_from": [
+      {
+       "page": "Poise",
+       "revision": "102552",
+       "quoted": [
+        "It determines when a player character will stagger or when an enemy character will be stance broken.",
+        "is granted by equipping heavier armor, using the Bull-Goat's Talisman"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Most enemy attacks do 50 or 100 poise damage or far more. So 51 poise lets you take one normal hit without staggering, and 101 lets you take two. Anything between 51 and 90 makes almost no difference.",
+     "drawn_from": [
+      {
+       "page": "Poise",
+       "revision": "102552",
+       "quoted": [
+        "practically all enemy attacks in Elden Ring deal either 50 poise damage, 100 poise damage or much higher",
+        "51 poise (which can take one normal attack without hitting zero) and 101 poise (which can take two attacks or one strong attack without hitting zero)",
+        "the difference between 51 and 90 poise is essentially nil"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Enemies have a hidden poise meter, and heavier attacks usually drain more of it. When it empties, the enemy is stunned. On most enemies, a light attack on the weak spot then lands a big critical hit. A boss with 120 poise starts to refill its meter after about 9 seconds.",
+     "drawn_from": [
+      {
+       "page": "Poise",
+       "revision": "102552",
+       "quoted": [
+        "All enemies in Elden Ring have a hidden Poise meter",
+        "generally heavier attacks dealing more poise damage",
+        "they will be stance broken and will be stunned for a significant amount of time",
+        "a riposte by performing a light attack, which will perform a critical hit",
+        "a boss with 120 Poise will start regenerating after 9.2 seconds"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4602,
+   "name": "Flasks and how to upgrade them",
+   "kind": "mechanic",
+   "main_page": "Flask",
+   "main_revision": "113104",
+   "lines": [
+    {
+     "line": "Summary: The Flask of Crimson Tears restores health and the Flask of Cerulean Tears restores FP, the points spent on spells and skills. Resting at a Site of Grace refills them.",
+     "drawn_from": [
+      {
+       "page": "Flask",
+       "revision": "113104",
+       "quoted": [
+        "Restores HP",
+        "Restores FP"
+       ]
+      },
+      {
+       "page": "Sites of Grace",
+       "revision": "113604",
+       "quoted": [
+        "Refills all sacred flasks"
+       ]
+      },
+      {
+       "page": "Stats and Attributes",
+       "revision": "116304",
+       "quoted": [
+        "focus points. Required to cast Spells, Ashes of War"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Golden Seeds give you more flask uses, up to 14 in total. Sacred Tears make each sip restore more, and can be applied up to 12 times. Use both at a Site of Grace, where you can also move uses between the two flasks.",
+     "drawn_from": [
+      {
+       "page": "Flask",
+       "revision": "113104",
+       "quoted": [
+        "The potency and charges of the sacred flasks are upgraded with Sacred Tears and Golden Seeds, respectively."
+       ]
+      },
+      {
+       "page": "Golden Seed",
+       "revision": "116374",
+       "quoted": [
+        "14 (Max)"
+       ]
+      },
+      {
+       "page": "Sacred Tear",
+       "revision": "116373",
+       "quoted": [
+        "to a maximum of 12 times"
+       ]
+      },
+      {
+       "page": "Sites of Grace",
+       "revision": "113604",
+       "quoted": [
+        "Add charge to flask",
+        "Increase amount replenished by flasks",
+        "Allocate flask charges"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Sacred Tears are found at churches, such as the Third Church of Marika in Limgrave and the Church of Pilgrimage on the Weeping Peninsula. In Limgrave, there are Golden Seeds near Stormhill Shack and by the entrance to Fort Haight.",
+     "drawn_from": [
+      {
+       "page": "Sacred Tear",
+       "revision": "116373",
+       "quoted": [
+        "Third Church of Marika",
+        "Church of Pilgrimage"
+       ]
+      },
+      {
+       "page": "Golden Seed",
+       "revision": "116374",
+       "quoted": [
+        "Near Stormhill Shack on the road beyond Stormgate.",
+        "By the entrance to Fort Haight."
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "Pick up another Sacred Tear for your flask",
+        "Weeping Peninsula"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4603,
+   "name": "Spirit Ashes and summoning",
+   "kind": "mechanic",
+   "main_page": "Ashes",
+   "main_revision": "101311",
+   "lines": [
+    {
+     "line": "Summary: Spirit Ashes summon spirits to fight beside you. You need the Spirit Calling Bell, and you must be near a Rebirth Monument, a small obelisk. An icon on screen shows when you can summon.",
+     "drawn_from": [
+      {
+       "page": "Ashes",
+       "revision": "101311",
+       "quoted": [
+        "items in ELDEN RING (2022) that allow the player to summon spirits that can fight alongside them.",
+        "one must have the Spirit Calling Bell and be within the radius of a Rebirth Monument",
+        "Rebirth Monuments are small obelisks that appear across the land.",
+        "their presence is notified in the screen with an icon"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Use the ash straight from your inventory. Most ashes cost FP or HP and only one can be out at a time. Roderika can upgrade ashes to +10 using Grave or Ghost Glovewort.",
+     "drawn_from": [
+      {
+       "page": "Ashes",
+       "revision": "101311",
+       "quoted": [
+        "then use the wanted ash directly from the inventory. Most ashes need FP or HP to summon, and you can only have one ash summoned at a time.",
+        "can be upgraded to a maximum of +10 by Roderika using either Grave Glovewort",
+        "Ghost Glovewort"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: How to get the bell: once you have your horse, visit the Church of Elleh at night and a visitor named Renna gives it to you, along with Lone Wolf Ashes. Roderika at Stormhill Shack gives you the Spirit Jellyfish, which can poison enemies.",
+     "drawn_from": [
+      {
+       "page": "Spirit Calling Bell",
+       "revision": "114584",
+       "quoted": [
+        "After getting Torrent from Melina, head to the site of grace at the Church of Elleh at night time and Renna will call the Tarnished over. After some conversation, she'll give you the bell"
+       ]
+      },
+      {
+       "page": "Lone Wolf Ashes",
+       "revision": "115127",
+       "quoted": [
+        "Given by Renna the Witch in the Church of Elleh"
+       ]
+      },
+      {
+       "page": "Spirit Jellyfish Ashes",
+       "revision": "115459",
+       "quoted": [
+        "Given by Roderika, Spirit Tuner at Stormhill Shack after talking to her.",
+        "the ranged jet also inflict Poison build-up"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4604,
+   "name": "Weapon upgrading with Smithing Stones",
+   "kind": "mechanic",
+   "main_page": "Smithing Stones",
+   "main_revision": "104733",
+   "lines": [
+    {
+     "line": "Summary: Upgrade weapons with Smithing Stones and runes. Most weapons go up to +25. Some special weapons use Somber Smithing Stones instead and stop at +10.",
+     "drawn_from": [
+      {
+       "page": "Smithing Stones",
+       "revision": "104733",
+       "quoted": [
+        "to incrementally upgrade Weapons in exchange for runes, up to +25",
+        "for certain special armaments, the rarer Somber Smithing Stones are needed instead; such armaments can only be upgraded to +10"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With normal weapons, each stone number covers three upgrades, which cost 2, then 4, then 6 stones. Special weapons take one somber stone per level, and the number on the stone matches the new level. Hewg or Iji can do the work.",
+     "drawn_from": [
+      {
+       "page": "Smithing Stones",
+       "revision": "104733",
+       "quoted": [
+        "the first upgrade of a tier requires 2 stones, the second 4, and the third 6",
+        "They can be used by Smithing Master Hewg or War Counselor Iji"
+       ]
+      },
+      {
+       "page": "Somber Smithing Stones",
+       "revision": "104732",
+       "quoted": [
+        "Each \"tier\" of Somber Smithing Stone can upgrade an armament once, to the same level as the number in their name."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Early on, the mining cave in the north-west of Agheel Lake has free Smithing Stones in its walls, which can take a weapon to +3 at the anvil in the Church of Elleh. The Twin Maiden Husks sell all but the Ancient Dragon stones without limit once you hand them the right Bell Bearings.",
+     "drawn_from": [
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "Travel all the way north-west in the lake to the mining cave.",
+        "The yellow stones on the walls are free Smithing Stones",
+        "use the anvil there to upgrade your weapon to +3"
+       ]
+      },
+      {
+       "page": "Smithing Stones",
+       "revision": "104733",
+       "quoted": [
+        "they can be purchased in unlimited quantity from the Twin Maiden Husks after giving them Smithing-Stone Miner's Bell Bearings"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4605,
+   "name": "Equip load and rolling",
+   "kind": "mechanic",
+   "main_page": "Equip Load",
+   "main_revision": "102551",
+   "lines": [
+    {
+     "line": "Summary: Equip load counts how heavy your equipped gear is, and it changes how you move and roll. Under 30 percent of your maximum is a light load, 30 to 70 is medium, and above 70 is heavy.",
+     "drawn_from": [
+      {
+       "page": "Equip Load",
+       "revision": "102551",
+       "quoted": [
+        "less than 30% of the maximum equip load is considered a Light Load. Greater than 30% and less than 70% is considered a Medium Load. Greater than 70% is considered a Heavy Load.",
+        "affects their movement speed, and increases as the Tarnished equips more items",
+        "with heavier equipped loads affecting them negatively"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Light and medium rolls recover equally fast, but a light roll goes farther. A heavy roll takes almost twice as long to recover, and above 70 percent stamina also returns more slowly. Above 100 percent you cannot roll or backstep at all.",
+     "drawn_from": [
+      {
+       "page": "Equip Load",
+       "revision": "102551",
+       "quoted": [
+        "Light Load rolls and Medium Load rolls are equally effective and have the same recovery time, but the former will roll a longer distance.",
+        "Heavy Load rolls meanwhile face an almost twice as long recovery animation",
+        "Equip Load exceeding 70% also increases the time it takes to recover Stamina",
+        "Exceeding 100% weight load will result in being Overloaded, rendering the Tarnished unable to roll or backstep"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Raise your maximum by leveling Endurance, which gives less after 25 and again after 60. The Arsenal Charm and Erdtree's Favor talismans also raise it.",
+     "drawn_from": [
+      {
+       "page": "Equip Load",
+       "revision": "102551",
+       "quoted": [
+        "The Tarnished can increase their maximum Equip Load by leveling Endurance. Equip Load experiences soft caps at 25 and 60 Endurance",
+        "Arsenal Charm, increases maximum Equip Load by 15%",
+        "Erdtree's Favor, increases maximum Equip Load by 5%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4606,
+   "name": "Tree Sentinel",
+   "kind": "boss",
+   "main_page": "Tree Sentinel",
+   "main_revision": "113701",
+   "lines": [
+    {
+     "line": "Summary: The Tree Sentinel is the mounted knight on the path to the Church of Elleh, right at the start of Limgrave. You do not have to fight it yet. Stay off the path to avoid it, and come back when you are stronger.",
+     "drawn_from": [
+      {
+       "page": "Tree Sentinel",
+       "revision": "113701",
+       "quoted": [
+        "A Tree Sentinel encountered near the First Step, on the short path leading to the Church of Elleh. This boss can be avoided by staying away from the path. It is one of the first bosses the player is likely to encounter."
+       ]
+      },
+      {
+       "page": "Tree Sentinel",
+       "revision": "113701",
+       "quoted": [
+        "riding across the nearby bridge"
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "Return to Limgrave and defeat the Tree Sentinel"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Tree Sentinel with a greatshield can use it to dispel sorceries and fire back a golden holy beam, so do not count on spells alone. The Lance Talisman, found by riding up the hill north of the Warmaster's Shack and then east to the cliff, helps a lot when you fight big enemies on horseback.",
+     "drawn_from": [
+      {
+       "page": "Tree Sentinel",
+       "revision": "113701",
+       "quoted": [
+        "The shield allows the Tree Sentinel to dispel sorceries and counter with a golden beam that deals holy damage."
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "ride up the hill to the north, then all the way to the cliff in the east to pick up the Lance Talisman. It will help you a lot when fighting large enemies on horseback."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Beating the Limgrave one gives you the Golden Halberd.",
+     "drawn_from": [
+      {
+       "page": "Tree Sentinel",
+       "revision": "113701",
+       "quoted": [
+        "Golden Halberd"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4607,
+   "name": "Margit, the Fell Omen",
+   "kind": "boss",
+   "main_page": "Margit, the Fell Omen",
+   "main_revision": "113336",
+   "lines": [
+    {
+     "line": "Summary: Margit, the Fell Omen guards the way into Stormveil Castle. He delays his swings to catch early dodges, and throws daggers then leaps at you if you use spells or arrows.",
+     "drawn_from": [
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "at the gates of Stormveil Castle",
+        "He swings his staff with some delay to punish those who dodge on instinct",
+        "ranged attacks will have him respond by throwing daggers in turn and lunging at the player"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Slash damage does a bit more, and bleed takes off a large chunk of health at once. Poison works too. Do not rely on holy damage, he resists 40 percent of it.",
+     "drawn_from": [
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "has 40% resistance to Holy damage and 10% weakness to Slash damage",
+        "The Bleed status deals a large chunk of damage to Margit at once",
+        "He can also be poisoned"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: At about 60 percent health he leaps with a holy hammer, then mixes hammer and sword into his combos. His holy attacks cannot be parried.",
+     "drawn_from": [
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "As his health drops to 60% or below, he will enter Phase 2 always executing the same attack: swinging his hammer,jumping up, and slamming it back down.",
+        "He will begin to use his hammer and sword more during attacks.",
+        "all of Margit's holy attacks cannot be parried"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Attack after his overhead strikes and ground stabs. Dodge those to the left, not the right. Keep stamina in reserve, and do not get backed against the edges of the narrow walkway. Sorcerer Rogier can be summoned.",
+     "drawn_from": [
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "there are two types of attacks that leave him open consistently: overhead strikes and ground stabs",
+        "dodging them to the right is not ideal",
+        "a punishment for not keeping one's stamina in check",
+        "avoid having their back against the wall or the brink",
+        "Sorcerer Rogier is available as a summon for this fight."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Margit's Shackle, sold by Patches in Murkwater Cave, stuns him in the first phase. If you are stuck, explore elsewhere and return stronger.",
+     "drawn_from": [
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "Margit's Shackle can be used twice during this phase to stun him for 5 seconds"
+       ]
+      },
+      {
+       "page": "Margit's Shackle",
+       "revision": "114307",
+       "quoted": [
+        "Sold by Patches in Murkwater Cave for 5,000 runes."
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "If you still can't seem to defeat Margit, you can skip ahead to Step 6 and return to Stormveil Castle a little later."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4608,
+   "name": "Godrick the Grafted",
+   "kind": "boss",
+   "main_page": "Godrick the Grafted",
+   "main_revision": "113157",
+   "lines": [
+    {
+     "line": "Summary: Godrick the Grafted waits in Stormveil Castle and fights with axes, shockwaves and whirlwinds. You can skip him, but he holds a Great Rune, and you need two of those to get into the royal capital.",
+     "drawn_from": [
+      {
+       "page": "Godrick the Grafted",
+       "revision": "113157",
+       "quoted": [
+        "Raises both axes and swings them in an arc after a delay.",
+        "generate cyclones and earthquakes for area-of-effect damage",
+        "Godrick is an optional boss, however he drops a Great Rune, two of which are required to enter Leyndell, Royal Capital."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: At 60 percent health he stops to chop off his own arm and grafts a dragon head in its place. Do not stand close to him then, the axe can hurt you. After that the dragon head spews fire in long sweeps, and he can grab you with the dragon arm.",
+     "drawn_from": [
+      {
+       "page": "Godrick the Grafted",
+       "revision": "113157",
+       "quoted": [
+        "Once his health reaches 60%, he stops attacking and chops his arm off, transitioning into phase 2. This will deal damage if the player is too close to the axe.",
+        "Godrick can now spew fire from the dragon's head grafted to his left arm",
+        "Grabs the player with his dragon arm"
+       ]
+      },
+      {
+       "page": "Godrick the Grafted",
+       "revision": "113157",
+       "quoted": [
+        "Spews fire from his grafted dragon in a single, prolonged jet which sweeps around the arena."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Nepheli Loux can be summoned if you have spoken to her inside the castle first. Her sign is just outside the arena. Stay on the paved ground, because weaving between the gravestones can make his attacks harder to dodge. Do not rely on holy damage, he resists it the most.",
+     "drawn_from": [
+      {
+       "page": "Godrick the Grafted",
+       "revision": "113157",
+       "quoted": [
+        "Nepheli Loux, Warrior is available as a summon for this fight, as long as the player has spoken to her in Stormveil Castle. Her summon sign can be found just outside the arena.",
+        "It is possible to move between the gravestones, however doing so may reduce the player's ability to avoid Godrick's attacks.",
+        "|| 20 || 20 || 20 || 40"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4609,
+   "name": "Starscourge Radahn",
+   "kind": "boss",
+   "main_page": "Starscourge Radahn",
+   "main_revision": "113639",
+   "lines": [
+    {
+     "line": "Summary: Starscourge Radahn is fought in the dunes of Caelid during the Radahn Festival. To start the festival, activate a Site of Grace in the Altus Plateau, or talk to Blaidd in Siofra River or to War Counselor Iji. He is optional, but he is one of two bosses you must beat to reach the Shadow of the Erdtree expansion.",
+     "drawn_from": [
+      {
+       "page": "Starscourge Radahn",
+       "revision": "113639",
+       "quoted": [
+        "Caelid (Wailing Dunes)",
+        "only becomes available when the Radahn Festival commences",
+        "Activating a Site of Grace in Altus Plateau.",
+        "Talking to Blaidd the Half-Wolf about Radahn in Siofra River",
+        "Talking to War Counselor Iji about Jerren.",
+        "is an optional Boss",
+        "It is also required to access the Shadow of the Erdtree DLC."
+       ]
+      },
+      {
+       "page": "Bosses",
+       "revision": "112864",
+       "quoted": [
+        "Two bosses must be defeated in order to access the Shadow of the Erdtree DLC"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: He starts by raining arrows from far away, then fights with two swords up close. Below 50 percent health he flies into the sky and crashes down with a huge blast, then throws floating rocks and spins. Get clear before he lands.",
+     "drawn_from": [
+      {
+       "page": "Starscourge Radahn",
+       "revision": "113639",
+       "quoted": [
+        "Radahn will begin firing volleys of arrows",
+        "Radahn will begin attacking using his swords",
+        "Once his health is below 50%, Radahn will launch himself into the sky, disappearing for several seconds. He will then come crashing down in a ball of fire",
+        "raise four floating rocks",
+        "spin rapidly while charging"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Ride Torrent to close in and dodge the arrows. To block gravity arrows, hide behind the clusters of weapons stuck in the sand, which break when hit. Summon signs all over the arena call helpers, and each helper has more than one sign. Scarlet Rot takes hold on him more easily than other ailments. Do not rely on holy damage, he resists 40 percent of it.",
+     "drawn_from": [
+      {
+       "page": "Starscourge Radahn",
+       "revision": "113639",
+       "quoted": [
+        "Torrent can be called during this fight and is useful for closing distance",
+        "The latter can be avoided by hiding behind the clusters of weapons dug into the ground",
+        "Summon signs can be found in clusters all around the arena",
+        "each NPC has multiple summon signs that can be used",
+        "|| 243 / 285 / 383 / 673",
+        "|| 20 || 20 || 20 || 40"
+       ]
+      },
+      {
+       "page": "Starscourge Radahn",
+       "revision": "113639",
+       "quoted": [
+        "however the weapons will break when struck"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A shortcut: lure him up the cliff far to the north and he falls to his death.",
+     "drawn_from": [
+      {
+       "page": "Starscourge Radahn",
+       "revision": "113639",
+       "quoted": [
+        "The fight can be cheesed by luring him up the cliff far in the north, from where he will fall to his death."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4610,
+   "name": "Rennala, Queen of the Full Moon",
+   "kind": "boss",
+   "main_page": "Rennala, Queen of the Full Moon",
+   "main_revision": "113520",
+   "lines": [
+    {
+     "line": "Summary: Rennala, Queen of the Full Moon waits in the Grand Library, high up in the Academy of Raya Lucaria. Beat the Red Wolf boss on the way. You need the Academy Glintstone Key to get in.",
+     "drawn_from": [
+      {
+       "page": "Rennala, Queen of the Full Moon",
+       "revision": "113520",
+       "quoted": [
+        "She is always found in the middle of the Grand Library at the top of the Academy of Raya Lucaria."
+       ]
+      },
+      {
+       "page": "Bosses",
+       "revision": "112864",
+       "quoted": [
+        "Defeat Red Wolf of Radagon and navigate the Academy of Raya Lucaria."
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "pick up the Academy Glintstone Key"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Standard, slash and pierce attacks do a bit extra. Do not rely on magic, she resists 80 percent of it.",
+     "drawn_from": [
+      {
+       "page": "Rennala, Queen of the Full Moon",
+       "revision": "113520",
+       "quoted": [
+        "|| -10 || 0 || -10 || -10",
+        "|| 80 || 20 || 20 || 20",
+        "Rennala is fairly resistant to magic damage, and more vulnerable to physical damage."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: First she floats inside a golden sphere that blocks damage. Hit the scholar who is singing, who glows gold and throws books. After three singers are disrupted the sphere breaks and she drops. Attack her then, but back away before her golden blast. Then comes a second fight where she has full health and casts ranged spells.",
+     "drawn_from": [
+      {
+       "page": "Rennala, Queen of the Full Moon",
+       "revision": "113520",
+       "quoted": [
+        "Rennala will float around the room, encased in a golden sphere which prevents her from taking damage.",
+        "they can be spotted by the golden aura they emit plus the enchanted purple books they telekinetically throw at you",
+        "Disrupt three singing Scholars to cause Rennala's sphere to break, dropping her to the ground",
+        "she will emit a golden explosion",
+        "engage the player directly, with a full health bar"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not stand under the chandeliers, they can fall. In the second fight use the open space to move away from homing spells. Below 60 percent she summons short-lived helpers, and a circle that appears around her as she does hurts you.",
+     "drawn_from": [
+      {
+       "page": "Rennala, Queen of the Full Moon",
+       "revision": "113520",
+       "quoted": [
+        "Chandeliers hang from the ceiling, and may fall if the player stands underneath them.",
+        "useful for moving away from Rennala's homing attacks",
+        "Once her health drops below 60% she will begin summoning spirits to aid her. When she summons, a wide circle will appear around her, inflicting damage.",
+        "each of which will disappear after a few seconds"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Beating her lets you reallocate your levels in the library. Each respec costs one Larval Tear.",
+     "drawn_from": [
+      {
+       "page": "Rennala, Queen of the Full Moon",
+       "revision": "113520",
+       "quoted": [
+        "Rebirth allows the player to reallocate levels to different stats at the cost of a Larval Tear"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4611,
+   "name": "Divine Beast Dancing Lion (Shadow of the Erdtree)",
+   "kind": "boss",
+   "main_page": "Divine Beast Dancing Lion",
+   "main_revision": "116094",
+   "lines": [
+    {
+     "line": "Summary: The Divine Beast Dancing Lion is an expansion boss at the top of Belurat, Tower Settlement. It bites, lunges, whips its tail and breathes wind. Redmane Freyja's summon sign is outside the fog.",
+     "drawn_from": [
+      {
+       "page": "Divine Beast Dancing Lion",
+       "revision": "116094",
+       "quoted": [
+        "at the summit of Belurat, Tower Settlement",
+        "relies on acrobatic bites, lunges, tail whips, and wind-infused breath",
+        "Redmane Freyja's golden summon sign is available outside the boss fog."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Pierce and fire attacks do noticeably better than magic, lightning or holy.",
+     "drawn_from": [
+      {
+       "page": "Divine Beast Dancing Lion",
+       "revision": "116094",
+       "quoted": [
+        "making piercing weapons and Fire attacks noticeably more effective than Magic, Lightning, or Holy damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: At about 65 percent health it starts switching between lightning, frost and wind. Move away from lightning pools, which strike after about two seconds. Jump over the spinning wind streams and frost spikes, then hit it with a jumping attack.",
+     "drawn_from": [
+      {
+       "page": "Divine Beast Dancing Lion",
+       "revision": "116094",
+       "quoted": [
+        "At approximately 65% HP",
+        "begins cycling through elemental attunements on a timer: Lightning, Frost, and Wind",
+        "delayed lightning pools alongside attacks that strike after roughly two seconds",
+        "can be jumped over to create openings for a jumping attack punish"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If its chomping grab catches you, do not drink from the Flask of Crimson Tears for 30 seconds, or the drink heals the boss. Against the three-bite combo dodge back twice and delay the third dodge. In the expansion, using Scadutree Fragments makes you take less damage and deal more there.",
+     "drawn_from": [
+      {
+       "page": "Divine Beast Dancing Lion",
+       "revision": "116094",
+       "quoted": [
+        "inflicting a unique debuff that heals the boss",
+        "wait out the 30-second debuff before drinking from a Flask of Crimson Tears",
+        "dodge backward twice for the quick snaps and delay the third dodge"
+       ]
+      },
+      {
+       "page": "Scadutree Fragment",
+       "revision": "116379",
+       "quoted": [
+        "It reduces all incoming damage to the player, while also increasing all damage dealt.",
+        "Its effect is only active while you are within the Elden Ring: Shadow of the Erdtree DLC area"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4612,
+   "name": "Runebear",
+   "kind": "enemy",
+   "main_page": "Runebear",
+   "main_revision": "113544",
+   "lines": [
+    {
+     "line": "Summary: The Runebear is a giant bear with a fast dash and claw swipes. You meet one early in the Mistwood of Limgrave. Some are disguised as Wandering Nobles.",
+     "drawn_from": [
+      {
+       "page": "Runebear",
+       "revision": "113544",
+       "quoted": [
+        "Giant bears found throughout the Lands Between",
+        "The Runebear's quick dash is a nuisance",
+        "A Runebear hulking towards the player in the Mistwoods of Limgrave.",
+        "who are initially disguised as a Wandering Nobles"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Fire, then slash. It is also very open to sleep. A sleeping bear gives you a chance to heal and to land a critical hit.",
+     "drawn_from": [
+      {
+       "page": "Runebear",
+       "revision": "113544",
+       "quoted": [
+        "Runebears have a 20% weakness to fire damage and a 10% weakness to slash damage.",
+        "One critical weakness they have is to Sleep.",
+        "it is possible to recover health, FP, etc. and get a critical hit"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Roll forward through several of its attacks to end up close against it, where you can hit. Watch its shoulders, not its legs. The shoulders move just before the dash. When you run away, look out for its roar.",
+     "drawn_from": [
+      {
+       "page": "Runebear",
+       "revision": "113544",
+       "quoted": [
+        "have several attacks that you can roll forward through. Doing this will place you on his inside",
+        "don't watch the legs; watch the shoulders. They move just before the dash.",
+        "When running away, mind their Beast Roar."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4613,
+   "name": "Night's Cavalry",
+   "kind": "enemy",
+   "main_page": "Night's Cavalry",
+   "main_revision": "113419",
+   "lines": [
+    {
+     "line": "Summary: Night's Cavalry is a knight on horseback that only appears at night, with a glaive or a flail. The one in Limgrave carries a glaive and patrols the bridge south-east of the Agheel Lake North grace.",
+     "drawn_from": [
+      {
+       "page": "Night's Cavalry",
+       "revision": "113419",
+       "quoted": [
+        "that only appears at night",
+        "fight using flails",
+        "fight using glaives",
+        "found patrolling the bridge to the south-east of the Agheel Lake North Site of Grace"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Flail riders can make you bleed. You can kill the horse, which forces the knight to fight on foot for a short while before he calls it back. He is hard to stance break, since he takes only a fifth of poise damage.",
+     "drawn_from": [
+      {
+       "page": "Night's Cavalry",
+       "revision": "113419",
+       "quoted": [
+        "which can inflict blood loss",
+        "Their horses can be killed, forcing them to briefly fight on foot before they summon their steeds back."
+       ]
+      },
+      {
+       "page": "Poise",
+       "revision": "102552",
+       "quoted": [
+        "Night's Cavalry with 400 effective Poise (80 base Poise but only takes 20% Poise damage from all attacks)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Clear the soldiers on the west side of that bridge before you challenge him. If you are not ready, rest until daylight at a grace, or slip by him.",
+     "drawn_from": [
+      {
+       "page": "Night's Cavalry",
+       "revision": "113419",
+       "quoted": [
+        "There are several soldiers and foot soldiers on the west side of the bridge who should be defeated before attempting to challenge the boss."
+       ]
+      },
+      {
+       "page": "Elden Ring Guide",
+       "revision": "101720",
+       "quoted": [
+        "Either wait until morning at a grace or sneak past it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4614,
+   "name": "Crystalian",
+   "kind": "enemy",
+   "main_page": "Crystalian",
+   "main_revision": "112970",
+   "lines": [
+    {
+     "line": "Summary: A Crystalian is a living crystal warrior with a spear, staff or ringblade. It shrugs off damage until you break its stance. Then it takes far more damage from everything and most weapons stop bouncing off.",
+     "drawn_from": [
+      {
+       "page": "Crystalian",
+       "revision": "112970",
+       "quoted": [
+        "inorganic beings with crystalline bodies",
+        "Crystalians are highly resistant to attacks. Breaking their stance will lower their defence, rendering them significantly more susceptible to all forms of attack, and prevent most weapons from bouncing of them.",
+        "Spear",
+        "Staff",
+        "Ringblade"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Jumping heavy attacks are a good way to break its stance. Backstabs still work, and a Strike weapon helps finish one off quickly. Watch for ranged attacks.",
+     "drawn_from": [
+      {
+       "page": "Crystalian",
+       "revision": "112970",
+       "quoted": [
+        "jumping heavy attacks to break its Stance",
+        "backstabs are still available even if the Crystalians are armored so dashing in for a Critical Attack with a Strike weapon",
+        "be wary of the Crystalian's ranged attacks"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In the Academy Crystal Cave pair, go for the spear fighter first and hide behind pillars from the staff fighter's sorceries. Putrid ones also cause Scarlet Rot buildup.",
+     "drawn_from": [
+      {
+       "page": "Crystalian",
+       "revision": "112970",
+       "quoted": [
+        "Since the spear-wielder pursues more actively it's generally best to try and take care of it first.",
+        "The pillars in the room can be used to hide from the staff-wielders sorceries.",
+        "they also inflict Scarlet Rot buildup"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4615,
+   "name": "Crucible Knight",
+   "kind": "enemy",
+   "main_page": "Crucible Knight",
+   "main_revision": "116102",
+   "lines": [
+    {
+     "line": "Summary: A Crucible Knight is an armored knight. One kind wields a greatsword and shield, and another a spear. One is locked in the Stormhill Evergaol, and another is in Stormveil Castle. At half health it grows golden wings or a tail and gets new attacks.",
+     "drawn_from": [
+      {
+       "page": "Crucible Knight",
+       "revision": "116102",
+       "quoted": [
+        "Stormveil Castle Stormhill Evergaol",
+        "They wield a greatsword",
+        "carry a Crucible Hornshield in their off-hand",
+        "Leaps back, sprouting wings as they raise their spear up.",
+        "At half health, they will stand straight and stomp their foot",
+        "Grows a large golden tail"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Roll to the side of the shield bash. Jump over the foot stomp, which goes under your shield. When it drags its sword on the ground, wait for the drag to end before you dodge.",
+     "drawn_from": [
+      {
+       "page": "Crucible Knight",
+       "revision": "116102",
+       "quoted": [
+        "To maintain good positioning, roll to the sides rather than away.",
+        "This attack goes under shields and will damage the player regardless, however they can be safely jumped over.",
+        "wait for the sword to reach the end of the dragging motion before dodging"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its sword swings can be parried, but the shield bash and stomps cannot. Against the flying lunge, dodge toward the knight, not away. Dodge tail sweeps against the direction of the swing.",
+     "drawn_from": [
+      {
+       "page": "Crucible Knight",
+       "revision": "116102",
+       "quoted": [
+        "|| Can Be Parried",
+        "|| Cannot Be Parried",
+        "The safest way to dodge is by dodging into the attack rather than away.",
+        "Dodging against the direction of the sweep is the safest way to dodge the attack."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4616,
+   "name": "Tibia Mariner",
+   "kind": "enemy",
+   "main_page": "Tibia Mariner",
+   "main_revision": "113694",
+   "lines": [
+    {
+     "line": "Summary: The Tibia Mariner is a skeleton in a ghostly boat who blows a horn to raise skeletons and teleports around ruins. The one in Limgrave is at Summonwater Village, in the north-east. It is optional.",
+     "drawn_from": [
+      {
+       "page": "Tibia Mariner",
+       "revision": "113694",
+       "quoted": [
+        "when blown, summon Those Who Live in Death",
+        "The mariner will summon skeletons regularly throughout the fight.",
+        "periodically teleporting to different positions",
+        "encountered in Summonwater Village in north-eastern Limgrave",
+        "Tibia Mariners are optional bosses"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Holy and strike damage hurt the Summonwater Village one most.",
+     "drawn_from": [
+      {
+       "page": "Tibia Mariner",
+       "revision": "113694",
+       "quoted": [
+        "!! Weakness || Holy damage",
+        "|| 10 || -40 || 10 || 35"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Ignore the skeletons it raises. Use Torrent to find the mariner after it teleports, and hit it hard and fast before the others gather again. On its own it is quite weak.",
+     "drawn_from": [
+      {
+       "page": "Tibia Mariner",
+       "revision": "113694",
+       "quoted": [
+        "ignore the summoned allies entirely. Instead, use Torrent whenever possible to quickly locate the mariner, then hit them hard and fast before his friends have a chance to regroup",
+        "these enemies are quite weak on their own"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4617,
+   "name": "Moonveil (katana)",
+   "kind": "item",
+   "main_page": "Moonveil",
+   "main_revision": "116457",
+   "lines": [
+    {
+     "line": "Summary: Moonveil is a katana that deals physical and magic damage, causes bleed, and fires magic waves with its skill.",
+     "drawn_from": [
+      {
+       "page": "Moonveil",
+       "revision": "116457",
+       "quoted": [
+        "Katana",
+        "|| Physical: || 73",
+        "|| Magic: || 87",
+        "Causes blood loss buildup (50)",
+        "Unsheathe but with added projectiles"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Where to find Moonveil: beat the Magma Wyrm in Gael Tunnel in Caelid. It always drops it. You need 18 Dexterity, 23 Intelligence and 12 Strength, or 8 Strength with two hands.",
+     "drawn_from": [
+      {
+       "page": "Moonveil",
+       "revision": "116457",
+       "quoted": [
+        "Guaranteed Drop: Gael Tunnel (Caelid)",
+        "Dropped by the Magma Wyrm in Gael Tunnel.",
+        "|| Strength: || 12\\1h 8\\2h",
+        "|| Dexterity: || 18",
+        "|| Intelligence: || 23"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its skill, Transient Moonlight, sends a short wave after a light follow-up and a longer one after a heavy follow-up. It still hits hardest up close. It suits Intelligence builds well.",
+     "drawn_from": [
+      {
+       "page": "Moonveil",
+       "revision": "116457",
+       "quoted": [
+        "a short-ranged one for the light attack sweep and a mid-ranged one for the heavy attack overhead slash",
+        "the skill is still the most effective at melee range",
+        "making the latter generally preferable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4618,
+   "name": "Bloodhound's Fang",
+   "kind": "item",
+   "main_page": "Bloodhound's Fang",
+   "main_revision": "116432",
+   "lines": [
+    {
+     "line": "Summary: Bloodhound's Fang is a curved greatsword you can get early. It causes bleed and has strong jumping attacks.",
+     "drawn_from": [
+      {
+       "page": "Bloodhound's Fang",
+       "revision": "116432",
+       "quoted": [
+        "Curved Greatsword",
+        "Causes blood loss buildup (55)",
+        "the jump attacks of Bloodhound's Fang deal much more damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Where to find it: beat Bloodhound Knight Darriwil in the Forlorn Hound Evergaol in southern Limgrave. You need 17 Dexterity and 18 Strength, or 12 Strength with two hands. Upgrade it with Somber Smithing Stones.",
+     "drawn_from": [
+      {
+       "page": "Bloodhound's Fang",
+       "revision": "116432",
+       "quoted": [
+        "Dropped by Bloodhound Knight Darriwil in the Forlorn Hound Evergaol in southern Limgrave.",
+        "|| Strength: || 18\\1h 12\\2h",
+        "|| Dexterity: || 17",
+        "one of each of the ten variants of Somberstones"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its skill dashes back while slashing, then follows up with an attack that lets you pass through hits for a moment. It can be parried. Weapon buffs like Bloodflame Blade work on it.",
+     "drawn_from": [
+      {
+       "page": "Bloodhound's Fang",
+       "revision": "116432",
+       "quoted": [
+        "dashes backwards with the initial attack and then has Invincibility Frames with the follow-up attack",
+        "being parryable",
+        "that can receive Weapon Buffs",
+        "Bloodflame Blade is generally the strongest option"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4619,
+   "name": "Uchigatana",
+   "kind": "item",
+   "main_page": "Uchigatana",
+   "main_revision": "111965",
+   "lines": [
+    {
+     "line": "Summary: The Uchigatana is the easiest katana to get and use among those you can infuse with a new affinity. It causes bleed and its skill is Unsheathe.",
+     "drawn_from": [
+      {
+       "page": "Uchigatana",
+       "revision": "111965",
+       "quoted": [
+        "This is the easiest to attain and to wield infusable Katana.",
+        "Causes blood loss buildup (45)",
+        "|| Unsheathe"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Samurai Origin starts with one. Otherwise, look in the Deathtouched Catacombs in Limgrave, on a hidden platform. On the stairs where the first skeleton stands, go through the fake wall to the right, then take the passage on the left. You need 15 Dexterity and 11 Strength, or 8 Strength with two hands.",
+     "drawn_from": [
+      {
+       "page": "Uchigatana",
+       "revision": "111965",
+       "quoted": [
+        "1 is part of the starting equipment for the Samurai Origin.",
+        "found in the Deathtouched Catacombs on the hidden platform",
+        "going through an Illusory Wall on the right side of the stairs",
+        "|| Strength: || 11\\1h 8\\2h",
+        "|| Dexterity: || 15"
+       ]
+      },
+      {
+       "page": "Uchigatana",
+       "revision": "111965",
+       "quoted": [
+        "then through a passage to the left"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4620,
+   "name": "Spectral Steed Whistle and Torrent",
+   "kind": "item",
+   "main_page": "Spectral Steed Whistle",
+   "main_revision": "114574",
+   "lines": [
+    {
+     "line": "Summary: The Spectral Steed Whistle calls Torrent, your horse. Torrent can jump a second time in mid-air and use spirit springs to reach high places.",
+     "drawn_from": [
+      {
+       "page": "Spectral Steed Whistle",
+       "revision": "114574",
+       "quoted": [
+        "Using the item will immediately summon Torrent"
+       ]
+      },
+      {
+       "page": "Torrent",
+       "revision": "113699",
+       "quoted": [
+        "Jumping again while in mid-air will cause Torrent to perform a second jump.",
+        "Spirit springs can be used by jumping while riding Torrent to reach higher altitudes."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: How to get it: rest at the Gatefront Ruins or Agheel Lake North grace and Melina gives it to you. Touching three graces and then resting also works.",
+     "drawn_from": [
+      {
+       "page": "Torrent",
+       "revision": "113699",
+       "quoted": [
+        "by either resting at the Gatefront Ruins or Agheel Lake North sites of grace or after touching three different sites of grace"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Heal Torrent with raisins, or by drinking the Flask of Crimson Tears while riding. If he dies, blow the whistle and spend one flask charge to bring him back. Falls that are too high still kill you, even with a double jump.",
+     "drawn_from": [
+      {
+       "page": "Torrent",
+       "revision": "113699",
+       "quoted": [
+        "Torrent's HP can be restored by consuming Rowa Raisins, Sweet Raisins and Frozen Raisins. Using a Flask of Crimson Tears will also restore his health",
+        "if the starting point is too high up, Torrent will dissipate on landing and the player will die"
+       ]
+      },
+      {
+       "page": "Spectral Steed Whistle",
+       "revision": "114574",
+       "quoted": [
+        "prompt the player to expend a charge of their Flask of Crimson Tears to revive him"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4621,
+   "name": "Margit's Shackle",
+   "kind": "item",
+   "main_page": "Margit's Shackle",
+   "main_revision": "114307",
+   "lines": [
+    {
+     "line": "Summary: Margit's Shackle is a reusable tool that stuns Margit, the Fell Omen, so you can attack him.",
+     "drawn_from": [
+      {
+       "page": "Margit's Shackle",
+       "revision": "114307",
+       "quoted": [
+        "reusable tool",
+        "Stuns Margit the Fell Omen"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Buy it from Patches in Murkwater Cave for 5,000 runes. It stuns him for about 5 seconds. Use it in his first phase, up to twice. It does not work in the second phase.",
+     "drawn_from": [
+      {
+       "page": "Margit's Shackle",
+       "revision": "114307",
+       "quoted": [
+        "Sold by Patches in Murkwater Cave for 5,000 runes.",
+        "phase 1 of either of his fights for about 5 seconds on use"
+       ]
+      },
+      {
+       "page": "Margit, the Fell Omen",
+       "revision": "113336",
+       "quoted": [
+        "Margit's Shackle can be used twice during this phase to stun him for 5 seconds, opening him to attacks. This will not work in phase 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Using it can also remove illusory walls, the fake walls that hide things.",
+     "drawn_from": [
+      {
+       "page": "Margit's Shackle",
+       "revision": "114307",
+       "quoted": [
+        "may also be used to dispel illusory walls"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4622,
+   "name": "Flask of Wondrous Physick",
+   "kind": "item",
+   "main_page": "Flask of Wondrous Physick",
+   "main_revision": "114035",
+   "lines": [
+    {
+     "line": "Summary: The Flask of Wondrous Physick is a third flask that mixes the effects of two Crystal Tears into one drink.",
+     "drawn_from": [
+      {
+       "page": "Flask of Wondrous Physick",
+       "revision": "114035",
+       "quoted": [
+        "It allows you to combine two Crystal Tears into a potion",
+        "benefit from the effects specified by the used Crystal Tears"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Find it in a basin at the Third Church of Marika in Limgrave. Add up to two Crystal Tears at a Site of Grace. It has one use, which comes back when you rest.",
+     "drawn_from": [
+      {
+       "page": "Flask of Wondrous Physick",
+       "revision": "114035",
+       "quoted": [
+        "Found in a basin in the Third Church of Marika",
+        "Up to two Crystal Tears can be added to the Flask of Wondrous Physick at a Site of Grace.",
+        "It has a single charge, which is replenished after resting at a Site of Grace."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If you missed it, the Twin Maiden Husks sell it for 500 runes after you beat two Shardbearers, the bosses who hold Great Runes.",
+     "drawn_from": [
+      {
+       "page": "Flask of Wondrous Physick",
+       "revision": "114035",
+       "quoted": [
+        "If it hasn't been acquired before defeating two Shardbearers it can instead be bought from the Twin Maiden Husks for 500 Runes."
+       ]
+      },
+      {
+       "page": "Bosses",
+       "revision": "112864",
+       "quoted": [
+        "Two or more Great Runes are required"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

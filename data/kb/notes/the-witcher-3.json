@@ -1,0 +1,313 @@
+{
+ "games": [
+  {
+   "game_id": 43,
+   "app_id": "292030",
+   "igdb_id": null,
+   "canonical_title": "The Witcher 3: Wild Hunt",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "rpg",
+    "open-world",
+    "action-adventure"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "the witcher 3",
+   "game_id": 43
+  },
+  {
+   "alias": "witcher 3",
+   "game_id": 43
+  },
+  {
+   "alias": "witcher 3 wild hunt",
+   "game_id": 43
+  },
+  {
+   "alias": "tw3",
+   "game_id": 43
+  },
+  {
+   "alias": "the witcher 3 wild hunt remastered",
+   "game_id": 43
+  },
+  {
+   "alias": "the witcher iii",
+   "game_id": 43
+  },
+  {
+   "alias": "witcher iii",
+   "game_id": 43
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 5000,
+   "game_id": 43,
+   "section_type": "starting_out",
+   "name": "Starting out in The Witcher 3: Wild Hunt",
+   "card": "Summary: Starting out in The Witcher 3: Wild Hunt, you fight as Geralt with two swords, five signs and bombs. A crossbow comes during the griffin hunt. White Orchard is the starting region.\nTips: A red health bar on an enemy means use the steel sword. A silver bar means use the silver sword, which is for monsters and magical creatures.\nTips: Press parry just before a hit lands to counterattack. Do not try to parry big two-handed weapons such as pikes. A dodge is quick and lets you keep attacking. A roll takes you farther from wide swings.\nTips: Look for Places of Power. Each one you activate gives a skill point, and White Orchard has six.\nTips: Meditate for at least an hour with strong alcohol in your bag to restock potions and bombs. On Blood and Broken Bones or Death March, meditating does not give your health back.\nTips: You can fast travel between signposts you have found. Witcher contracts from notice boards pay money, and you can haggle for more.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3:_Wild_Hunt_-_Guide_to_Combat",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "650479",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5001,
+   "game_id": 43,
+   "section_type": "mechanic",
+   "name": "Signs: what each one does and which to upgrade first",
+   "card": "Summary: Signs are Geralt's five spells and they use stamina. Aard staggers enemies, Igni burns, Quen shields you, Yrden is a slowing trap and Axii stuns.\nUses: Aard breaks weak doors and cracked walls and can knock flyers out of the sky. Igni lights gas so that it explodes. Axii also works in some conversations and calms your horse Roach.\nTips: A good first set of upgrades is Delusion (stronger Axii in talks), Far-Reaching Aard (more range) and Melt Armor (Igni weakens armor).\nTips: Use Yrden on wraiths and noonwraiths, which are hard to hit until a trap makes them solid. Use Igni on drowners.\nTips: Once you unlock and equip a sign's other mode, hold the sign button instead of tapping it. Aard then hits all around you, Igni streams fire, Yrden damages enemies, Quen becomes a held shield that heals you as it soaks hits and Axii turns an enemy into a brief ally.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3:_Wild_Hunt_Guide_to_Character_Progression",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "651180",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5002,
+   "game_id": 43,
+   "section_type": "mechanic",
+   "name": "Potions, oils and bombs: how they work and refill",
+   "card": "Summary: Alchemy makes potions, weapon oils and bombs. You need the recipe and craft each one only once, with no craftsman. Potions and bombs then come in a limited stock.\nUses: Refill potions and bombs by meditating for an hour or more while you carry strong alcohol. You craft an oil only once and never refill it. Find recipes in chests or buy them from alchemists.\nTips: Coat your sword with the oil that matches the enemy. You can do it from the inventory, even mid-fight. A basic oil adds 10 percent attack power and lasts 20 hits, and hits on other enemies use it up too. Normally a new oil replaces the old one.\nTips: Potions raise toxicity. Go over half of your limit and you lose health until it drops. White Honey clears it, and meditating lowers it.\nTips: Decoctions are much stronger and most last 30 minutes, but they add a lot of toxicity and you hold only one of each.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3:_Wild_Hunt_-_Guide_to_Alchemy",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "650480",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5003,
+   "game_id": 43,
+   "section_type": "mechanic",
+   "name": "Gwent: rules, tips and getting more cards",
+   "card": "Summary: Gwent is the card game you can play in The Witcher 3. A match is best of three rounds, and a round goes to the side with more points.\nUses: Get more cards by buying them from merchants and by beating other players. The starting deck is weak. A deck needs at least 22 unit cards.\nTips: You start with 10 cards and may swap two. Do not spend them all early, since they must last the match. After you pass, you cannot play any more cards that round.\nTips: A spy card goes on the enemy side and adds to their score, but lets you draw 2 more cards. A Decoy card takes one of your regular cards on the board back into your hand.\nTips: A Miraculous Guide to Gwent, a book, tracks the cards you still lack by region. Win it from Aldert Geert at the White Orchard inn before you finish Lilac and Gooseberries, or buy it later in the Gildorf district of Novigrad.",
+   "source_url": "https://witcher.fandom.com/wiki/Gwent",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "650508",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5004,
+   "game_id": 43,
+   "section_type": "mechanic",
+   "name": "Mutagens, skill slots and resetting skill points",
+   "card": "Summary: Mutagens are passive boosts you put in the diamond slots on the character screen. There are up to four, each beside a group of three skill slots.\nUses: Red mutagens raise attack power, blue raise sign intensity and green raise vitality. Each skill of the same color in that group makes the bonus bigger. Other colors and General skills add nothing.\nUses: Some monsters drop lesser mutagens, which you can combine into stronger ones.\nTips: Skill points come from leveling up and from Places of Power. Only 12 skills can be active at once, so pick a fighting style and build around it.\nTips: A Potion of Clearance returns your spent skill points so you can reset your build. It costs about 1,000 crowns, and Keira Metz and the shop in Gildorf, Novigrad sell it.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3_mutagens",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "620341",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5005,
+   "game_id": 43,
+   "section_type": "mechanic",
+   "name": "Making money and selling loot",
+   "card": "Summary: The money is the crown. You can make it from witcher contracts and from selling loot and junk to merchants.\nTips: Haggle on your contracts. A first bid just past the middle is usually a safe start.\nTips: Sell armor to armorers, who pay extra for it. Blacksmiths offer good prices for weapons, armor and runestones. Village traders tend to pay the least and big city traders the most.\nTips: When a trader runs out of coin, wait or meditate for 5 days and the money comes back.\nTips: Junk has weight, so sell it. A craftsman can also dismantle some of it into parts for a fee. Too much weight stops you running on foot.\nTips: Take orens and florens to the Vivaldi Bank in Novigrad to change them into crowns.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3_merchants",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "605490",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5006,
+   "game_id": 43,
+   "section_type": "boss",
+   "name": "Royal Griffin (White Orchard)",
+   "card": "Summary: The Royal Griffin is the first serious monster you fight, in White Orchard, in the quest The Beast of White Orchard. Vesemir fights with you.\nWeak points: Grapeshot bombs, hybrid oil, Aard and Quen.\nPhases: It starts in the air. At half health it flies to a ridge by the windmill. Follow it on foot or horse and use the same methods there.\nTips: Shoot it with the crossbow or hit it with Aard to bring it down, then use the silver sword. Stay close so it cannot use its leaping tackle, and attack from the side. Do not attack from straight in front.\nTips: Its attacks make you bleed, so use Quen or a Swallow potion. A raised wing warns of a claw swipe. Bring Swallow and Thunderbolt potions.\nTips: The suggested level is 3. Getting the Viper school swords first, in White Orchard, can make this much easier.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Beast_of_White_Orchard",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "640047",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5007,
+   "game_id": 43,
+   "section_type": "boss",
+   "name": "Noonwraith (Devil by the Well)",
+   "card": "Summary: A noonwraith is a ghost that turns see-through, and then your sword can barely touch it. The Devil by the Well in White Orchard is one, from a level 2 contract.\nWeak points: Yrden, Moon Dust bombs and Specter oil.\nPhases: When threatened it splits into copies that drain your life while it recovers. Kill the copies fast with bombs or crossbow bolts. A Dimeritium bomb cloud also dissolves them.\nTips: Catch it in a Yrden circle, or hit it with Moon Dust, to make it solid. Then strike with a silver sword coated in Specter Oil. Do not count on Axii to stun it. Watch for dust clouds that blind you.",
+   "source_url": "https://witcher.fandom.com/wiki/Noonwraith",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649481",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5008,
+   "game_id": 43,
+   "section_type": "boss",
+   "name": "Leshen (forest monster)",
+   "card": "Summary: A leshen is a forest spirit with a deer skull for a head that calls crows and wolves to help. You find them in Velen, Skellige and Kaer Morhen.\nWeak points: Igni, Relict oil and Dimeritium bombs. Axii does not work on it.\nTips: When it digs its arms into the ground, roots are about to strike. Roll away, since nothing else stops that attack. Dodge or roll from its claws.\nTips: After four or five quick hits it turns to smoke and moves elsewhere. Do not attack as it raises both arms to vanish, or part of the damage comes back at you and breaks Quen. Moon Dust stops the smoke trick.\nTips: Set it on fire with Igni or a Dragon's Dream bomb. While it burns it cannot defend itself.",
+   "source_url": "https://witcher.fandom.com/wiki/Leshy",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "650501",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5009,
+   "game_id": 43,
+   "section_type": "boss",
+   "name": "Werewolf",
+   "card": "Summary: A werewolf is a fast, cursed monster that heals very quickly and can call wolves. You find them in Velen, Skellige and Toussaint.\nWeak points: Cursed oil, Igni, Moon Dust and Devil's Puffball.\nTips: A Moon Dust bomb stops it healing for a while. Fire, bleeding and poison also slow its healing. Use the silver sword.\nTips: It leaps far and fast. Slow it with Yrden. Igni or Axii stops it for a moment, long enough for one or two strong attacks.\nTips: You must do damage quickly. If it heals faster than you hurt it, you may not win the fight.",
+   "source_url": "https://witcher.fandom.com/wiki/Werewolf",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649459",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5010,
+   "game_id": 43,
+   "section_type": "boss",
+   "name": "Fiend (third eye monster)",
+   "card": "Summary: A fiend is a huge deer-like monster whose third eye can hypnotize you. You find them in Velen and Skellige.\nWeak points: Samum and Devil's Puffball bombs and Relict oil. Aard does not work on it.\nTips: When it crouches and the ground shakes a little, the eye attack is coming. Get at least two rolls away, move to its side or back, or break it with Axii. Sword hits do not interrupt it.\nTips: A well-timed Samum can disable the third eye for good.\nTips: From far off it paws the ground and then charges like a bull. Roll or dodge, or block the damage with Quen. Up close it swings claws and horns, so get toward its rear.",
+   "source_url": "https://witcher.fandom.com/wiki/Fiend",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649492",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5011,
+   "game_id": 43,
+   "section_type": "enemy",
+   "name": "Drowners",
+   "card": "Summary: Drowners are water monsters that attack in packs near water.\nWeak points: Igni and Necrophage oil.\nTips: Igni sets them alight and leaves them helpless. To deal with a pack, catch it in Yrden and then burn it.\nTips: Do not parry or counter their leaping attack, because it staggers you. You can counter their ordinary claw swipes.\nTips: Disturbed ground at your feet means one is about to leap out, so roll or dodge. Do not let the pack surround you. When one dies, the others scream and stay open for a few seconds.",
+   "source_url": "https://witcher.fandom.com/wiki/Drowner",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649548",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5012,
+   "game_id": 43,
+   "section_type": "enemy",
+   "name": "Ghouls",
+   "card": "Summary: Ghouls are corpse eaters that you meet in groups wherever there are bodies. Alghouls are their stronger kind.\nWeak points: Necrophage oil.\nTips: Keep moving until one ghoul drifts away from the others, then circle it and kill it.\nTips: A badly hurt ghoul that starts snarling is going into a rage and will heal most of its health. Kill it first, or use Axii to end the rage.\nTips: Fight them on foot, since horseback is a poor choice against ghouls. White Orchard has three ghoul nests, which Grapeshot, Samum or Dancing Star bombs destroy.",
+   "source_url": "https://witcher.fandom.com/wiki/Ghoul",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "625026",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5013,
+   "game_id": 43,
+   "section_type": "enemy",
+   "name": "Nekkers",
+   "card": "Summary: One nekker is weak and nimble, but they burrow and attack in packs. If you see one, expect more.\nWeak points: Ogroid oil and Northern Wind bombs.\nTips: Do not let them circle you. Aard can knock several onto their backs so you can finish them off. Northern Wind or Dancing Star bombs thin out a big group.\nTips: A nest keeps making more nekkers until you blow it up with a Grapeshot, Samum or Dancing Star bomb.",
+   "source_url": "https://witcher.fandom.com/wiki/Nekker",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649527",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5014,
+   "game_id": 43,
+   "section_type": "enemy",
+   "name": "Wraiths",
+   "card": "Summary: Wraiths are ghosts that teleport and turn see-through. They fight up close with a sword and a lantern and hit hard.\nWeak points: Yrden, Moon Dust bombs, Specter oil and Quen.\nTips: When one teleports near you, dodge away at once, because it starts swinging right away.\nTips: Trap it with Yrden or hit it with Moon Dust to make it solid. Moon Dust does not stop it teleporting. Do not get caught between several of them.",
+   "source_url": "https://witcher.fandom.com/wiki/Wraith",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649537",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5015,
+   "game_id": 43,
+   "section_type": "enemy",
+   "name": "Rotfiends (exploding monsters)",
+   "card": "Summary: Rotfiends are fast pack monsters, much like drowners, that explode when badly hurt.\nWeak points: Necrophage oil.\nTips: When one starts to spasm, get away. You cannot damage it then, and the blast hurts whatever is near. Do not fight them crammed into tight spaces.\nTips: One blast can set off other rotfiends in a chain.\nTips: A finishing blow on a knocked-down one kills it at once, and the gas it gives off does not harm you. You need a strong Aard to knock it down.",
+   "source_url": "https://witcher.fandom.com/wiki/Rotfiend",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "649549",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5016,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Swallow potion (healing)",
+   "card": "Summary: Swallow is a healing potion that makes your health come back faster for a short time.\nUses: Works in and out of combat and alongside food. Healing pauses for 2 seconds when you take damage. The basic potion has 3 doses of 20 seconds each and adds 20 toxicity.\nUses: Craft it from 1 Dwarven spirit, 5 Celandine and 1 Drowner brain.\nTips: Put it in a quick slot so you can drink it mid-fight. Meditate with strong alcohol in your bag to refill it. It also counters bleeding from a griffin.",
+   "source_url": "https://witcher.fandom.com/wiki/Swallow",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "638042",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5017,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Repair kits and grindstones",
+   "card": "Summary: Repair kits fix worn weapons and armor. Grindstones and armorer's tables give your gear a short boost.\nUses: To repair, pick the kit on the inventory screen, then choose the worn item. Weapon kits restore 15 percent (amateur), 40 percent (journeyman) or 90 percent (master). The amateur armor kit restores 15 percent. You can craft, loot or buy kits.\nTips: A grindstone raises weapon damage by 20 percent for 15 minutes. Grindstones are usually found where there are smiths or armorers.\nTips: In White Orchard there are grindstones at the Nilfgaardian Garrison, the sawmill and Willis' forge.",
+   "source_url": "https://witcher.fandom.com/wiki/Amateur%27s_weapon_repair_kit",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "597860",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5018,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Bombs that destroy monster nests",
+   "card": "Summary: A monster nest keeps sending out monsters until you blow it up with a Grapeshot, Samum or Dancing Star bomb.\nUses: Grapeshot throws shrapnel, Samum blinds and Dancing Star causes fire. You already have the Grapeshot and Samum recipes early in the game.\nUses: Grapeshot is made from 2 Saltpeter and 2 Calcium equum. Samum takes 1 Saltpeter and 2 Celandine.\nTips: A stronger monster often appears when the nest goes, so be ready, then loot the nest. Meditate with strong alcohol to refill your bombs.\nTips: Grapeshot also takes a big bite out of a shield user's stamina.",
+   "source_url": "https://witcher.fandom.com/wiki/Monster_nest",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "648720",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5019,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Moon Dust bomb",
+   "card": "Summary: Moon Dust is a bomb for monsters that change form or heal. For a while it stops them from doing either.\nUses: It forces wraiths and noonwraiths to stay solid, stops a leshen turning to smoke and stops a werewolf healing. The basic bomb lasts 20 seconds. Craft it from Saltpeter and Quicksilver solution.\nTips: With it in a bomb slot you need not rely on Yrden against a ghost, so your signs are free for other uses. Wraiths can still teleport.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3_bombs",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "619579",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5020,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Witcher school gear sets: where to start",
+   "card": "Summary: Witcher school gear is crafted from diagrams that you find on treasure hunts, called Scavenger Hunts. You can pick up diagrams without starting the quest.\nUses: Cat is light armor for fast attacks. Griffin is medium armor for signs. Wolf is a medium all-rounder. Bear is heavy armor for strong attacks and Quen.\nUses: The base diagrams are in White Orchard for Viper swords (level 6), Grayrocks and Crow's Perch for Griffin (11), Kaer Morhen for Wolf (14), around Novigrad for Cat (17) and Skellige for Bear (20).\nTips: For Viper, one sword diagram is in the chapel basement at White Orchard cemetery, guarded by a wraith. The other is in an old watchtower west of the Ransacked Village, held by bandits.\nTips: Armorers make the armor and blacksmiths the swords. Amateur craftsmen cannot make witcher gear. Each upgrade needs its own diagram and uses up the older piece.",
+   "source_url": "https://witcher.fandom.com/wiki/The_Witcher_3_witcher_gear",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "576934",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5021,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Griffin School Gear",
+   "card": "Summary: Griffin School Gear is the medium armor and sword set made for signs. The base diagrams are around Grayrocks, Crow's Perch and Crookback Bog, at a suggested level of 11.\nUses: Set bonuses need the Grandmaster version from Blood and Wine. With 3 pieces, after a normal sign cast, the next one within 3 seconds costs no stamina. With all 6, Yrden traps grow and you are stronger inside them.\nUses: All the armor diagrams are in Dragonslayer's Grotto. The steel sword diagram is at Hindhold and the silver one is in the lighthouse at Lornruk.\nTips: In the grotto, blast the weak wall with Aard, clear the gas with Igni or Aard, and expect wraiths and an ekimmara. Hindhold has endregas and harpies. A wyvern and drowners wait at Lornruk.\nTips: The armorer in Midcopse sells maps to the sites.",
+   "source_url": "https://witcher.fandom.com/wiki/Scavenger_Hunt:_Griffin_School_Gear",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "626457",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5022,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Cat School Gear",
+   "card": "Summary: Cat School Gear is the light armor and sword set made for fast attacks. The base diagrams are around Novigrad, at a suggested level of 17.\nUses: Set bonuses need the Grandmaster version from Blood and Wine. With all 6 pieces, hits from behind do 50 percent more damage and stun, at a cost of 1 adrenaline point.\nUses: The armor diagrams are under Temple Isle, in a cave you reveal with the Eye of Nehaleni. The steel sword is in Drahim Castle, the silver sword in Est Tayiar, and the crossbow on a shipwreck off a little island southwest of the Lighthouse.\nTips: Under Temple Isle, use the levers to turn all the statues toward the middle. Then dive into the pool that opens to get a key. Expect a golem, drowners and a tough enemy who uses signs.\nTips: In Est Tayiar, break the weak wall with Aard. Traders in Blackbough, Crow's Perch and Lindenvale sell maps that start the hunt.",
+   "source_url": "https://witcher.fandom.com/wiki/Scavenger_Hunt:_Cat_School_Gear",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "622884",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5023,
+   "game_id": 43,
+   "section_type": "item",
+   "name": "Bear School Gear",
+   "card": "Summary: Bear School Gear is the heavy armor and sword set made for strong attacks and Quen. The base diagrams are in Skellige, at a suggested level of 20.\nUses: Set bonuses need the Grandmaster version from Blood and Wine. With 3 or more pieces, a broken Quen shield may come back for free. With all 6, damage from Quen abilities is much higher.\nUses: The silver sword diagram is at Fort Etnir, the steel sword at the Ruined Inn, the crossbow in a cave on Spikeroog and the four armor diagrams in Clan Tuirseach's old castle on An Skellig.\nTips: Fort Etnir is guarded by gargoyles and an ice elemental. In the castle, pull the lever to open the cells, beat the wraiths, go down the hole in one cell, and use Aard on the rocks to reach the chest.\nTips: The armorer in Kaer Trolde sells Ibrahim Savi's maps, which mark the sites.",
+   "source_url": "https://witcher.fandom.com/wiki/Scavenger_Hunt:_Bear_School_Gear",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "645588",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

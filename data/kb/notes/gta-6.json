@@ -1,0 +1,330 @@
+{
+ "games": [
+  {
+   "game_id": 48,
+   "app_id": null,
+   "igdb_id": "shortcut-gta6",
+   "canonical_title": "Grand Theft Auto VI",
+   "edition": null,
+   "platform": "Non-Steam",
+   "genres": [
+    "action-adventure",
+    "open-world"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "grand theft auto vi",
+   "game_id": 48
+  },
+  {
+   "alias": "grand theft auto 6",
+   "game_id": 48
+  },
+  {
+   "alias": "gta vi",
+   "game_id": 48
+  },
+  {
+   "alias": "gta 6",
+   "game_id": 48
+  },
+  {
+   "alias": "gta6",
+   "game_id": 48
+  },
+  {
+   "alias": "gtavi",
+   "game_id": 48
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 5500,
+   "game_id": 48,
+   "section_type": "starting_out",
+   "name": "Starting out in Grand Theft Auto VI",
+   "card": "Summary: Starting out in Grand Theft Auto VI, you play a prologue as Lucia, then take over Jason in the Leonida Keys. Finishing the Gone Fishing mission opens free roam and Jason's house in Key Lento.\nTips: At the house you can rest, change clothes and store your things. Pay for finished jobs can be picked up from the mailbox outside.\nTips: Do not skip meals, or your health stops coming back. Police need a witness or an alarm before a wanted level starts. Killing people without need makes your Criminal Profile worse, so hold back when you can.",
+   "source_url": "https://gta.fandom.com/wiki/Gone_Fishing_(Grand_Theft_Auto_VI)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2096212",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5501,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Wanted level stars",
+   "card": "Summary: The wanted level goes up to six stars. It only rises if someone sees your crime or an alarm goes off. Police sometimes let you off with a warning while a first star is still flashing over something minor.\nTips: One star comes from things like robbing a small shop, firing a gun or trespassing. Two come from hitting an officer or entering restricted areas. Three come from badly hurting or killing an officer with a gun, or from doing several robberies in quick succession.\nTips: Do not chase six stars without saving by hand first. Reaching six also pushes your Criminal Profile toward Psycho or Irredeemable.",
+   "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102669",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5502,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Losing the police",
+   "card": "Summary: To lose the police, break their line of sight, leave the search area on the map and stay out of trouble until the stars disappear. A higher wanted level makes the search area bigger.\nTips: Red icons under the stars show what the police know about you. Put on a different outfit at a clothing store or from spare clothes in your personal vehicle's trunk. A new hat, glasses or haircut does not clear the outfit.\nTips: Switch to another vehicle without being seen. If they know Jason and Lucia are together, split up.\nTips: Police are not shown on the radar. Turn on Focus to pick them out.",
+   "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102669",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5503,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Criminal Profile",
+   "card": "Summary: The Criminal Profile rates how violent Jason and Lucia each are, and it stays after you lose the police. From calmest to worst: Professional, Hardened, Violent, Psycho, Irredeemable. You both start as Hardened.\nTips: To get back to Professional, avoid needless killing, use stealth and takedowns, threaten instead of shooting, and help civilians or pet animals. The change is slow. Open the map menu and the Jason & Lucia tab to check it.\nTips: Do not ignore the warnings at Psycho. Irredeemable is permanent, and with a Psycho or Irredeemable profile you cannot surrender and police are more likely to shoot to kill.",
+   "source_url": "https://gta.fandom.com/wiki/Criminal_Profile",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102026",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5504,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Focus and non-lethal takedowns",
+   "card": "Summary: Focus slows time for Jason or Lucia. While aiming, red marks show lethal spots and yellow marks show spots that only put an enemy down.\nTips: Outside fights, Focus helps find loot, objects and threats, and gives more time to react while driving. Healthy drinks such as smoothies boost it.\nTips: To avoid killing, shoot at arms or legs, and a yellow hit marker means the enemy is out of the fight. Do not keep shooting a downed enemy. You can also sneak up behind someone and grab them to take them down without a shot.",
+   "source_url": "https://gta.fandom.com/wiki/Focus_in_Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2090958",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5505,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Switching between Jason and Lucia",
+   "card": "Summary: You can switch between Jason and Lucia in free roam once the story unlocks it in Chapter 2. Hold right on the D-pad and press R1 on PS5 or RB on Xbox.\nTips: Some missions lock you to one of them, and a J or L on the map tells you which. In a shared car, switch seats so the other one drives while you shoot.\nTips: You can call your partner by phone to back you up. During jobs you can have them search rooms, watch hostages, drive harder or haul extra loot.",
+   "source_url": "https://gta.fandom.com/wiki/Character_Switching_in_GTA_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2090965",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5506,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Relationship levels",
+   "card": "Summary: The relationship between Jason and Lucia has four levels, and the fourth is the closest. Romance is optional and gives no direct gameplay advantage.\nTips: To raise it, spend time together outside story missions, greet your partner, hold hands, buy rounds of drinks, text on WhatUp, and do activities or heists together.\nTips: Do not ignore calls and messages, stay apart for long or leave your partner behind, or the level drops. You can check it in the pause menu or the character switch menu.",
+   "source_url": "https://gta.fandom.com/wiki/Relationship_System",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2100808",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5507,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Money and the BuckMe bank app",
+   "card": "Summary: BuckMe is the bank app on your phone, unlocked by the Chapter 1 mission Buck Me. Money in it stays yours if you are wasted, while cash you carry is lost.\nTips: Put cash into your checking account at an ATM. The app can show you where the nearest one is, and you can pay large bills from the account.\nTips: Do not move money you need into Family Savings. It is locked for good and cannot be withdrawn or spent.",
+   "source_url": "https://gta.fandom.com/wiki/BuckMe",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102449",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5508,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Wasted and Busted: what you lose",
+   "card": "Summary: If you die (Wasted), you come back nearby with no hospital fee, but you lose everything you were carrying, including cash and weapons.\nTips: Get weapons you own back from the weapon locker. Bank your cash in BuckMe to keep it safe.\nTips: When police grab you (Busted), watch for the button prompts that let you get up and run. Miss them and you are arrested, and your weapons, armor and cash are taken. A taser hit almost always ends in arrest.",
+   "source_url": "https://gta.fandom.com/wiki/Wasted",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2101564",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5509,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Stealing and selling cars",
+   "card": "Summary: Cars with a driver can be carjacked at any time. Some parked cars need tools you only get by moving through the story, such as a Slim Jim or a key cloner.\nTips: Scan a parked car with the WAINK phone app before you touch it, to see if it has a lock, an alarm or a tracker, and what it is worth.\nTips: Do not steal a car with an advanced tracker unless you can deal with it. If the tracker goes off you get two stars. Some Pay 'n' Spray shops buy stolen cars and pay into BuckMe.",
+   "source_url": "https://gta.fandom.com/wiki/Carjacking",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2099543",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5510,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Getting your car back or calling a ride",
+   "card": "Summary: Scooter Bros is a phone app that brings your registered personal vehicle to you. It arrives in Chapter 2, once you register your first car. RydeMe is the ride app, unlocked by the Buck Me mission.\nTips: Delivery starts at $100 and rises with distance and repairs. Impounded or wrecked cars can be recovered too. A delivery can be refused while you are wanted. A stolen car has to be registered first, at Moses's garage or a Pay 'n' Spray.\nTips: RydeMe takes you to your safehouse, your waypoint or a spot on the map. You can pay $100 extra to skip the trip.",
+   "source_url": "https://gta.fandom.com/wiki/Scooter_Bros",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102144",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5511,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Hunger, food and working out",
+   "card": "Summary: Jason and Lucia get hungry. The Fitness app on your phone shows hunger under each name. Skip meals too long and health stops coming back and they get weaker.\nTips: Eat and drink to get short boosts to things like health, stamina or Focus. Eating habits and gym workouts also change how their bodies are built.",
+   "source_url": "https://gta.fandom.com/wiki/Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102655",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5512,
+   "game_id": 48,
+   "section_type": "mechanic",
+   "name": "Hunting animals for money",
+   "card": "Summary: Both Jason and Lucia can hunt anywhere there is wildlife, but only Jason can sell the animals, to Bret Vogel, after a Chapter 2 side mission.\nTips: Study an animal first, with binoculars or a weapon scope, then check its recommended weapon under Animals in the Progress menu.\nTips: Do not use a gun that is far too strong for a small animal, such as a shotgun on a rabbit, or the carcass can be ruined. A clean heart shot on a deer gets a better price.",
+   "source_url": "https://gta.fandom.com/wiki/Hunting_in_Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2098701",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5514,
+   "game_id": 48,
+   "section_type": "item",
+   "name": "Zombix pills",
+   "card": "Summary: Zombix is a main healing item, a small red bottle of pills. One bottle can bring back about half the health bar when you are badly hurt.\nUses: Buy it for $15 at convenience stores such as 24/7, by talking to the clerk and browsing. You also find it in first aid kits, medicine cabinets and sometimes on beaten enemies. You can carry five.\nTips: To heal in a fight, hold L1 on PS5 or LB on Xbox to open the wheel, then press Square or X. Do not chug bottles back to back, since each extra one heals less for a while.",
+   "source_url": "https://gta.fandom.com/wiki/Zombix",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2099883",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5515,
+   "game_id": 48,
+   "section_type": "item",
+   "name": "Phil's Ammu-Nation gun shop",
+   "card": "Summary: Phil's Ammu-Nation is the gun shop chain in Leonida, where you buy weapons. One store is in Southside, Vice City, and another is in Key Lento.\nUses: Buy guns, including long guns. Early in the story Jason visits the Key Lento store to get one. The Ammu-Nation by Brian's garage also sells outfits.\nTips: If you die, you lose the weapons you carried, but ones you own can be taken back from the weapon locker.",
+   "source_url": "https://gta.fandom.com/wiki/Phil_(GTA_VI)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2100132",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5516,
+   "game_id": 48,
+   "section_type": "item",
+   "name": "WAINK car scanner app",
+   "card": "Summary: WAINK is an app on your phone that scans a parked vehicle before you try to steal it.\nUses: It tells you if the car is locked, which alarm is fitted and if there is a tracker. It also shows what the car is worth, what it costs to register it as your own and what tool gets you in.\nTips: Scan first and leave a car alone if you do not have the tool or cannot deal with its tracker.",
+   "source_url": "https://gta.fandom.com/wiki/WAINK",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2091452",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5517,
+   "game_id": 48,
+   "section_type": "item",
+   "name": "Slim Jim and key cloner",
+   "card": "Summary: The Slim Jim and the key cloner are car break-in tools. Some cars open with a Slim Jim, others need a key cloner that copies the digital key.\nUses: Get the Slim Jim from Moses at Watkins Auto Parts on Route 2 in Port Gellhorn during Chapter 2. He teaches you to use it and lets you register a car there for free. The key cloner comes into play in Chapter 3.\nTips: Check for a tracker with WAINK even when you have the right tool. An advanced tracker that goes off gives you two stars.",
+   "source_url": "https://gta.fandom.com/wiki/Watkins_Auto_Parts",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2101445",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5518,
+   "game_id": 48,
+   "section_type": "item",
+   "name": "Binoculars",
+   "card": "Summary: Binoculars let you zoom in and watch people or animals from far away. You pick them from the equipment wheel.\nUses: You need them in the early Gone Fishing mission to watch a meeting from your boat. In free roam, use them to study animals, which adds them to the Animals list and shows the recommended weapon for ones you can hunt.\nTips: Studying 100 different animal entries counts toward 100% completion.",
+   "source_url": "https://gta.fandom.com/wiki/Gone_Fishing_(Grand_Theft_Auto_VI)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2096212",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5519,
+   "game_id": 48,
+   "section_type": "quest",
+   "name": "Prologue: the loan store robbery",
+   "card": "Summary: In the prologue you play Lucia and learn how robbing and the wanted system work. At the loan store, pull out the pistol and aim at the teller, not the customer you start on.\nTips: Threaten the teller, then step to the front to take the money. Someone tackles you, so pass the quick time event to fight them off.\nTips: Outside you get two stars. Run for a car or a boat and keep away until the scene changes.\nTips: If you get away and are sent back to the coffee shop, you cannot fight or take a vehicle.",
+   "source_url": "https://gta.fandom.com/wiki/Prologue_(Grand_Theft_Auto_VI)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2093304",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5520,
+   "game_id": 48,
+   "section_type": "quest",
+   "name": "Gone Fishing mission",
+   "card": "Summary: Gone Fishing is Jason's first mission. Steer the boat to each dropped package, slow down so Cal can hook it, then watch the deal through binoculars.\nTips: At the camp, crouch and grab guards from behind. The shack you want is near the big turbine. Wait for the guard outside to walk away, then go in. Block and hit back in the fist fight, then take the Zombix from the fish tank to heal.\nTips: On the way out you may shoot and do not have to kill everyone. There is optional cash in a trailer, where a gang member jumps you. You cannot go back for it later. Land the seaplane gently on the water at the marina.",
+   "source_url": "https://gta.fandom.com/wiki/Gone_Fishing_(Grand_Theft_Auto_VI)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2096212",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5521,
+   "game_id": 48,
+   "section_type": "quest",
+   "name": "Coming Home and the tasks before it",
+   "card": "Summary: Before Jason picks up Lucia in the Coming Home mission, there are optional Chapter 1 errands that start your relationship off better. Do them first, because they go away afterward.\nTips: The errands include fixing up Jason's house, stocking the fridge from the grocery store, getting spare clothes with Andy and buying a necklace at the jewelry store.\nTips: After you collect her, do not leave the half mile zone set by her parole before you reach the bar, and do not wait too long, or the mission fails.",
+   "source_url": "https://gta.fandom.com/wiki/Coming_Home",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2099188",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5522,
+   "game_id": 48,
+   "section_type": "quest",
+   "name": "Unwanted Attention mission",
+   "card": "Summary: Unwanted Attention is a Chapter 1 job with Cal: steal a Phoenix from the police impound in Hamlet and get it to Brian's garage.\nTips: Once you have the car, shake off the police before anything else. Then go to a Pay 'n' Spray to repair and repaint it, so it does not draw police attention.\nTips: Drop the car at the garage to get paid, then get fresh clothes from the Ammu-Nation next door so police do not know you by sight.",
+   "source_url": "https://gta.fandom.com/wiki/Unwanted_Attention",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2095741",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5523,
+   "game_id": 48,
+   "section_type": "enemy",
+   "name": "Police at high wanted levels",
+   "card": "Summary: Police get much harder as your stars rise. At one star one or two units try to arrest you by grabbing or tasing. At two stars they tase you on foot and sometimes use guns.\nTips: At three stars expect helicopters, roadblocks, officers trying to run your car off the road, and possibly police dogs if you flee on foot.\nTips: Four stars brings SWAT and the military, and jets come after a plane that carries an advanced tracker. At five, officers can shoot from vehicles while you drive. You cannot surrender with a Psycho or Irredeemable profile, and police are more likely to shoot to kill.",
+   "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_Grand_Theft_Auto_VI",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102669",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5524,
+   "game_id": 48,
+   "section_type": "enemy",
+   "name": "Alligators and snakes",
+   "card": "Summary: Alligators live in Leonida, including in the Grassrivers. Some flee to the water, others attack if you get too close.\nTips: An alligator gives a warning hiss when you get near, so back off when you hear it.\nTips: Leonida also has Burmese pythons, boas, corn snakes and cottonmouths. Be careful opening a car trunk, because a python hidden in one can strike.",
+   "source_url": "https://gta.fandom.com/wiki/Alligators",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2092104",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5525,
+   "game_id": 48,
+   "section_type": "enemy",
+   "name": "Sharks",
+   "card": "Summary: Sharks are a risk when you dive around wrecks. Nurse sharks are docile, and blackfin sharks are not interested in attacking people.\nTips: Watch for tiger sharks. They do not attack on sight, but one may circle you and then ram you. The harpoon gun can scare it off.\nTips: Keep an eye on your air while scuba diving, since it can run out. You can surface and dive again with another tank.",
+   "source_url": "https://gta.fandom.com/wiki/Sharks_(animal)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2099428",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5526,
+   "game_id": 48,
+   "section_type": "area",
+   "name": "Regions of Leonida",
+   "card": "Summary: The map of Leonida has six main regions: Vice City, the Leonida Keys, the Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga National Park.\nLooks like: Vice City is city and coast, the Grassrivers is swamp, Ambrosia is industrial and Mount Kalaga is rural and mountainous.\nTips: The Keys are tropical islands off the south coast, with Key Lento among them, and you reach them by the Keys Causeway from southern Vice-Dale County. Port Gellhorn is over in Kelly County to the west.",
+   "source_url": "https://gta.fandom.com/wiki/State_of_Leonida",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "2102232",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

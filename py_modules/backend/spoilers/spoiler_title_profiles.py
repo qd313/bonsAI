@@ -62,6 +62,10 @@ LOW_NARRATIVE_APP_IDS = frozenset(
         # Wave-survival with no story at all -- the wave-20
         # bosses are just tough fights, nothing to spoil.
         "1942280",  # Brotato
+        # The three of the ten games of 2026-12-31 with no story to give away.
+        "413150",  # Stardew Valley: farming and friendships, no story to give away
+        "2868840",  # Slay the Spire 2: a run-based card game, its bosses are shown on the map
+        "1794680",  # Vampire Survivors: waves and unlocks, no story
     }
 )
 
@@ -96,6 +100,13 @@ PROTECT_PROGRESSION_APP_IDS = frozenset(
         # The main quest is a discovered story built around Alduin's
         # return, so this stays conservative like its story-driven shelf-mates above.
         "489830",  # The Elder Scrolls V: Skyrim Special Edition
+        # The story games of the ten of 2026-12-31. Grand Theft Auto VI has no Steam number, so only its name is listed.
+        "1245620",  # Elden Ring: built on discovery
+        "1030300",  # Hollow Knight: Silksong: built on discovery, like the first game
+        "292030",  # The Witcher 3: Wild Hunt: a story of choices
+        "1868140",  # Dave the Diver: a chapter story with bosses that surprise
+        "582010",  # Monster Hunter: World: its late monsters are reveals
+        "1313140",  # Cult of the Lamb: a story that turns at the end
     }
 )
 
@@ -133,6 +144,10 @@ _LOW_NARRATIVE_TITLES = (
     # Brotato is on the id list above, but with nothing running a turn has no id, so its
     # name is the only handle (tests/contracts/spoiler-title-profiles.json names every id-list game).
     "brotato",
+    # With nothing running these have no number either.
+    "stardew valley",
+    "slay the spire",
+    "vampire survivors",
 )
 
 _PROTECT_PROGRESSION_TITLES = (
@@ -173,6 +188,21 @@ _PROTECT_PROGRESSION_TITLES = (
     # Skyrim has a Steam AppID too; the name matches its story-driven
     # siblings above, which carry both an AppID entry and a name entry.
     "skyrim",
+    # Silksong is written out in full too: the longest name wins, and "hollow knight" alone is longer than "silksong".
+    # "gta 6" and its two longer forms are the only handle for a game started from a shortcut.
+    "elden ring",
+    "hollow knight: silksong",
+    "hollow knight silksong",
+    "silksong",
+    "the witcher 3",
+    "witcher 3",
+    "dave the diver",
+    "monster hunter: world",
+    "monster hunter world",
+    "cult of the lamb",
+    "grand theft auto vi",
+    "gta vi",
+    "gta 6",
 )
 
 

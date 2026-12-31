@@ -1,7 +1,7 @@
 """Plan 104 lane H2 (Deck check P104-NO-NOTES-LINE-01): a small line under the answer when the
 library holds nothing for the game, in Speed, Strategy and Expert.
 
-Before this, an answer about Stardew Valley or Terraria (games the library does not hold) came
+Before this, an answer about Stardew Valley (which the library did not hold then) or Terraria came
 from the model's memory and said nothing about it. The two older lines ("Not in my notes", "No
 close match") only exist for games the library holds. These tests run the real
 ``run_game_ai_request`` with a stand-in model and look at the text the person reads: the third line

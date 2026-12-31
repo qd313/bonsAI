@@ -37,8 +37,8 @@ class SpoilerTitleProfilesTests(unittest.TestCase):
             resolve_title_spoiler_profile("", "Ship of Harkinian"), "protect_progression"
         )
         self.assertNotIn("413150", PROTECT_PROGRESSION_APP_IDS)
-        # And the AppID's real owner is now nobody's business but its own.
-        self.assertEqual(resolve_title_spoiler_profile("413150", "Stardew Valley"), "unknown")
+        # And the AppID's real owner, in the library since 2026-12-31, is judged as itself.
+        self.assertEqual(resolve_title_spoiler_profile("413150", "Stardew Valley"), "low_narrative")
 
     def test_soe_title_fallback_without_app_id(self):
         self.assertEqual(
@@ -55,8 +55,9 @@ class SpoilerTitleProfilesTests(unittest.TestCase):
         # low-narrative set and six story titles (GTA V twice, one per Steam build). Plan 70
         # helper F (2026-09-26) added one to each set: Brotato (low narrative) and Palworld
         # (protect progression); helper G added Skyrim (protect progression).
-        self.assertEqual(len(LOW_NARRATIVE_APP_IDS), 5)
-        self.assertEqual(len(PROTECT_PROGRESSION_APP_IDS), 16)
+        # The ten games of 2026-12-31 added three and six (Grand Theft Auto VI has no Steam number).
+        self.assertEqual(len(LOW_NARRATIVE_APP_IDS), 8)
+        self.assertEqual(len(PROTECT_PROGRESSION_APP_IDS), 22)
 
     def test_every_corpus_title_has_a_spoiler_profile(self):
         """A game in the corpus with no profile silently resolves to ``unknown``.
@@ -122,7 +123,7 @@ class StoryGameNamedOverRunningNoStoryGameTests(unittest.TestCase):
         )
         # An unknown game running is not a no-story game either.
         self.assertEqual(
-            story_game_named_over_running_no_story_game("413150", "Stardew Valley", question), ""
+            story_game_named_over_running_no_story_game("105600", "Terraria", question), ""
         )
         # Nothing running: the usual title lookup already handles it.
         self.assertEqual(story_game_named_over_running_no_story_game("", "", question), "")

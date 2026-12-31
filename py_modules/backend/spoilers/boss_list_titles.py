@@ -117,6 +117,63 @@ SHOWN = frozenset({
     # The Elder Scrolls V: Skyrim Special Edition
     "Dragon Priests in Skyrim",
     "Dwarven centurions",
+    # Elden Ring
+    "Tree Sentinel",
+    "Margit, the Fell Omen",
+    "Godrick the Grafted",
+    "Starscourge Radahn",
+    "Rennala, Queen of the Full Moon",
+    "Divine Beast Dancing Lion (Shadow of the Erdtree)",
+    # Slay the Spire 2
+    "Ceremonial Beast (Act 1 boss)",
+    "The Kin (Act 1 boss)",
+    "Vantom (Act 1 boss)",
+    "Waterfall Giant (Act 1 boss)",
+    "Soul Fysh (Act 1 boss)",
+    "Lagavulin Matriarch (Act 1 boss)",
+    # Hollow Knight: Silksong
+    "Moss Mother",
+    "Bell Beast",
+    "Lace",
+    "Fourth Chorus",
+    "Moorwing",
+    "Sister Splinter",
+    "Widow",
+    "Last Judge",
+    # The Witcher 3: Wild Hunt
+    "Royal Griffin (White Orchard)",
+    "Noonwraith (Devil by the Well)",
+    "Leshen (forest monster)",
+    "Werewolf",
+    "Fiend (third eye monster)",
+    # Vampire Survivors
+    "Glowing Bat",
+    "Mantichana",
+    "Giant Blue Venus",
+    "Nesufritto and Hag",
+    "Sword Guardian",
+    # Dave the Diver
+    "John Watson",
+    "Giant Squid",
+    "Giant Wolf Eel",
+    "Truck Hermit Crab",
+    "Great White Shark Klaus",
+    "Mantis Shrimp",
+    # Monster Hunter: World
+    "Pukei-Pukei",
+    "Barroth",
+    "Tobi-Kadachi",
+    "Anjanath",
+    "Odogaron",
+    "Diablos",
+    "Rathalos",
+    # Cult of the Lamb
+    "Leshy",
+    "Heket",
+    "Amdusias",
+    "Valefar",
+    "Barbatos",
+    "Eligos",
 })
 
 # The last or final boss, a secret one, or a surprise: covered in a list as anywhere else.

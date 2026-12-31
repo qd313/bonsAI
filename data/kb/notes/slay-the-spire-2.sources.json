@@ -1,0 +1,1995 @@
+{
+ "wiki": "https://slaythespire.wiki.gg (api https://slaythespire.wiki.gg/api.php)",
+ "licence_printed_by_fetcher": "Creative Commons Attribution-ShareAlike 4.0 License https://creativecommons.org/licenses/by-sa/4.0",
+ "licence_stored": "CC-BY-SA-4.0",
+ "game_id": 41,
+ "game": "Slay the Spire 2",
+ "number_range": [
+  4800,
+  4899
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py, live api, only pages titled 'Slay the Spire 2:...', saved under .scratch/p120/pages/slay-the-spire-2",
+ "sections": [
+  {
+   "section_id": 4800,
+   "name": "Starting out in Slay the Spire 2",
+   "kind": "starting_out",
+   "main_page": "Slay the Spire 2:Ironclad",
+   "main_revision": "81072",
+   "lines": [
+    {
+     "line": "Summary: A run in Slay the Spire 2 goes through three acts, and each act ends in a boss fight. At first only the Ironclad can be picked, so he is your first character.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Acts",
+       "revision": "58421",
+       "quoted": [
+        "Slay the Spire 2 is divided into 3 distinct Acts.",
+        "ends with a fight against a Boss."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Ironclad",
+       "revision": "81072",
+       "quoted": [
+        "The Ironclad is unlocked from the start of the game.",
+        "the first one to be unlocked"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Finish one run with a character to unlock the next, even if you lose. The order is Ironclad, Silent, Regent, Necrobinder, then Defect.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ironclad",
+       "revision": "81072",
+       "quoted": [
+        "completing a single run with the Ironclad, even if the run ends with a loss, will unlock the Silent as a playable character."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Silent",
+       "revision": "81074",
+       "quoted": [
+        "completing a single run with the Silent, even if the run ends with a loss, will unlock the Regent"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Regent",
+       "revision": "81478",
+       "quoted": [
+        "completing a single run with the Regent, even if the run ends with a loss, will unlock the Necrobinder"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Necrobinder",
+       "revision": "81071",
+       "quoted": [
+        "finishing a single run with the Necrobinder, even if the run ends with a loss, will unlock the Defect"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You get 3 Energy each turn to play cards. The icons by an enemy show what it will do on its next turn, including how hard it will hit.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Energy",
+       "revision": "80294",
+       "quoted": [
+        "At the start of each turn, you gain 3 Energy to spend playing cards."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Intent",
+       "revision": "73654",
+       "quoted": [
+        "used to telegraph an enemy's actions on their upcoming turn",
+        "showing how much damage they will deal"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Each act opens with an Ancient, who heals you and offers a choice of special relics. The one exception is Act 1 of your very first run. A Rest Site always comes right before the boss.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "Every Act starts by meeting with an Ancient.",
+        "Ancients offer a select choice of unique Ancient Relics.",
+        "There will always be a Rest Site before the Boss encounter"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Acts",
+       "revision": "58421",
+       "quoted": [
+        "Neow will always meet you at the start of Act 1 (with the exception of the very first run of a save game)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4801,
+   "name": "Energy, Block and enemy intents",
+   "kind": "mechanic",
+   "main_page": "Slay the Spire 2:Energy",
+   "main_revision": "80294",
+   "lines": [
+    {
+     "line": "Summary: Energy is what you spend to play cards. Block takes damage for you before your HP does.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Block",
+       "revision": "75841",
+       "quoted": [
+        "Block is the amount of damage a character or enemy can take before they lose HP."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Energy",
+       "revision": "80294",
+       "quoted": [
+        "Energy is the primary resource used to play cards"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You get 3 Energy at the start of every turn. Energy you do not spend is lost, unless you have the Ice Cream relic.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Energy",
+       "revision": "80294",
+       "quoted": [
+        "At the start of each turn, you gain 3 Energy to spend playing cards. Energy is not conserved across turns, except for when you have Ice Cream."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Your Block goes away when your next turn starts, so do not expect to save it up. A few cards, such as Barricade and Blur, can keep it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Block",
+       "revision": "75841",
+       "quoted": [
+        "By default, Block is removed at the start of each turn."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Frail",
+       "revision": "76177",
+       "quoted": [
+        "Block conserved between turns by means of Barricade, Blur, or Barricade is not affected by Frail."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Dexterity adds to the Block your cards give, and Frail cuts it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Block",
+       "revision": "75841",
+       "quoted": [
+        "Dexterity and Frail modify the amount of Block gained from cards"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The icons by an enemy are its intent. They show if it plans to attack, block, power up or weaken you, and for an attack how much damage is coming.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Intent",
+       "revision": "73654",
+       "quoted": [
+        "used to telegraph an enemy's actions on their upcoming turn, such as showing if they will buff/debuff or attack along with showing how much damage they will deal.",
+        "Gains some amount of Block."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4802,
+   "name": "Vulnerable, Weak and Frail",
+   "kind": "mechanic",
+   "main_page": "Slay the Spire 2:Vulnerable",
+   "main_revision": "76948",
+   "lines": [
+    {
+     "line": "Summary: Vulnerable, Weak and Frail are debuffs, the harmful status effects in a fight. Each one drops by 1 at the end of the turn of whoever has it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vulnerable",
+       "revision": "76948",
+       "quoted": [
+        "Vulnerable is a Debuff both players and enemies can apply",
+        "At the end of the turn, one point of Vulnerable is decremented from the player or enemy."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Weak",
+       "revision": "80679",
+       "quoted": [
+        "At the end of the turn, one point of Weak is decremented from the player or enemy."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Frail",
+       "revision": "76177",
+       "quoted": [
+        "At the end of its turn, one point of Frail is decremented from the player."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Vulnerable means taking 50% more damage from attacks. It can be on you or on an enemy. The Ironclad's Bash card applies it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vulnerable",
+       "revision": "76948",
+       "quoted": [
+        "the damage received from Attack cards and enemy Intents is increased by 50%",
+        "It is applied with his only unique starter card Bash"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Weak means dealing 25% less attack damage, so put it on an enemy to take smaller hits. The Silent's Neutralize card applies it. Weak does not lower Poison or Doom.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Weak",
+       "revision": "80679",
+       "quoted": [
+        "the damage of their Attack cards or enemy Intents is decreased by 25%",
+        "who can access Weak immediately through her starter card Neutralize",
+        "Neither Poison nor Doom is affected by Weak."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Frail means you get 25% less Block from cards. Only players can get it, and Block from relics is not cut.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Frail",
+       "revision": "76177",
+       "quoted": [
+        "the amount of Block received from cards played is decreased by 25%",
+        "It is impossible for an enemy to be afflicted with Frail.",
+        "Block-generating Relics and Frost Orbs do not interact with Frail."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4803,
+   "name": "Elite fights and the map",
+   "kind": "mechanic",
+   "main_page": "Slay the Spire 2:Elites",
+   "main_revision": "80905",
+   "lines": [
+    {
+     "line": "Summary: Should you fight Elites? They are much stronger than normal enemies, but beating one always gives you a Relic.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "Elites are much stronger enemies that appear less frequently and will always reward a Relic when defeated."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: An Elite also pays more Gold than a normal fight, and its card reward is more likely to hold uncommon or rare cards.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "you will be rewarded with 10-20 (8-15 3) Gold",
+        "35-45 (26-34 3) Gold",
+        "Card rewards from elites have a higher chance of yielding rare and uncommon cards"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The map has normal fights, Elites, Rest Sites, Unknown spots, Treasure Rooms, Merchants and the boss. An Unknown spot can turn out to be an event, a fight, a shop or a chest.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "Monster Encounter (Normal Enemies)",
+        "Unknown encounters have a chance to be an Event, Monster, Merchant, or Treasure Room."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Every act has a treasure chest about halfway through. At Ascension 1 and higher there are about 60% more Elites.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "Treasure Rooms are guaranteed at the halfway points of Acts 1-3."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "~60% more Elites will spawn."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You will not meet the same Elite twice in a row, and you face all three of an act's Elites before one comes back.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Elites",
+       "revision": "80905",
+       "quoted": [
+        "all 3 different Elites in an Act have to be encountered first before an Elite repeats. The same Elite cannot be encountered twice in a row."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4804,
+   "name": "Rest Sites",
+   "kind": "area",
+   "main_page": "Slay the Spire 2:Rest Sites",
+   "main_revision": "80758",
+   "lines": [
+    {
+     "line": "Summary: At a Rest Site you pick one thing: Rest to heal 30% of your max HP, or Smith to upgrade one card.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Rest Sites",
+       "revision": "80758",
+       "quoted": [
+        "Rest: Heal for 30% of max HP (rounded down).",
+        "Smith: Upgrade a card."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "Only one option can be chosen per Rest Site"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: There is always a Rest Site just before an act's boss, so you can heal before that fight.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Rest Sites",
+       "revision": "80758",
+       "quoted": [
+        "The last room before each boss in Acts 1, 2, and 3 is always a rest site."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Bosses",
+       "revision": "80866",
+       "quoted": [
+        "allowing the player to heal before the fight"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some relics add choices, such as digging up a relic with the Shovel. Miniature Tent lets you take more than one option.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Rest Sites",
+       "revision": "80758",
+       "quoted": [
+        "Shovel: Allows you to \"Dig\" to acquire a random Relic.",
+        "Miniature Tent allows for choosing any number of options at a Rest Site"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Regal Pillow relic makes resting heal 15 more HP.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Rest Sites",
+       "revision": "80758",
+       "quoted": [
+        "Regal Pillow causes Resting to heal for an additional 15 HP."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In co-op you can Mend a teammate instead, giving them back 30% of their max HP.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Rest Sites",
+       "revision": "80758",
+       "quoted": [
+        "In Multiplayer you can choose to \"Mend\" another player, healing them for 30% of their Max HP."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4805,
+   "name": "Ascension levels",
+   "kind": "mechanic",
+   "main_page": "Slay the Spire 2:Ascension",
+   "main_revision": "77515",
+   "lines": [
+    {
+     "line": "Summary: Ascension is a set of harder difficulty levels, 1 to 10. It unlocks for a character after you beat Act 3 with them.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "Ascension is a series of optional modifiers that make the game more challenging.",
+        "The maximum Ascension level is 10.",
+        "initially unlocked by defeating any Act 3 Boss on a given character"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Each level keeps every change from the ones below it. Winning unlocks the next, and in solo play each character climbs separately.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "each Ascension level includes all modifiers from previous Ascensions",
+        "Beating an Act 3 Boss on a given Ascension level will then unlock the next Ascension level.",
+        "Each character's respective Ascension level progresses independent of the others'"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Levels 1 to 5 bring more Elites, weaker healing from Ancients, less Gold, one fewer potion slot, and a curse called Ascender's Bane in your starting deck.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "~60% more Elites will spawn.",
+        "Ancients only heal 80% of your missing HP",
+        "Enemies and Treasure Chests drop 25% less Gold.",
+        "Start each run with 1 fewer potion slot.",
+        "Start each run with an Ascender's Bane.",
+        "Unplayable - Curse"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Levels 6 to 10 make card removal cost more, halve how often rare and upgraded cards show up, give enemies more HP, make them hit harder, and add a second boss at the end of Act 3.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "Card removes at The Merchant now start at 100 Gold instead of 75 Gold.",
+        "Rare and Upgraded cards appear half as often.",
+        "All Enemies have more HP.",
+        "All Enemies deal more damage.",
+        "Fight two Bosses at the end of Act 3."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can still play any lower level you have unlocked.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "Any Ascension level that has been unlocked can be selected"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4806,
+   "name": "Co-op multiplayer",
+   "kind": "mechanic",
+   "main_page": "Slay the Spire 2:Multiplayer",
+   "main_revision": "81477",
+   "lines": [
+    {
+     "line": "Summary: Co-op lets up to 4 players share one run. Each player picks a character, and more than one can pick the same one.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "allows up to 4 players to play a run of Slay the Spire 2 together",
+        "Multiple players may select the same character(s)."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The team votes on where to go next. If you disagree, the game picks at random, and more votes mean better odds.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "can vote for which location to advance to. If the team do not agree on a single location, the next location is randomly chosen from among the selection, weighted by how many players chose each option."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You all fight at once in real time. Enemies have more HP, and their attacks hit everyone, so each player needs their own Block. The turn ends when everyone ends it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "playing cards and using Potions in real time",
+        "Enemies' Max HP increases progressively the more players are in the lobby.",
+        "they attack and apply debuffs to all players at once. Each player blocks attacks individually.",
+        "The player turn will not end until all players choose to end their turns."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In a fight you can throw a potion to a teammate. A player who dies comes back with 1 HP on the next floor, as long as someone else survives that fight.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "any Potions that are used on oneself can be thrown to another player instead",
+        "Players who die during an enemy encounter will be revived at the next floor with 1 HP, as long as at least one other player survived the fight."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Everyone gets their own shop. Co-op Ascension is tracked apart from solo, and the player who has unlocked the least sets the limit.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "Merchants are entirely separated per player.",
+        "Multiplayer Ascensions (denoted with ) are separate from those in singleplayer",
+        "The limit on the Ascension level is the lowest maximum level unlocked by players in the lobby."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4807,
+   "name": "Ceremonial Beast (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:Ceremonial Beast",
+   "main_revision": "80196",
+   "lines": [
+    {
+     "line": "Summary: Ceremonial Beast is an Act 1 boss in the Overgrowth. It gains Strength as it attacks, and you can take that away by cutting its HP low enough to stun it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ceremonial Beast",
+       "revision": "80196",
+       "quoted": [
+        "Ceremonial Beast is a Boss found in the Overgrowth.",
+        "it immediately becomes Stunned and loses all Strength"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Bosses",
+       "revision": "80866",
+       "quoted": [
+        "Act 1"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It powers up first, then attacks you every turn and gains Strength each time. Once its HP drops to 150 (higher on high Ascension), it is stunned and loses all that Strength.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ceremonial Beast",
+       "revision": "80196",
+       "quoted": [
+        "Uses Stamp on the first turn, gaining Plow.",
+        "Then uses Plow every turn.",
+        "When its HP drops to the Plow threshold (150, or 160 9), it immediately becomes Stunned and loses all Strength.",
+        "Deals 18 damage. Gains 2 Strength."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: After the stun it repeats Beast Cry, Stomp and Crush. Each Crush adds Strength that stays for the rest of the fight.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ceremonial Beast",
+       "revision": "80196",
+       "quoted": [
+        "After being stunned, repeats this three-move cycle:",
+        "each Crush gains 3 (4 9) Strength that accumulates for the rest of the battle"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Beast Cry gives you Ringing, so you can play only 1 card that turn. Cards that make other cards to play are close to useless then.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ceremonial Beast",
+       "revision": "80196",
+       "quoted": [
+        "Ringing from Beast Cry limits the player to playing only 1 card on that turn.",
+        "Ringing makes cards that generate other cards to be played (such as Infernal Blade, Quasar, and Discovery) effectively useless."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The stun is in effect a free turn for you, so make use of it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ceremonial Beast",
+       "revision": "80196",
+       "quoted": [
+        "This effectively gives the player a free turn."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4808,
+   "name": "The Kin (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:The Kin",
+   "main_revision": "80205",
+   "lines": [
+    {
+     "line": "Summary: The Kin is an Act 1 boss fight in the Overgrowth against one Kin Priest and two Kin Followers.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:The Kin",
+       "revision": "80205",
+       "quoted": [
+        "The Kin is a Boss encounter found in the Overgrowth. The fight consists of two Kin Followers and one Kin Priest."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: The Priest repeats an attack that makes you Frail, an attack that makes you Weak, a beam that hits three times, then a ritual that raises its Strength. The Followers attack and power up too.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:The Kin",
+       "revision": "80205",
+       "quoted": [
+        "The Kin Priest cycles through four moves in a fixed order:",
+        "Deals 8 damage. Applies 1 Frail.",
+        "Deals 8 damage. Applies 1 Weak.",
+        "Deals 3 damage ×3.",
+        "Each Kin Follower cycles through three moves in a fixed order:",
+        "Gains 2 Strength."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Followers leave the fight once their leader, the Priest, is gone, so you do not need to kill them to win.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:The Kin",
+       "revision": "80205",
+       "quoted": [
+        "Minions abandon combat without their leader."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: All three often hit more than once, so hurting attackers back with cards like Flame Barrier pays off. Cards that damage all enemies help too.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:The Kin",
+       "revision": "80205",
+       "quoted": [
+        "all three frequently use multihitting attacks, cards like Abrasive or Flame Barrier can deal significant damage",
+        "Cards which damage all enemies, like Inferno, Haze or Astral Pulse, are useful in this fight."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Weak and Frail come often here. Weak does not lower Poison from Deadly Poison, and Frail does not lower Block from Feel No Pain.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:The Kin",
+       "revision": "80205",
+       "quoted": [
+        "Indirect sources of block and damage like Feel No Pain, No Escape, or Deadly Poison will be unaffected by the frequent application of Weak and Frail."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Weak",
+       "revision": "80679",
+       "quoted": [
+        "Neither Poison nor Doom is affected by Weak."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Frail",
+       "revision": "76177",
+       "quoted": [
+        "Frail does not affect Block gained from Buffs"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4809,
+   "name": "Vantom (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:Vantom",
+   "main_revision": "80206",
+   "lines": [
+    {
+     "line": "Summary: Vantom is an Act 1 boss in the Overgrowth. It starts with several stacks of Slippery. While any are left, each time it loses HP it loses only 1 and drops a stack.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vantom",
+       "revision": "80206",
+       "quoted": [
+        "The Vantom is a Boss found in the Overgrowth.",
+        "Multi-hit attacks like Conflagration, Radiate, or Peck are effective at removing Slippery stacks quickly.",
+        "Slippery power goes from 9 -> 8(9)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It repeats four moves: a single hit, a double hit, Dismember, and a turn where it gains 2 Strength.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vantom",
+       "revision": "80206",
+       "quoted": [
+        "The Vantom cycles through its four moves in a fixed order, repeating forever:",
+        "Deals 6 damage ×2.",
+        "Gains 2 Strength."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Be ready to block Dismember. It is the very heavy hit, and it also puts 3 Wounds in your discard pile.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vantom",
+       "revision": "80206",
+       "quoted": [
+        "Deals 27 damage. Shuffles 3 Wounds into your discard pile."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Get rid of Slippery with attacks that hit many times, such as Peck, or with even a little Poison. Big single hits are wasted while it lasts.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Vantom",
+       "revision": "80206",
+       "quoted": [
+        "Multi-hit attacks like Conflagration, Radiate, or Peck are effective at removing Slippery stacks quickly.",
+        "Even small amounts of Poison can consistently remove a stack of Slippery each turn."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4810,
+   "name": "Waterfall Giant (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:Waterfall Giant",
+   "main_revision": "80526",
+   "lines": [
+    {
+     "line": "Summary: Waterfall Giant is an Act 1 boss in the Underdocks. Do not relax when its HP runs out, because it still explodes on the next turn.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Waterfall Giant",
+       "revision": "80526",
+       "quoted": [
+        "Waterfall Giant is a Boss found in the Underdocks.",
+        "Next turn it will use Explode"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Almost every move adds to its Steam Eruption, and it can heal itself. When you kill it, it turns invulnerable, then blows up for damage equal to the Steam it has stored.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Waterfall Giant",
+       "revision": "80526",
+       "quoted": [
+        "Almost every move also adds 3 Steam Eruption.",
+        "Heals 10 HP per player.",
+        "it becomes invulnerable and uses About To Blow",
+        "dealing damage equal to its accumulated Steam Eruption before dying"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Save Block cards and HP for the blast. Cards like Well-Laid Plans can hold a Block card in your hand until then.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Waterfall Giant",
+       "revision": "80526",
+       "quoted": [
+        "its final Explode move can still easily kill you",
+        "Cards like Well-Laid Plans and Convergence can hold block cards in hand to save them for the final turn."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Be careful with Anger here. It adds attacks to your deck, so you are more likely to draw no Block on the last turn.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Waterfall Giant",
+       "revision": "80526",
+       "quoted": [
+        "Anger can be dangerous to play during this battle, as it increases the number of attack cards in your deck"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: As the Necrobinder, you can Summon Osty so he soaks up part of the blast.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Waterfall Giant",
+       "revision": "80526",
+       "quoted": [
+        "Necrobinder's Summon cards, such as Bodyguard and Afterlife, can use Osty to block damage on the final turn"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Osty",
+       "revision": "77981",
+       "quoted": [
+        "If the unblocked damage is greater than or equal to Osty's current HP, he dies, and excess damage is dealt to the player."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4811,
+   "name": "Soul Fysh (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:Soul Fysh",
+   "main_revision": "80524",
+   "lines": [
+    {
+     "line": "Summary: Soul Fysh is an Act 1 boss in the Underdocks that keeps putting Beckon cards into your deck.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Soul Fysh",
+       "revision": "80524",
+       "quoted": [
+        "Soul Fysh is a Boss found in the Underdocks.",
+        "Shuffles 2 Beckon into your deck"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It repeats five moves: adding 2 Beckons, an attack, an attack that adds 1 Beckon, turning Intangible, and an attack that makes you Vulnerable.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Soul Fysh",
+       "revision": "80524",
+       "quoted": [
+        "The Soul Fysh repeats the same five moves in order:",
+        "Deals 16 damage.",
+        "Deals 7 damage. Shuffles 1 Beckon into your discard pile.",
+        "Gains 2 Intangible.",
+        "Deals 13 damage. Applies 3 Vulnerable."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not end your turn holding a Beckon, or you lose 6 HP. You can pay 1 Energy to play it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Soul Fysh",
+       "revision": "80524",
+       "quoted": [
+        "1 Energy - Status",
+        "compared to playing it normally",
+        "Beckon now causes player to lose 6 HP instead of applying Doom"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Block",
+       "revision": "75841",
+       "quoted": [
+        "Beckon cannot be prevented with Block."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Exhausting or transforming a Beckon removes it for good. Discarding it saves Energy, but it can come back.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Soul Fysh",
+       "revision": "80524",
+       "quoted": [
+        "Transforming or exhausting it through cards like Fiend Fire or BEGONE! is best because it will be permanently removed rather than simply being put into the discard pile",
+        "discarding it with cards like Prepared or Hidden Daggers can still save Energy"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: While it is Intangible each hit does only 1 damage, so hold your big attacks. Doom ignores Intangible.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Soul Fysh",
+       "revision": "80524",
+       "quoted": [
+        "which apply Doom rather than dealing damage can ignore Intangible"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Poison",
+       "revision": "76535",
+       "quoted": [
+        "Intangible reduces all sources of HP loss to 1, including Poison."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4812,
+   "name": "Lagavulin Matriarch (Act 1 boss)",
+   "kind": "boss",
+   "main_page": "Slay the Spire 2:Lagavulin Matriarch",
+   "main_revision": "80421",
+   "lines": [
+    {
+     "line": "Summary: Lagavulin Matriarch is an Act 1 boss in the Underdocks. It starts asleep, which gives you time to set up.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Lagavulin Matriarch",
+       "revision": "80421",
+       "quoted": [
+        "Lagavulin Matriarch is a Boss found in the Underdocks.",
+        "gives the player three free turns to set up"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It wakes after 3 turns, or sooner if damage gets past its Block. While asleep, Plating gives it Block, and it loses the Plating when it wakes.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Lagavulin Matriarch",
+       "revision": "80421",
+       "quoted": [
+        "It sleeps for 3 turns or until it takes unblocked damage, whichever comes first. When it wakes up, it loses its Plating.",
+        "before she can gain block from her Plating power"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Awake, it repeats a big hit, a double hit, a hit that also gives it Block, then Soul Siphon.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Lagavulin Matriarch",
+       "revision": "80421",
+       "quoted": [
+        "After waking, it repeats this four-move cycle:",
+        "Deals 19 damage.",
+        "Deals 9 damage x2.",
+        "Deals 12 damage. Gains 12 Block."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Every Soul Siphon takes 2 Strength and 2 Dexterity from you and gives it 2 Strength. Cards that hit or give Block many times suffer most from this.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Lagavulin Matriarch",
+       "revision": "80421",
+       "quoted": [
+        "Removes 2 Strength and 2 Dexterity from the player. Gains 2 Strength.",
+        "this debuff affects each individual instance of damage or Block, while cards like Bury or Impervious will barely be affected"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Use the sleeping turns to play costly Powers such as Demon Form or Reaper Form.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Lagavulin Matriarch",
+       "revision": "80421",
+       "quoted": [
+        "making it easy to play expensive powers like Demon Form or Reaper Form"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4813,
+   "name": "Bygone Effigy and Byrdonis (Overgrowth Elites)",
+   "kind": "enemy",
+   "main_page": "Slay the Spire 2:Bygone Effigy",
+   "main_revision": "80226",
+   "lines": [
+    {
+     "line": "Summary: Bygone Effigy and Byrdonis are two Elites you can meet in the Overgrowth, in Act 1.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Bygone Effigy",
+       "revision": "80226",
+       "quoted": [
+        "Bygone Effigy is an Elite found in the Overgrowth."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Byrdonis",
+       "revision": "81160",
+       "quoted": [
+        "Byrdonis is an Elite found in the Overgrowth."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Bygone Effigy sleeps on its first turn, gains 10 Strength on its second, then hits hard every turn. Strong early attacks help you kill it before that.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Bygone Effigy",
+       "revision": "80226",
+       "quoted": [
+        "Sleep — does nothing on its first turn.",
+        "Wake — wakes up and gains 10 Strength.",
+        "Strong attacks like Bludgeon can make it easier to take down the Bygone Effigy before it begins attacking."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Effigy takes 10% more Attack damage for each card you have played that turn. Cheap cards like Shivs or Souls build this up before your big hit.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Bygone Effigy",
+       "revision": "80226",
+       "quoted": [
+        "Cheap, spammable cards like Shiv and Soul can help increase Slow.",
+        "each card played by any player will increase Slow for all players for the turn",
+        "12 damage at 10 Slow."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Byrdonis switches between one big hit and a hit that strikes 3 times. It gains 1 Strength after each of its turns, and each point adds 3 damage to the triple hit.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Byrdonis",
+       "revision": "81160",
+       "quoted": [
+        "Byrdonis alternates between its two moves in a fixed pattern:",
+        "Territorial 1",
+        "Peck hits 3 times, so each point of Strength adds 3 extra damage total on Peck turns.",
+        "Territorial power Strength gain decreased from 2 -> 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4814,
+   "name": "Phrog Parasite (Act 1 Elite)",
+   "kind": "enemy",
+   "main_page": "Slay the Spire 2:Phrog Parasite",
+   "main_revision": "80253",
+   "lines": [
+    {
+     "line": "Summary: Phrog Parasite is an Elite in the Overgrowth. Killing it does not end the fight, because 4 Wrigglers come out of it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phrog Parasite",
+       "revision": "80253",
+       "quoted": [
+        "Phrog Parasite is an Elite found in the Overgrowth.",
+        "4 Wrigglers are summoned",
+        "The fight continues until all Wrigglers are defeated."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: The Parasite takes turns. One turn it puts 3 Infection cards in your discard pile, the next it lashes you 4 times.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phrog Parasite",
+       "revision": "80253",
+       "quoted": [
+        "Shuffles 3 Infection into your discard pile.",
+        "Deals 4 damage ×4."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: The Wrigglers are stunned at first. After that they bite, or add an Infection and get stronger.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phrog Parasite",
+       "revision": "80253",
+       "quoted": [
+        "They will be Stunned and do nothing on their first turn.",
+        "Shuffles 1 Infection into your discard pile. Gains 2 Strength."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Cards that hit every enemy, like Whirlwind or Dagger Spray, damage all the Wrigglers at once. Killing the Parasite quickly means fewer Infections.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phrog Parasite",
+       "revision": "80253",
+       "quoted": [
+        "Attacks which target all enemies like Dagger Spray, Bone Shards, and Whirlwind can damage all of the Wrigglers at once.",
+        "taking down the Phrog Parasite before it can create too many Infections"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Discard, exhaust or transform the Infections in your hand to stop their damage.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phrog Parasite",
+       "revision": "80253",
+       "quoted": [
+        "Cards which can discard, Exhaust, or Transform Infections, such as Burning Pact or Hidden Daggers, can prevent them from dealing damage.",
+        "remove all Infections in Hand"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4815,
+   "name": "Skulking Colony (Act 1 Elite)",
+   "kind": "enemy",
+   "main_page": "Slay the Spire 2:Skulking Colony",
+   "main_revision": "80258",
+   "lines": [
+    {
+     "line": "Summary: Skulking Colony is an Elite in the Underdocks. Its Hardened Shell means it cannot lose more than 20 HP in a turn.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Skulking Colony",
+       "revision": "80258",
+       "quoted": [
+        "Skulking Colony is an Elite Enemy found in the Underdocks.",
+        "Hardened Shell 20",
+        "Hardened Shell power increased from 15 -> 20"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It repeats two plain attacks, an attack that raises its Strength, then a double attack.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Skulking Colony",
+       "revision": "80258",
+       "quoted": [
+        "The Skulking Colony repeats the same four moves in order:",
+        "Deals 9 damage and gains 2 Strength.",
+        "Deals 7x2 damage."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Damage past the limit is wasted, so one huge turn will not finish it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Skulking Colony",
+       "revision": "80258",
+       "quoted": [
+        "Any further Attacks this turn will still deal 0 damage",
+        "it is possible to deal a maximum of 40 damage in a single turn by doing 20 attack damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The limit also resets when the Colony starts its turn, so Poison, Thorns or Flame Barrier can take off more then. Doom gets past the shell completely.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Skulking Colony",
+       "revision": "80258",
+       "quoted": [
+        "Hardened Shell resets on both the start of the player's turn as well as the start of the Skulking Colony's turn.",
+        "Thorns, Reflect, Flame Barrier, Necro Mastery, and Demise also trigger on the enemy turn.",
+        "Doom completely bypasses Hardened Shell."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4816,
+   "name": "Phantasmal Gardener (Act 1 Elite)",
+   "kind": "enemy",
+   "main_page": "Slay the Spire 2:Phantasmal Gardener",
+   "main_revision": "80252",
+   "lines": [
+    {
+     "line": "Summary: Phantasmal Gardener is an Elite fight in the Underdocks where you face four Gardeners at once.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phantasmal Gardener",
+       "revision": "80252",
+       "quoted": [
+        "Phantasmal Gardener is an Elite Enemy found in the Underdocks. Four appear together in the encounter."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Each Gardener cycles through a bite, a lash, a triple flail and a move that raises its Strength. Each one starts on a different move.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phantasmal Gardener",
+       "revision": "80252",
+       "quoted": [
+        "All four Gardeners cycle through the same four moves in a fixed order:",
+        "Deals 1 damage ×3.",
+        "From the left, the first Gardener starts with Flail, the second with Bite, the third with Lash, and the fourth with Enlarge."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The first time you hit a Gardener each turn, it gains Block right after that attack.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phantasmal Gardener",
+       "revision": "80252",
+       "quoted": [
+        "gain Block after the first attack played against them resolves"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Attacks that hit all enemies do a lot of work here. Damage from cards that are not Attacks, like Noxious Fumes or Flame Barrier, does not set off the Block.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Phantasmal Gardener",
+       "revision": "80252",
+       "quoted": [
+        "Any attack which hits all enemies, such as Sow or Dagger Spray, can deal a significant amount of damage.",
+        "Damaging the Phantasmal Gardeners indirectly through non-Attack cards will not trigger Skittish"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4817,
+   "name": "Terror Eel (Act 1 Elite)",
+   "kind": "enemy",
+   "main_page": "Slay the Spire 2:Terror Eel",
+   "main_revision": "80264",
+   "lines": [
+    {
+     "line": "Summary: Terror Eel is an Elite in the Underdocks. Cutting it to half health stuns it, but after that it makes you Vulnerable for the rest of the fight.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Terror Eel",
+       "revision": "80264",
+       "quoted": [
+        "Terror Eel is an Elite Enemy found in the Underdocks.",
+        "HP 140",
+        "Shriek 70 (75 8)",
+        "it becomes Stunned and then uses Terror",
+        "for the rest of the fight"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It switches between one big hit and three small hits. The three-hit turn powers up its next big hit.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Terror Eel",
+       "revision": "80264",
+       "quoted": [
+        "The Terror Eel alternates between Crash and Thrash, starting with Crash.",
+        "Because Thrash gives the Terror Eel 6 Vigor, Crash always deals 22(24 9) damage from turn 3 onwards."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: At 70 HP (higher on high Ascension) it is stunned, then uses Terror, which puts 99 Vulnerable on you. Then it goes back to attacking.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Terror Eel",
+       "revision": "80264",
+       "quoted": [
+        "When its HP drops to its Shriek threshold (70, or 75 8), it becomes Stunned and then uses Terror before resuming the Crash/Thrash cycle.",
+        "Applies 99 Vulnerable."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Once you are Vulnerable you take 50% more damage from its attacks, so expect to need more Block after the stun.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Terror Eel",
+       "revision": "80264",
+       "quoted": [
+        "effectively makes the player take 50% more damage from attacks for the rest of the fight"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4818,
+   "name": "The Ironclad and Burning Blood",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Ironclad",
+   "main_revision": "81072",
+   "lines": [
+    {
+     "line": "Summary: The Ironclad is the first character you play. He starts with 80 HP, the most of anyone, and fights with attacks, Strength and Vulnerable.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ironclad",
+       "revision": "81072",
+       "quoted": [
+        "He starts with 80 HP (64 HP 2), the highest of any character.",
+        "focused on dealing direct combat damage with Attack Cards, primarily with the assistance of Strength and Vulnerable"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: His starting relic, Burning Blood, heals 6 HP at the end of every combat.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ironclad",
+       "revision": "81072",
+       "quoted": [
+        "Burning Blood - Heal for 6 HP at the end of combat."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Black Blood.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Burning Blood",
+       "revision": "78452",
+       "quoted": [
+        "Burning Blood can be upgraded to Black Blood if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Relics",
+       "revision": "79512",
+       "quoted": [
+        "when offered"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: He starts with Strikes, Defends and Bash. Many of his cards Exhaust cards or reward you for it, and some cost HP to use.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ironclad",
+       "revision": "81072",
+       "quoted": [
+        "Strike x5",
+        "Defend x4",
+        "Bash x1",
+        "The Ironclad has the most cards with the Exhaust keyword",
+        "Some cards cost HP for their effects to trigger"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4819,
+   "name": "The Silent and Ring of the Snake",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Silent",
+   "main_revision": "81074",
+   "lines": [
+    {
+     "line": "Summary: The Silent unlocks after any run with the Ironclad, win or lose. She has 70 HP and is built around Poison, Shivs and discarding cards.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Silent",
+       "revision": "81074",
+       "quoted": [
+        "The Silent is unlocked by completing a run with the Ironclad. This does not have to be a win.",
+        "She starts with 70 Max HP",
+        "Discarding cards, as well as Sly cards",
+        "Creating and playing Shivs",
+        "Applying Poison to enemies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Her starting relic, Ring of the Snake, draws 2 extra cards at the start of each combat.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Silent",
+       "revision": "81074",
+       "quoted": [
+        "Ring of the Snake - At the start of each combat, draw 2 additional cards."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Ring of the Snake",
+       "revision": "78643",
+       "quoted": [
+        "additional card draw of Ring of the Snake"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Ring of the Drake.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Ring of the Snake",
+       "revision": "78643",
+       "quoted": [
+        "Ring of the Snake can be upgraded to Ring of the Drake if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Poison keeps taking HP from an enemy over several turns, dropping by 1 each time. Sly cards play themselves when you discard them.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Poison",
+       "revision": "76535",
+       "quoted": [
+        "Then, its Poison stack will decrease by 1."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Silent",
+       "revision": "81074",
+       "quoted": [
+        "Sly cards that play themselves when discarded"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: She has more ways than any other character to gain Dexterity and to make enemies Weak.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Silent",
+       "revision": "81074",
+       "quoted": [
+        "the Silent has the most ways of gaining Dexterity, as well as the most ways of applying Weak"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4820,
+   "name": "The Regent, Stars and Divine Right",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Regent",
+   "main_revision": "81478",
+   "lines": [
+    {
+     "line": "Summary: The Regent unlocks after a run with the Silent. He has 75 HP and spends Stars as well as Energy.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Regent",
+       "revision": "81478",
+       "quoted": [
+        "The Regent is unlocked by completing a run with the Silent.",
+        "starts with 75 HP",
+        "holding a unique currency to play cards with in addition to Energy called Stars"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: His starting relic, Divine Right, gives him 3 Stars at the start of each combat.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Regent",
+       "revision": "81478",
+       "quoted": [
+        "starts with three of them via Divine Right",
+        "Divine Right - At the start of each combat, gain ."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Divine Destiny.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Divine Right",
+       "revision": "78483",
+       "quoted": [
+        "Divine Right can be upgraded to Divine Destiny if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Stars do not refill each turn, but the ones you keep carry over. A card that shows both costs needs both.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Stars",
+       "revision": "77630",
+       "quoted": [
+        "Stars are conserved between turns and are not gained automatically at the beginning of each turn.",
+        "A player needs to afford both costs to play -cost cards."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Many of his cards Forge. The first Forge in a fight puts the Sovereign Blade in your hand, and forging more makes it hit harder.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Regent",
+       "revision": "81478",
+       "quoted": [
+        "the first time each combat a player forges, the Sovereign Blade is put into their hand",
+        "deals damage by the value forged over combat plus ten"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4821,
+   "name": "The Necrobinder, Osty and Bound Phylactery",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Necrobinder",
+   "main_revision": "81071",
+   "lines": [
+    {
+     "line": "Summary: The Necrobinder unlocks after a run with the Regent. She has 66 HP, the lowest of anyone, and fights beside Osty, an animated left hand.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Necrobinder",
+       "revision": "81071",
+       "quoted": [
+        "She is unlocked after completing a run with the Regent, and starts with 66 HP (52 HP 2) the lowest of any character.",
+        "Her 'trusty left hand' Osty can block incoming damage"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Osty",
+       "revision": "77981",
+       "quoted": [
+        "Osty is the Necrobinder's animated left hand companion."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Her starting relic, Bound Phylactery, Summons 1 as each of your turns begins. That brings Osty out, or raises his max HP if he is already there.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Necrobinder",
+       "revision": "81071",
+       "quoted": [
+        "Bound Phylactery - At the start of your turn, Summon 1."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Bound Phylactery",
+       "revision": "78446",
+       "quoted": [
+        "Osty will always spawn with 1 HP at the beginning of every turn during combat"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Osty",
+       "revision": "77981",
+       "quoted": [
+        "When Summoning, Osty's Max HP and current HP increase by the amount Summoned."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Phylactery Unbound.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Bound Phylactery",
+       "revision": "78446",
+       "quoted": [
+        "Bound Phylactery can be upgraded to Phylactery Unbound if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Osty takes unblocked attack damage before you do, but damage from things like Burn goes straight to you. While he is dead, his attack cards do no damage.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Osty",
+       "revision": "77981",
+       "quoted": [
+        "Whenever the player would take unblocked attack damage, Osty's HP is depleted first.",
+        "Damage and HP loss inflicted by sources other than direct attacks ( Burn, Beckon, etc.) is always dealt to the player",
+        "If Osty is dead when playing an Osty Attack, it deals no damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Doom kills an enemy at the end of its turn if its Doom is at least as high as its HP.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Necrobinder",
+       "revision": "81071",
+       "quoted": [
+        "instantly kills enemies at the end of their turn if they have at least as much Doom applied to them as they have HP"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4822,
+   "name": "The Defect, Orbs and Cracked Core",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Defect",
+   "main_revision": "81205",
+   "lines": [
+    {
+     "line": "Summary: The Defect unlocks after a run with the Necrobinder. It has 75 HP and channels Orbs into three slots.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Defect",
+       "revision": "81205",
+       "quoted": [
+        "It is unlocked after completing a run with the Necrobinder. It starts with 75 Max HP."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Orbs",
+       "revision": "80921",
+       "quoted": [
+        "The Defect starts with three orb slots"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Its starting relic, Cracked Core, channels 1 Lightning Orb at the start of each combat.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Defect",
+       "revision": "81205",
+       "quoted": [
+        "Cracked Core - At the start of each combat, Channel 1 Lightning."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Cracked Core",
+       "revision": "78470",
+       "quoted": [
+        "after the 1 Lightning is Channeled"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Infused Core.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Cracked Core",
+       "revision": "78470",
+       "quoted": [
+        "Cracked Core can be upgraded to Infused Core if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Orbs work on their own each turn. Evoking one uses it up for a stronger effect, and channeling into full slots Evokes an Orb to make room.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Orbs",
+       "revision": "80921",
+       "quoted": [
+        "Each Orb type has a Passive ability which is activated automatically",
+        "When an Orb is Evoked, it is removed, freeing up an orb slot and activating a more powerful burst effect.",
+        "Orbs are automatically Evoked to make room if all slots are filled"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Lightning hits a random enemy, Frost gives Block, Dark stores up damage, Glass hits all enemies, and Plasma gives Energy.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Orbs",
+       "revision": "80921",
+       "quoted": [
+        "Lightning Orbs deal damage to a random enemy each turn.",
+        "Frost Orbs give Block each turn.",
+        "Dark Orbs build up stored damage each turn",
+        "Glass Orbs deal diminishing damage to ALL enemies each turn",
+        "Plasma Orbs give Energy at the start of each turn."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4823,
+   "name": "The Fool (beta branch) and Song Bow",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Fool",
+   "main_revision": "81206",
+   "lines": [
+    {
+     "line": "Summary: The Fool is a sixth character who shoots Arrows. It was added on the public-beta branch, so the normal version of the game may not have it.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Fool",
+       "revision": "81206",
+       "quoted": [
+        "The Fool is the sixth character in Slay the Spire 2",
+        "The Fool also has 1 Arrow"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:V0.113.0 - Beta Patch",
+       "revision": "81210",
+       "quoted": [
+        "this patch is exclusive to the beta branch of the game",
+        "New character: Fool",
+        "selecting `public-beta` from the dropdown"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The starting relic, Song Bow, gives 6 Aim at the start of each combat, so your next Arrow does 6 more damage.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Fool",
+       "revision": "81206",
+       "quoted": [
+        "Song Bow - Start each combat with 6 Aim."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Storyteller.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Song Bow",
+       "revision": "80398",
+       "quoted": [
+        "Song Bow can be upgraded to Storyteller if the player chooses Touch of Orobas while meeting with the Ancient Orobas, at the beginning of Act 2."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A shot Arrow Impales the enemy, and with only one Arrow you cannot shoot again until you get it back. To do that, hit that enemy 3 times with Attacks, kill it, or play a card that Dislodges.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Fool",
+       "revision": "81206",
+       "quoted": [
+        "After Shooting the Arrow, it Impales the hit enemy, and other Shots cannot be played until the Arrow is Dislodged and recovered (either by hitting the enemy 3 times with Attacks, killing it, or playing a card that Dislodges)."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Playing Quiver gives you another Arrow. To unlock the Fool, finish a run with the Defect.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Fool",
+       "revision": "81206",
+       "quoted": [
+        "Playing Quiver will gain an additional Arrow",
+        "The Fool is unlocked by completing a run with the Defect."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4824,
+   "name": "Potions",
+   "kind": "item",
+   "main_page": "Slay the Spire 2:Potions",
+   "main_revision": "81167",
+   "lines": [
+    {
+     "line": "Summary: Potions are one-use items you carry from floor to floor. You start with 3 potion slots.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Potions",
+       "revision": "81167",
+       "quoted": [
+        "Potions are single-use consumables that persist across floors.",
+        "Potion Slots, of which you start with 3 (2 4)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Most are temporary boosts that you can only use in a fight. Using one costs no Energy and is not counted as a card play.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Potions",
+       "revision": "81167",
+       "quoted": [
+        "Most potions provide a temporary boost that can only be used in a single encounter",
+        "Using a potion does not cost Energy and does not count as playing a card."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Fights can drop them, and the Merchant sells them. The drop chance starts at 40%, falls after a drop and rises after a miss. Elites drop them more often.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Potions",
+       "revision": "81167",
+       "quoted": [
+        "The default chance of a potion dropping is 40% at the start of a run.",
+        "If a potion drops, the chance decreases by 10%. If a potion doesn't drop, the chance increases by 10%.",
+        "Elites always have a 12.5% higher chance of dropping a potion."
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Map Locations",
+       "revision": "81479",
+       "quoted": [
+        "3 Potions"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Only a few can be used outside combat, such as Fruit Juice. At Ascension 4 and higher you have one slot fewer.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Potions",
+       "revision": "81167",
+       "quoted": [
+        "The only potions that can be used outside of combat are: Ambergris, Entropic Brew, Foul Potion",
+        "Fruit Juice"
+       ]
+      },
+      {
+       "page": "Slay the Spire 2:Ascension",
+       "revision": "77515",
+       "quoted": [
+        "Start each run with 1 fewer potion slot."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In a co-op fight you can throw a potion to a teammate, who gets its effect at once.",
+     "drawn_from": [
+      {
+       "page": "Slay the Spire 2:Multiplayer",
+       "revision": "81477",
+       "quoted": [
+        "This causes that other player to immediately gain the Potion's effects."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

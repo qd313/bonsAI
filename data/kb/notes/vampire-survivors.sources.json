@@ -1,0 +1,1748 @@
+{
+ "wiki": "https://vampire-survivors.fandom.com/api.php",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 44,
+ "game": "Vampire Survivors",
+ "number_range": [
+  5100,
+  5199
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py through the wiki api, pages saved under pages/vampire-survivors/",
+ "sections": [
+  {
+   "section_id": 5100,
+   "name": "Starting out in Vampire Survivors",
+   "kind": "starting_out",
+   "main_page": "Mad Forest",
+   "main_revision": "24864",
+   "lines": [
+    {
+     "line": "Summary: In Vampire Survivors you begin as Antonio, who carries the Whip, on the Mad Forest stage. Lasting until the 30:00 time limit completes the stage.",
+     "drawn_from": [
+      {
+       "page": "Antonio Belpaese",
+       "revision": "30132",
+       "quoted": [
+        "He is the character that every player begins with. His starting weapon is the Whip."
+       ]
+      },
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "Mad Forest is the first stage in Vampire Survivors",
+        "|| 30:00"
+       ]
+      },
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "If the player survives until the stage's time limit, the stage is considered complete"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Pick up the Experience Gems that enemies drop. Each level up lets you choose a new weapon or passive item, or raise one you own. Level ups can give you up to six weapons and six passive items.",
+     "drawn_from": [
+      {
+       "page": "Experience Gem",
+       "revision": "27470",
+       "quoted": [
+        "Experience Gems are pickups that can be dropped by killed enemies. Collecting enough experience allows the player to level up."
+       ]
+      },
+      {
+       "page": "Level up",
+       "revision": "23735",
+       "quoted": [
+        "If the player chooses an item they do not have, it will be added to their inventory. If they already have the chosen item, the item will be upgraded to next level.",
+        "The player cannot be offered new items if the already have 6 different items of that type."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In Mad Forest, passive items lie on the map. Spinach is east of the start, Hollow Heart north, Pummarola south, Clover southwest and Skull O'Maniac northwest. Skull O'Maniac makes enemies tougher and more numerous.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "- Clover: southwest of starting area.",
+        "- Pummarola: south of starting area.",
+        "- Hollow Heart: north of starting area.",
+        "- Spinach: east of starting area.",
+        "- Skull O'Maniac: northwest of starting area."
+       ]
+      },
+      {
+       "page": "Curse",
+       "revision": "29407",
+       "quoted": [
+        "It buffs enemy speed, health, and spawn frequency and quantity."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Break light sources to look for Floor Chicken, which restores health, and for coins. Gold buys new characters and PowerUps.",
+     "drawn_from": [
+      {
+       "page": "Floor Chicken",
+       "revision": "23958",
+       "quoted": [
+        "Floor Chicken is an item pickup that restores 30 Health. It can drop from destroyed light sources."
+       ]
+      },
+      {
+       "page": "Gold Coin",
+       "revision": "9685",
+       "quoted": [
+        "Gold Coin, a pickup that drops from light sources.",
+        "Gold Coin, the basic currency in the game, used to buy Characters and PowerUps."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5101,
+   "name": "Evolving weapons with chests",
+   "kind": "mechanic",
+   "main_page": "Weapons",
+   "main_revision": "30028",
+   "lines": [
+    {
+     "line": "Summary: To evolve a weapon, raise it to its max level, hold the matching passive item, then collect a Treasure Chest. Bosses can drop these chests. Some recipes also need the passive item at max level.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "30028",
+       "quoted": [
+        "When a base weapon is leveled to the max and its corresponding passive item is obtained, it can be transformed into an evolved weapon by collecting a Treasure Chest."
+       ]
+      },
+      {
+       "page": "Treasure Chest",
+       "revision": "29106",
+       "quoted": [
+        "Treasure Chests are items that can be dropped by bosses."
+       ]
+      },
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "|| Max level:"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: As a rule, a chest cannot evolve anything until the run has reached 10 minutes, though some stages and chests are exceptions. A chest usually evolves only one weapon, even a chest with several rewards.",
+     "drawn_from": [
+      {
+       "page": "Treasure Chest",
+       "revision": "29106",
+       "quoted": [
+        "When the requirements for an evolution (or union) are fulfilled and the run is at 10 or more minutes, chests can evolve (or unite) a weapon. Generally, only one weapon can be evolved per chest, including the higher tier chests. There are a multitude of exceptions"
+       ]
+      },
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "All chests before the 10-minute mark can evolve weapons"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Not every weapon has an evolution. The evolved weapon replaces the old one. The Grim Grimoire, far west in Inlaid Library, adds a list of evolutions to the pause menu. It hides the ones you have not found yet.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "30028",
+       "quoted": [
+        "Not all weapons have an evolution.",
+        "Evolution actually works by removing the base weapon and acquiring the evolved one"
+       ]
+      },
+      {
+       "page": "Grim Grimoire",
+       "revision": "23968",
+       "quoted": [
+        "Due west of Inlaid Library.",
+        "it permanently unlocks the Grimoire in the pause menu",
+        "hides any evolutions that have yet to be encountered"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5102,
+   "name": "Weapon and passive item evolution pairs",
+   "kind": "mechanic",
+   "main_page": "Evolution",
+   "main_revision": "30164",
+   "lines": [
+    {
+     "line": "Summary: Which passive item evolves which weapon, for twelve of the basic weapons. Max the weapon, hold the passive item, then open a chest.",
+     "drawn_from": [
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "Whip || + || Hollow Heart || = || Bloody Tear"
+       ]
+      },
+      {
+       "page": "Weapons",
+       "revision": "30028",
+       "quoted": [
+        "When a base weapon is leveled to the max and its corresponding passive item is obtained"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Whip with Hollow Heart makes Bloody Tear. Magic Wand with Empty Tome makes Holy Wand. Knife with Bracer makes Thousand Edge. Axe with Candelabrador makes Death Spiral.",
+     "drawn_from": [
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "Hollow Heart || = || Bloody Tear",
+        "Empty Tome || = || Holy Wand",
+        "Bracer || = || Thousand Edge",
+        "Candelabrador || = || Death Spiral"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Cross with Clover makes Heaven Sword. King Bible with Spellbinder makes Unholy Vespers. Fire Wand with Spinach makes Hellfire. Garlic with Pummarola makes Soul Eater.",
+     "drawn_from": [
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "Clover || = || Heaven Sword",
+        "Spellbinder || = || Unholy Vespers",
+        "Spinach || = || Hellfire",
+        "Pummarola || = || Soul Eater"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Santa Water with Attractorb makes La Borra. Runetracer with Armor makes NO FUTURE. Lightning Ring with Duplicator makes Thunder Loop. Pentagram with Crown makes Gorgeous Moon.",
+     "drawn_from": [
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "Attractorb || = || La Borra",
+        "Armor || = || NO FUTURE",
+        "Duplicator || = || Thunder Loop",
+        "Crown || = || Gorgeous Moon"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Peachone and Ebony Wings are different. A chest unites those two weapons with each other into Vandalier, with no passive item.",
+     "drawn_from": [
+      {
+       "page": "Evolution",
+       "revision": "30164",
+       "quoted": [
+        "Peachone || + || Ebony Wings || = || Vandalier"
+       ]
+      },
+      {
+       "page": "Treasure Chest",
+       "revision": "29106",
+       "quoted": [
+        "chests can evolve (or unite) a weapon"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5103,
+   "name": "PowerUps and gold: what to buy",
+   "kind": "mechanic",
+   "main_page": "PowerUps",
+   "main_revision": "29269",
+   "lines": [
+    {
+     "line": "Summary: PowerUps are stat upgrades bought with gold. Every rank you buy raises the price of all later ranks, but you can refund them all.",
+     "drawn_from": [
+      {
+       "page": "PowerUps",
+       "revision": "29269",
+       "quoted": [
+        "PowerUps are purchasable improvements to stats. They can be bought with Gold Coins",
+        "fees for every rank of all types going forward will be",
+        "By pressing the \"Refund PowerUps\" button, you will lose all your PowerUp ranks and get your gold back."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Might adds damage, Max Health adds health, Recovery heals over time and Greed adds coins. These four start at 200 gold. Armor, which cuts damage taken, starts at 600.",
+     "drawn_from": [
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "Modifies the damage of all attacks.",
+        "Determines the maximum amount of HP for the character.",
+        "Determines how much HP is generated for the character per second.",
+        "Modifies the amount of gold gained from Pickups and Treasure Chests.",
+        "Determines the amount of reduced incoming damage."
+       ]
+      },
+      {
+       "page": "PowerUps",
+       "revision": "29269",
+       "quoted": [
+        "|| 200",
+        "|| 600"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Amount gives your weapons one more projectile and costs 5,000 at first. Revival gives you an extra life and costs 10,000 at first.",
+     "drawn_from": [
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "Determines the amount of extra projectiles weapons have.",
+        "Determines the amount of Extra Lives the player has."
+       ]
+      },
+      {
+       "page": "PowerUps",
+       "revision": "29269",
+       "quoted": [
+        "|| +1 || +1 || 5,000",
+        "|| +1 || +1 || 10,000"
+       ]
+      },
+      {
+       "page": "PowerUps",
+       "revision": "29269",
+       "quoted": [
+        "fees for every rank of all types going forward will be"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The order you buy in does not change the total cost. Be careful with Curse, which makes enemies faster, tougher and more numerous. A maxed PowerUp can be switched off, except Reroll, Skip, Banish and Seal.",
+     "drawn_from": [
+      {
+       "page": "PowerUps",
+       "revision": "29269",
+       "quoted": [
+        "the fees are additive, which means the order no longer matters",
+        "After maxing out a PowerUp (except Rerolls, Skips, Banishes and Seals), the player can then disable the PowerUp"
+       ]
+      },
+      {
+       "page": "Curse",
+       "revision": "29407",
+       "quoted": [
+        "It buffs enemy speed, health, and spawn frequency and quantity."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5104,
+   "name": "What the stats do",
+   "kind": "mechanic",
+   "main_page": "Player stats",
+   "main_revision": "29266",
+   "lines": [
+    {
+     "line": "Summary: Stats shape your character, and you can see them on the pause screen. PowerUps and passive items change them.",
+     "drawn_from": [
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "They can be seen before the player starts the game in the Character Selection menu, and in-game when paused.",
+        "All stats can be modified by PowerUps, and in addition most of them have their own passive item that provides a bonus."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Might is damage. Area is the size of attacks. Cooldown is the wait between attacks. Speed is how fast projectiles move. Duration is how long effects last. Amount is extra projectiles.",
+     "drawn_from": [
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "Modifies the damage of all attacks.",
+        "Modifies the area of all attacks.",
+        "Modifies the duration of the cooldown between attacks.",
+        "Modifies the movement speed of all projectiles.",
+        "Modifies the duration of weapon effects.",
+        "Determines the amount of extra projectiles weapons have."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Growth raises experience gained. Magnet is how far away you collect gems and pickups. Curse makes enemies stronger and more frequent.",
+     "drawn_from": [
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "Modifies the amount of experience gained from collecting Experience Gems.",
+        "Determines the radius inside which Experience Gems and Pickups are collected.",
+        "Modifies the enemies speed, health, quantity and frequency."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Luck helps with a fourth level up choice, better chests and drops from light sources. Higher Luck also makes swarms and other map events less likely.",
+     "drawn_from": [
+      {
+       "page": "Luck",
+       "revision": "30176",
+       "quoted": [
+        "The chance of getting a fourth option to choose from when leveling up",
+        "The chance of getting more than one reward from a Treasure Chest",
+        "The chance of getting pickups other than Gold Coins or Coin Bags when destroying light sources",
+        "The chance of map events, such as Swarms and Flower Walls, taking place"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5105,
+   "name": "Unlocking stages and characters",
+   "kind": "mechanic",
+   "main_page": "Stages",
+   "main_revision": "30054",
+   "lines": [
+    {
+     "line": "Summary: Reach level 20 in Mad Forest to unlock Inlaid Library. In Inlaid Library, level 40 unlocks Dairy Plant. In Dairy Plant, level 60 unlocks Gallo Tower. In Gallo Tower, level 80 unlocks Cappella Magna.",
+     "drawn_from": [
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "Unlocked by reaching level 20 in the Mad Forest",
+        "Unlocked by reaching level 40 in the Inlaid Library",
+        "Unlocked by reaching level 60 in the Dairy Plant",
+        "Unlocked by reaching level 80 in the Gallo Tower"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A stage's Hyper mode is faster and pays more gold. In the first three stages, unlock it by beating a boss at 25:00: Giant Blue Venus in Mad Forest, Hag in the Library, Sword Guardian in Dairy Plant.",
+     "drawn_from": [
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "Hyper Mode increases the character's and enemies' movement speed",
+        "the gold multiplier by 50%",
+        "Unlocked by defeating the Giant Blue Venus (25:00)",
+        "Unlocked by defeating the Hag (25:00)",
+        "Unlocked by defeating the Sword Guardian (25:00)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some characters must be unlocked before you can buy them. Arca needs Fire Wand at level 4, Poe needs Garlic at level 7, Clerici needs 1,000 health healed in total, and Krochi needs 100,000 enemies defeated in total.",
+     "drawn_from": [
+      {
+       "page": "Arca Ladonna",
+       "revision": "27678",
+       "quoted": [
+        "getting the Fire Wand to level 4"
+       ]
+      },
+      {
+       "page": "Poe Ratcho",
+       "revision": "24707",
+       "quoted": [
+        "getting Garlic to level 7"
+       ]
+      },
+      {
+       "page": "Suor Clerici",
+       "revision": "30160",
+       "quoted": [
+        "recovering 1,000 HP total over the course of all runs"
+       ]
+      },
+      {
+       "page": "Krochi Freetto",
+       "revision": "24548",
+       "quoted": [
+        "defeating a total of 100,000 enemies total across all runs"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Imelda, Pasqualina and Gennaro are sold from the start. Each character you buy raises the price of the next. Coffins in some stages hold more characters: defeat the ring of enemies, walk over the coffin, then buy the freed character.",
+     "drawn_from": [
+      {
+       "page": "Imelda Belpaese",
+       "revision": "29517",
+       "quoted": [
+        "She is unlocked by default. She needs to be purchased"
+       ]
+      },
+      {
+       "page": "Pasqualina Belpaese",
+       "revision": "15873",
+       "quoted": [
+        "She is unlocked by default."
+       ]
+      },
+      {
+       "page": "Gennaro Belpaese",
+       "revision": "16719",
+       "quoted": [
+        "He is unlocked by default."
+       ]
+      },
+      {
+       "page": "Characters",
+       "revision": "30179",
+       "quoted": [
+        "increased by 10% additively per characters purchased"
+       ]
+      },
+      {
+       "page": "Coffin",
+       "revision": "23757",
+       "quoted": [
+        "Coffins are objects found in certain stages that can be opened to unlock new characters for purchase.",
+        "Once all of these enemies are defeated, the player can open the coffin by moving over it."
+       ]
+      },
+      {
+       "page": "Coffin",
+       "revision": "23757",
+       "quoted": [
+        "can be purchased for a minimum of 1,000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5106,
+   "name": "Surviving to 30 minutes",
+   "kind": "mechanic",
+   "main_page": "Santa Water",
+   "main_revision": "29246",
+   "lines": [
+    {
+     "line": "Summary: To last the full run, build weapons that keep enemies off you, freeze them, or take a hit for you.",
+     "drawn_from": [
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "Enemies will practically never be able to reach the player."
+       ]
+      },
+      {
+       "page": "Clock Lancet",
+       "revision": "24172",
+       "quoted": [
+        "it can help stop the player from being swarmed"
+       ]
+      },
+      {
+       "page": "Laurel",
+       "revision": "24209",
+       "quoted": [
+        "Its extra protection"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With enough Duration, Cooldown and Amount bonuses, Santa Water can keep a circle of puddles around you. Add King Bible and Garlic, and enemies will practically never get to you. Garlic makes enemies easier to knock back.",
+     "drawn_from": [
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "A particularly effective strategy is to combine this with King Bible and Garlic."
+       ]
+      },
+      {
+       "page": "Garlic",
+       "revision": "29971",
+       "quoted": [
+        "Strong enemies that take multiple hits to kill will be easier to keep at bay thanks to increased knockback"
+       ]
+      },
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "With enough Duration and Cooldown bonuses",
+        "you can create a circle of Santa Waters around the player that never goes away"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Laurel makes a shield that takes hits for you. Once you have four or five good weapons, it is a great extra pick. Clock Lancet freezes enemies, and frozen enemies cannot hurt you.",
+     "drawn_from": [
+      {
+       "page": "Laurel",
+       "revision": "24209",
+       "quoted": [
+        "The next time the player should take damage, the shield loses a charge instead",
+        "Laurel is a great weapon to take when you already have 4 or 5 good weapons"
+       ]
+      },
+      {
+       "page": "Clock Lancet",
+       "revision": "24172",
+       "quoted": [
+        "Frozen enemies cannot damage the player"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Attractorb widens your pickup range, so you can grab gems and Floor Chicken from a safer distance.",
+     "drawn_from": [
+      {
+       "page": "Attractorb",
+       "revision": "30135",
+       "quoted": [
+        "Attractorb also increases the pickup range of other items. This is useful for picking up Floor Chicken and other consumables at large distances, as to avoid putting yourself in a dangerous scenario."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5107,
+   "name": "Garlic and Soul Eater",
+   "kind": "item",
+   "main_page": "Garlic",
+   "main_revision": "29971",
+   "lines": [
+    {
+     "line": "Summary: Garlic is a damaging ring around you. It pushes enemies back harder and makes them easier to freeze. It is Poe's starting weapon.",
+     "drawn_from": [
+      {
+       "page": "Garlic",
+       "revision": "29971",
+       "quoted": [
+        "It is the starting weapon of Poe Ratcho.",
+        "The Garlic places an aura",
+        "Enemies hit by Garlic will take more knockback and become more vulnerable to freeze."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Unlock it by eating five Floor Chicken. To evolve it into Soul Eater, max Garlic and get Pummarola. Soul Eater is much wider, can drop little hearts that heal, and hits harder as you heal.",
+     "drawn_from": [
+      {
+       "page": "Garlic",
+       "revision": "29971",
+       "quoted": [
+        "It is unlocked by consuming five Floor Chicken.",
+        "Its Evolution is the Soul Eater, which requires Pummarola."
+       ]
+      },
+      {
+       "page": "Soul Eater",
+       "revision": "29565",
+       "quoted": [
+        "Soul Eater has a big increase in Area",
+        "Soul Eater has a chance to generate little hearts that heal 1 point of health",
+        "Soul Eater gains +1 damage every 60 health points healed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Garlic can kill most weak enemies instantly. If you plan to stand still, add Attractorb, since gems may drop just out of reach.",
+     "drawn_from": [
+      {
+       "page": "Garlic",
+       "revision": "29971",
+       "quoted": [
+        "Garlic's aura can kill most weak enemies instantly.",
+        "Garlic works well when paired with Attractorb, as enemies that die instantly to the Garlic may drop experience just out of reach"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5108,
+   "name": "Magic Wand and Holy Wand",
+   "kind": "item",
+   "main_page": "Magic Wand",
+   "main_revision": "29543",
+   "lines": [
+    {
+     "line": "Summary: Magic Wand shoots missiles at the closest enemy. It is Imelda's starting weapon and is unlocked from the start.",
+     "drawn_from": [
+      {
+       "page": "Magic Wand",
+       "revision": "29543",
+       "quoted": [
+        "It is the starting weapon of Imelda Belpaese.",
+        "It is unlocked by default.",
+        "fired at the closest enemy to the player"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To evolve it into Holy Wand, max Magic Wand and get Empty Tome. Holy Wand waits half as long between volleys, and its missiles fly twice as fast.",
+     "drawn_from": [
+      {
+       "page": "Magic Wand",
+       "revision": "29543",
+       "quoted": [
+        "Its Evolution is the Holy Wand, which requires the Empty Tome."
+       ]
+      },
+      {
+       "page": "Holy Wand",
+       "revision": "29523",
+       "quoted": [
+        "has half the Cooldown and double the Projectile Speed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It is good against single targets and weak against crowds, so treat it as a support weapon. Its shots cannot pass through walls. If it aims at the wrong enemy, wiggle your character a little.",
+     "drawn_from": [
+      {
+       "page": "Magic Wand",
+       "revision": "29543",
+       "quoted": [
+        "The wand should be considered a supporting weapon",
+        "its damage against multiple enemies is lacking",
+        "The missiles cannot pass through walls.",
+        "you can wiggle the character a bit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5109,
+   "name": "Whip and Bloody Tear",
+   "kind": "item",
+   "main_page": "Whip",
+   "main_revision": "29694",
+   "lines": [
+    {
+     "line": "Summary: The Whip slashes sideways through every enemy in its path. It is Antonio's starting weapon.",
+     "drawn_from": [
+      {
+       "page": "Whip",
+       "revision": "29694",
+       "quoted": [
+        "It is the starting weapon of Antonio Belpaese.",
+        "The Whip creates a slash horizontally",
+        "damaging all enemies in the area"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To evolve it into Bloody Tear, max the Whip and get Hollow Heart. Bloody Tear can land critical hits, and those can heal you.",
+     "drawn_from": [
+      {
+       "page": "Whip",
+       "revision": "29694",
+       "quoted": [
+        "Its Evolution is the Bloody Tear, which requires the Hollow Heart."
+       ]
+      },
+      {
+       "page": "Bloody Tear",
+       "revision": "29211",
+       "quoted": [
+        "it is capable of dealing critical hits",
+        "The character can heal 8 points of health if an enemy was damaged by a critical hit."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With more than one slash, they alternate between the way you face and the way behind you. Switch quickly between left and right to send several the same way. It is a handy tool for cutting an escape path when enemies close in.",
+     "drawn_from": [
+      {
+       "page": "Whip",
+       "revision": "29694",
+       "quoted": [
+        "Consecutive slashes from increased Amount alternate between firing towards and away from the direction the character is facing",
+        "Quickly switching between facing left and right will allow multiple slashes in the same direction",
+        "so it can be useful when trying to escape enemies closing in on you"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5110,
+   "name": "King Bible and Unholy Vespers",
+   "kind": "item",
+   "main_page": "King Bible",
+   "main_revision": "29235",
+   "lines": [
+    {
+     "line": "Summary: King Bible sends books circling clockwise around you, hurting what they touch. It is Dommario's starting weapon.",
+     "drawn_from": [
+      {
+       "page": "King Bible",
+       "revision": "29235",
+       "quoted": [
+        "It is the starting weapon of Dommario.",
+        "spawn a ring of bibles around the player",
+        "The bible spins clockwise around the player and deals damage to any enemy it touches."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To evolve it into Unholy Vespers, max King Bible and get Spellbinder. Unholy Vespers knocks enemies back much harder, and by default there is no gap between one ring and the next.",
+     "drawn_from": [
+      {
+       "page": "King Bible",
+       "revision": "29235",
+       "quoted": [
+        "It can be evolved into Unholy Vespers with Spellbinder."
+       ]
+      },
+      {
+       "page": "Unholy Vespers",
+       "revision": "29197",
+       "quoted": [
+        "a massive increase in knockback"
+       ]
+      },
+      {
+       "page": "Unholy Vespers",
+       "revision": "29197",
+       "quoted": [
+        "By default, its Cooldown is exactly the same as its Duration"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Circle enemies counterclockwise so the books hit them more often. A bigger Area can leave wider gaps between books. Spellbinder keeps the books out longer, and Bracer makes them spin faster.",
+     "drawn_from": [
+      {
+       "page": "King Bible",
+       "revision": "29235",
+       "quoted": [
+        "damaging enemies by moving in counterclockwise circles will hit them more often",
+        "Bigger Area for the King Bible may be detrimental because they are further apart."
+       ]
+      },
+      {
+       "page": "King Bible",
+       "revision": "29235",
+       "quoted": [
+        "Speed affects how fast the books rotate, Duration affects how long they rotate before cooling down"
+       ]
+      },
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "- Omni - Spellbinder",
+        "- Omni - Bracer"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5111,
+   "name": "Santa Water and La Borra",
+   "kind": "item",
+   "main_page": "Santa Water",
+   "main_revision": "29246",
+   "lines": [
+    {
+     "line": "Summary: Santa Water drops bottles that leave burning puddles on the ground. It is Clerici's starting weapon.",
+     "drawn_from": [
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "It is the starting weapon of Suor Clerici.",
+        "leaving puddles of water and blue flames that damage enemies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To evolve it into La Borra, max Santa Water and get Attractorb. La Borra's puddles creep toward you. With Speed or Move Speed bonuses, they also grow as they travel.",
+     "drawn_from": [
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "Its Evolution is the La Borra, which requires the Attractorb."
+       ]
+      },
+      {
+       "page": "La Borra",
+       "revision": "29248",
+       "quoted": [
+        "These zones slowly creep towards the player",
+        "They increase in size as they travel"
+       ]
+      },
+      {
+       "page": "La Borra",
+       "revision": "29248",
+       "quoted": [
+        "If La Borra does not receive any Speed bonuses, the puddles still travel slowly but they do not grow larger."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not rely on Santa Water as your main damage early in a run. Its cooldown is long and its pattern hard to predict. Duration, Area, Might and Cooldown all help it, but projectile Speed does nothing for Santa Water.",
+     "drawn_from": [
+      {
+       "page": "Santa Water",
+       "revision": "29246",
+       "quoted": [
+        "it should not be relied on as your main early game damage dealer",
+        "It scales up with all stat bonuses except Speed."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5112,
+   "name": "Pentagram and Gorgeous Moon",
+   "kind": "item",
+   "main_page": "Pentagram",
+   "main_revision": "29853",
+   "lines": [
+    {
+     "line": "Summary: Pentagram wipes enemies off the screen every so often. It can also destroy their drops and the items lying around, though not stage items.",
+     "drawn_from": [
+      {
+       "page": "Pentagram",
+       "revision": "29853",
+       "quoted": [
+        "instantly erasing every enemy, their drops, and all items on the screen, with the exception of stage items"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Unlock it by surviving 20 minutes with any character. To evolve it into Gorgeous Moon, max Pentagram and get Crown. Gorgeous Moon no longer destroys pickups and gives extra experience.",
+     "drawn_from": [
+      {
+       "page": "Pentagram",
+       "revision": "29853",
+       "quoted": [
+        "It is unlocked by surviving for 20 minutes as any character.",
+        "Its Evolution is the Gorgeous Moon, which requires the Crown."
+       ]
+      },
+      {
+       "page": "Gorgeous Moon",
+       "revision": "29279",
+       "quoted": [
+        "no longer destroys Pickups. Instead, it generates additional experience."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not take it too early, because it can erase gems, pickups and chests. Luck lowers that risk. Taking or upgrading it sets it off at once, which can save you or destroy your loot. Some enemies are not affected.",
+     "drawn_from": [
+      {
+       "page": "Pentagram",
+       "revision": "29853",
+       "quoted": [
+        "it is inadvisable to select it too early",
+        "Luck increases the chance to not destroy items",
+        "will instantly activate it",
+        "to save yourself from a pinch",
+        "Some enemies are completely unaffected by Pentagram."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5113,
+   "name": "Clock Lancet",
+   "kind": "item",
+   "main_page": "Clock Lancet",
+   "main_revision": "24172",
+   "lines": [
+    {
+     "line": "Summary: Clock Lancet fires freezing beams around you, one direction after another like a clock hand. It does no damage.",
+     "drawn_from": [
+      {
+       "page": "Clock Lancet",
+       "revision": "24172",
+       "quoted": [
+        "Clock Lancet fires a line of freezing beam around the player in twelve directions clockwise one at a time. The freezing beam does no damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Unlock it by picking up an Orologion for the first time. It helps weapons that struggle to hold back crowds. Frozen enemies cannot hurt you, so you can touch them without harm.",
+     "drawn_from": [
+      {
+       "page": "Clock Lancet",
+       "revision": "24172",
+       "quoted": [
+        "It is unlocked by collecting a Orologion for the first time.",
+        "It is best when using weapons that lack crowd control",
+        "Frozen enemies cannot damage the player, so it is safe to touch them."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Never make it your only weapon. Garlic makes enemies easier to freeze, even some bosses. Its evolution, Infinite Corridor, needs Silver Ring and Gold Ring both maxed, and you normally find those rings only after a late unlock.",
+     "drawn_from": [
+      {
+       "page": "Clock Lancet",
+       "revision": "24172",
+       "quoted": [
+        "it cannot be used on its own",
+        "Clock Lancet can be evolved into Infinite Corridor with Silver Ring and Gold Ring both at max level."
+       ]
+      },
+      {
+       "page": "Garlic",
+       "revision": "29971",
+       "quoted": [
+        "Garlic decreases the enemy's resistance to freezing, allowing the Clock Lancet to freeze bosses"
+       ]
+      },
+      {
+       "page": "Passive items",
+       "revision": "30022",
+       "quoted": [
+        "Unlocked after obtaining Yellow Sign"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5114,
+   "name": "Arcanas",
+   "kind": "item",
+   "main_page": "Arcanas",
+   "main_revision": "28728",
+   "lines": [
+    {
+     "line": "Summary: Arcanas are cards that change how a run works. Unlock them with the Randomazzo relic in Gallo Tower, then switch them on at stage selection.",
+     "drawn_from": [
+      {
+       "page": "Arcanas",
+       "revision": "28728",
+       "quoted": [
+        "Arcana is a modifier system",
+        "The player can choose to enable or disable Arcanas in the stage selection screen."
+       ]
+      },
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "The Arcana system is unlocked by collecting the Randomazzo relic located in Gallo Tower"
+       ]
+      },
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "styled after tarot cards"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: You pick one at the start. In a normal 30 minute stage, a special boss at 11:00 drops a chest with a second one, and another at 21:00 drops a third. The first one you unlock is Sarabande of Healing.",
+     "drawn_from": [
+      {
+       "page": "Arcanas",
+       "revision": "28728",
+       "quoted": [
+        "At the beginning of a run, the player is allowed to choose one",
+        "At 11:00, a special boss will spawn",
+        "At 21:00, another special boss will spawn",
+        "In stages where the time limit is not 30:00",
+        "the first Arcana, Sarabande of Healing"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For healing, Sarabande of Healing doubles the heal from Bloody Tear and adds a damage pulse to it. Awake helps with Revivals and Beginning with Amount. Many Arcanas unlock by taking particular characters to level 50.",
+     "drawn_from": [
+      {
+       "page": "Bloody Tear",
+       "revision": "29211",
+       "quoted": [
+        "Bloody Tear's heal effect is doubled from 8 to 16. It also lets out a damage pulse of the same amount with this Arcana."
+       ]
+      },
+      {
+       "page": "Player stats",
+       "revision": "29266",
+       "quoted": [
+        "- Tirajisú - Krochi - Random - Avatar - Cosmo - missingN▯ - Gyorunton - Sigma - Awake (IV)",
+        "- Ambrojoe - Random - missingN▯ - Sigma - Beginning (X)"
+       ]
+      },
+      {
+       "page": "Arcanas",
+       "revision": "28728",
+       "quoted": [
+        "Additional Arcanas in the base set are unlocked by reaching level 50 with certain characters"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5115,
+   "name": "Floor Chicken, Rosary and other pickups",
+   "kind": "item",
+   "main_page": "Rosary",
+   "main_revision": "29573",
+   "lines": [
+    {
+     "line": "Summary: Pickups fall from broken light sources and can get you out of trouble. Luck affects how often the good ones drop.",
+     "drawn_from": [
+      {
+       "page": "Rosary",
+       "revision": "29573",
+       "quoted": [
+        "It can drop from light sources",
+        "Its drop rate depends on the Luck stat."
+       ]
+      },
+      {
+       "page": "Luck",
+       "revision": "30176",
+       "quoted": [
+        "The chance of getting pickups other than Gold Coins or Coin Bags when destroying light sources"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Floor Chicken restores 30 health. Rosary kills all enemies except those that resist it, and can drop once you reach level 8 in a run.",
+     "drawn_from": [
+      {
+       "page": "Floor Chicken",
+       "revision": "23958",
+       "quoted": [
+        "Floor Chicken is an item pickup that restores 30 Health."
+       ]
+      },
+      {
+       "page": "Rosary",
+       "revision": "29573",
+       "quoted": [
+        "Rosary is an item pickup that kills all enemies when collected. It can drop from light sources after your character reaches level 8 in a run.",
+        "Some enemies are resistant or immune to Rosary."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Orologion freezes enemies for 10 seconds, so they cannot move or hurt you, and can drop once you reach level 4. Vacuum pulls in all gems on the ground and can drop once you reach level 12. Little Clover raises Luck for the rest of the stage.",
+     "drawn_from": [
+      {
+       "page": "Orologion",
+       "revision": "29574",
+       "quoted": [
+        "do not move on their own, and do no damage to the player",
+        "The effect will last for 10 seconds",
+        "after your character reaches level 4 in a run"
+       ]
+      },
+      {
+       "page": "Vacuum",
+       "revision": "22384",
+       "quoted": [
+        "after your character reaches level 12 in a run",
+        "pulls all the experience gems lying on the ground towards the player"
+       ]
+      },
+      {
+       "page": "Little Clover",
+       "revision": "16099",
+       "quoted": [
+        "increases your Luck by 10% until the end of the stage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some enemies also resist being frozen, so keep watching them.",
+     "drawn_from": [
+      {
+       "page": "Orologion",
+       "revision": "29574",
+       "quoted": [
+        "Some enemies are resistant to the freeze effect."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5116,
+   "name": "Glowing Bat",
+   "kind": "boss",
+   "main_page": "Glowing Bat",
+   "main_revision": "23887",
+   "lines": [
+    {
+     "line": "Summary: Glowing Bat is a boss bat and one of the first bosses in Mad Forest, where it shows up at 1:00 and returns several times.",
+     "drawn_from": [
+      {
+       "page": "Glowing Bat",
+       "revision": "23887",
+       "quoted": [
+        "Glowing Bat is a boss enemy that appears in Mad Forest",
+        "Mad Forest || 1:00 || Boss",
+        "Mad Forest || 3:00 || Boss",
+        "Mad Forest || 7:00 || Boss"
+       ]
+      },
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "|| Glowing Bat"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Looks like: A bat with a glow. It has no entry in the game's Bestiary, so Glowing Bat may not be its official name.",
+     "drawn_from": [
+      {
+       "page": "Glowing Bat",
+       "revision": "23887",
+       "quoted": [
+        "This enemy does not have a bestiary entry. The name given to it by the wiki is based on its characteristics and may not be canonical."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its health grows with your level. Bosses can drop Treasure Chests, and the first Glowing Bat chest in Mad Forest can already evolve a weapon.",
+     "drawn_from": [
+      {
+       "page": "Glowing Bat",
+       "revision": "23887",
+       "quoted": [
+        "Glowing Bat's health is based on the player's level."
+       ]
+      },
+      {
+       "page": "Treasure Chest",
+       "revision": "29106",
+       "quoted": [
+        "Treasure Chests are items that can be dropped by bosses."
+       ]
+      },
+      {
+       "page": "Stages",
+       "revision": "30054",
+       "quoted": [
+        "First chest (from Glowing Bat) can evolve weapons."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In Mad Forest, the Glowing Bats at 11:00 and 21:00 carry an Arcana chest, and only appear if you turned Arcanas on. Dairy Plant and Gallo Tower only have this boss with Arcanas on.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "The boss is an Arcana holder; it only spawns if Arcanas are enabled, and the chest dropped by it only awards an Arcana."
+       ]
+      },
+      {
+       "page": "Glowing Bat",
+       "revision": "23887",
+       "quoted": [
+        "In Dairy Plant and Gallo Tower it only appears if Arcanas are enabled."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5117,
+   "name": "Mantichana",
+   "kind": "boss",
+   "main_page": "Mantichana",
+   "main_revision": "29471",
+   "lines": [
+    {
+     "line": "Summary: Mantichana is a mantis boss in Mad Forest. It arrives at 5:00, and the Mantichana Lord follows at 10:00.",
+     "drawn_from": [
+      {
+       "page": "Mantichana",
+       "revision": "29471",
+       "quoted": [
+        "ID: XLMANTIS",
+        "Mad Forest || 5:00 || Boss",
+        "Mad Forest || 10:00 || Boss"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Both are hard to knock back. The Lord gains health with your level and resists freezing, and it moves twice as fast as an ordinary Mantichana.",
+     "drawn_from": [
+      {
+       "page": "Mantichana",
+       "revision": "29471",
+       "quoted": [
+        "Mantichana takes reduced knockback. Its boss variant's health is also based on player's level, and is resistant to freeze.",
+        "MSpeed80",
+        "MSpeed160"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Watch for the Flower Wall that comes in the same minute. It is a ring of flowers around you that slowly closes in. The Lord's chest can evolve a weapon.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "Flower Wall map event spawns an ellipsoid ring of flowers, which surrounds the player, slowly closing in.",
+        "|| Mantichana Lord || || Level: 1 Evolution: Yes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5118,
+   "name": "Giant Blue Venus",
+   "kind": "boss",
+   "main_page": "Venus",
+   "main_revision": "18898",
+   "lines": [
+    {
+     "line": "Summary: Giant Blue Venus is a flower boss of Mad Forest that arrives at 25:00. Beating it unlocks the stage's Hyper mode.",
+     "drawn_from": [
+      {
+       "page": "Venus",
+       "revision": "18898",
+       "quoted": [
+        "Defeating the Giant Blue Venus that spawns at minute 25 in Mad Forest unlocks the stage's hyper mode.",
+        "ID: BOSS_XLFLOWER"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It moves twice as fast as the ordinary Venus and hits harder. It resists freezing, is hard to knock back, and gains health with your level.",
+     "drawn_from": [
+      {
+       "page": "Venus",
+       "revision": "18898",
+       "quoted": [
+        "Power20 || MSpeed80",
+        "Power30 || MSpeed160",
+        "Res-F1.1",
+        "KB (max)0 (1)",
+        "The boss variant's health is also based on the player's level, and it is resistant to freeze."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Flower Walls keep arriving during that minute, so be ready to break out of the rings. Its chest can evolve a weapon.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "Flower Wall 0:10 / 100% / x6",
+        "|| Giant Blue Venus || || Level: 1 Evolution: Yes",
+        "slowly closing in"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5119,
+   "name": "Nesufritto and Hag",
+   "kind": "boss",
+   "main_page": "Hag",
+   "main_revision": "29465",
+   "lines": [
+    {
+     "line": "Summary: These are Inlaid Library bosses. Nesufritto arrives at 20:00 and Hag at 25:00. Beating Hag unlocks the Library's Hyper mode.",
+     "drawn_from": [
+      {
+       "page": "Nesufritto",
+       "revision": "18864",
+       "quoted": [
+        "Inlaid Library || 20:00 || Boss"
+       ]
+      },
+      {
+       "page": "Hag",
+       "revision": "29465",
+       "quoted": [
+        "Inlaid Library || 25:00 || Boss",
+        "Killing Hag in Inlaid Library is the requirement for unlocking the stage's hyper mode."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Both are hard to knock back, resist freezing and gain health with your level. Nesufritto's chest can, as an exception, evolve up to three weapons if it gives enough rewards.",
+     "drawn_from": [
+      {
+       "page": "Nesufritto",
+       "revision": "18864",
+       "quoted": [
+        "Nesufritto's health is based on the player's level. It takes reduced knockback, and is resistant to freeze."
+       ]
+      },
+      {
+       "page": "Hag",
+       "revision": "29465",
+       "quoted": [
+        "Hag's health is based on the player's level. It takes reduced knockback, and is resistant to freeze"
+       ]
+      },
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "This Treasure Chest can exceptionally evolve up to 3 weapons, provided that a higher tier chest with more rewards is received."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Hag is fast. Do not count on freeze, instant kill, Rosary or weakening effects against Hag.",
+     "drawn_from": [
+      {
+       "page": "Hag",
+       "revision": "29465",
+       "quoted": [
+        "MSpeed210",
+        "Resistances || Freeze, Rosary, Instant kill, Debuffs"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Skull swarms also come during both of those minutes.",
+     "drawn_from": [
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "Skull Swarm 0:00 / 100%",
+        "|| Nesuferit",
+        "|| Hag"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5120,
+   "name": "Sword Guardian",
+   "kind": "boss",
+   "main_page": "Sword Guardian",
+   "main_revision": "28703",
+   "lines": [
+    {
+     "line": "Summary: Sword Guardian is an armored boss with a sword, met in Dairy Plant at 25:00. Beating it unlocks the stage's Hyper mode.",
+     "drawn_from": [
+      {
+       "page": "Sword Guardian",
+       "revision": "28703",
+       "quoted": [
+        "Defeating the Sword Guardian boss that appears at 25:00 in Dairy Plant unlocks the hyper mode for that stage.",
+        "ID: XLARMOR_SWORD"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It is fast, hard to knock back and gains health with your level. Do not count on freeze, instant kill or weakening effects against the boss.",
+     "drawn_from": [
+      {
+       "page": "Sword Guardian",
+       "revision": "28703",
+       "quoted": [
+        "MSpeed210",
+        "Sword Guardian takes reduced knockback. Its boss variant's health is also based on the player's level and is resistant to freeze, instant kill effects, and debuffs."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some Sword Guardians also stand guard in groups in Dairy Plant, for example around the Milky Way Map. Expect them if you go to collect it.",
+     "drawn_from": [
+      {
+       "page": "Sword Guardian",
+       "revision": "28703",
+       "quoted": [
+        "Group of 6 guards the Milky Way Map relic.",
+        "Group of 60 guards the coffin of Poppea Pecorina."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5121,
+   "name": "Bat swarms and Flower Walls",
+   "kind": "enemy",
+   "main_page": "Mad Forest",
+   "main_revision": "24864",
+   "lines": [
+    {
+     "line": "Summary: Mad Forest throws special events at you: bat swarms, ghost swarms and Flower Walls.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "Bat Swarm map event spawns a group of small bats",
+        "Ghost Swarm map event spawns a group of ghosts",
+        "Flower Wall map event spawns"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Bat and ghost swarms sweep across the map in a straight line, so step out of their path. They can shove other enemies along with them.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "which sweep in a straight line across the map and can push other enemies along them"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Flower Wall is a ring of flowers that surrounds you and slowly closes in. The first one can come at 5:00, and another at 10:00 lasts longer. Do not wait for it to close on you. More Luck lowers the chance of swarms and walls.",
+     "drawn_from": [
+      {
+       "page": "Mad Forest",
+       "revision": "24864",
+       "quoted": [
+        "which surrounds the player, slowly closing in",
+        "Duration: 30 seconds",
+        "Duration: 60 seconds"
+       ]
+      },
+      {
+       "page": "Luck",
+       "revision": "30176",
+       "quoted": [
+        "The chance of map events, such as Swarms and Flower Walls, taking place"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5122,
+   "name": "Shades and Medusa heads in the Library",
+   "kind": "enemy",
+   "main_page": "Inlaid Library",
+   "main_revision": "19738",
+   "lines": [
+    {
+     "line": "Summary: In Inlaid Library, enemies pour in from the left and right, often in upright crowds. Watch out for Shades and for lines of Medusa heads.",
+     "drawn_from": [
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "enemies will spawn from the left and right sides of the screen, often approaching in roughly vertical crowds",
+        "Medusa Wall",
+        "Shade Bomb"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not let a Shade reach you. Shade is the wiki's word for an enemy there that chases you at high speed and blows itself up for heavy damage. It can come from the first minute. The game's Bestiary calls it Sig.ra Rossi.",
+     "drawn_from": [
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "The Shade chases the player at high speed and has a self destruct attack that deals high damage.",
+        "Shade Bomb 0:00 / 100%"
+       ]
+      },
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "Unit: Sig.ra Rossi"
+       ]
+      },
+      {
+       "page": "Enemies",
+       "revision": "30149",
+       "quoted": [
+        "Sig.ra Rossi"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Medusa heads fly in a wavy line in a fixed direction. A Medusa Wall comes from either side and a Medusa Swarm from one side only, so move out of the line.",
+     "drawn_from": [
+      {
+       "page": "Inlaid Library",
+       "revision": "19738",
+       "quoted": [
+        "enemies randomly from either side of the screen that move in a fixed direction in a wavy pattern, while Medusa Swarm only spawn from one side"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5123,
+   "name": "Dairy Plant traps, walls and rushes",
+   "kind": "enemy",
+   "main_page": "Dairy Plant",
+   "main_revision": "28753",
+   "lines": [
+    {
+     "line": "Summary: In Dairy Plant enemies come from all four directions, with jellyfish rings, minotaur rushes, rings of shooters and floor traps.",
+     "drawn_from": [
+      {
+       "page": "Dairy Plant",
+       "revision": "28753",
+       "quoted": [
+        "enemies appear from all four directions of the player",
+        "Jellyfish Wall",
+        "Minotaur Rush",
+        "Pile Shooter"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not step on the round brass plates. Each one sets off an event you cannot avoid, and the plates need at least 20 seconds before they can go off again.",
+     "drawn_from": [
+      {
+       "page": "Dairy Plant",
+       "revision": "28753",
+       "quoted": [
+        "which appear as circular brass plates on the ground, triggers an unavoidable map event",
+        "the traps must cool down for at least 20 seconds"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A minotaur rush is a fast cluster crossing the map in a straight line, so get out of its way. A jellyfish wall rings you and moves closer and farther by turns. Shooter rings fire bullets at you.",
+     "drawn_from": [
+      {
+       "page": "Dairy Plant",
+       "revision": "28753",
+       "quoted": [
+        "A Minotaur Rush event spawns a cluster of fast minotaurs that travel in a straight line across the map.",
+        "The ring in turns closes in and gets farther from the player.",
+        "shoot bullets in an ellipsoid ring around the player"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

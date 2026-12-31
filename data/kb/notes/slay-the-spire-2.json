@@ -1,0 +1,310 @@
+{
+ "games": [
+  {
+   "game_id": 41,
+   "app_id": "2868840",
+   "igdb_id": null,
+   "canonical_title": "Slay the Spire 2",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "roguelike"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "slay the spire 2",
+   "game_id": 41
+  },
+  {
+   "alias": "slay the spire ii",
+   "game_id": 41
+  },
+  {
+   "alias": "sts2",
+   "game_id": 41
+  },
+  {
+   "alias": "sts 2",
+   "game_id": 41
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 4800,
+   "game_id": 41,
+   "section_type": "starting_out",
+   "name": "Starting out in Slay the Spire 2",
+   "card": "Summary: A run in Slay the Spire 2 goes through three acts, and each act ends in a boss fight. At first only the Ironclad can be picked, so he is your first character.\nTips: Finish one run with a character to unlock the next, even if you lose. The order is Ironclad, Silent, Regent, Necrobinder, then Defect.\nTips: You get 3 Energy each turn to play cards. The icons by an enemy show what it will do on its next turn, including how hard it will hit.\nTips: Each act opens with an Ancient, who heals you and offers a choice of special relics. The one exception is Act 1 of your very first run. A Rest Site always comes right before the boss.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Ironclad",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81072",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4801,
+   "game_id": 41,
+   "section_type": "mechanic",
+   "name": "Energy, Block and enemy intents",
+   "card": "Summary: Energy is what you spend to play cards. Block takes damage for you before your HP does.\nTips: You get 3 Energy at the start of every turn. Energy you do not spend is lost, unless you have the Ice Cream relic.\nTips: Your Block goes away when your next turn starts, so do not expect to save it up. A few cards, such as Barricade and Blur, can keep it.\nTips: Dexterity adds to the Block your cards give, and Frail cuts it.\nTips: The icons by an enemy are its intent. They show if it plans to attack, block, power up or weaken you, and for an attack how much damage is coming.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Energy",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80294",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4802,
+   "game_id": 41,
+   "section_type": "mechanic",
+   "name": "Vulnerable, Weak and Frail",
+   "card": "Summary: Vulnerable, Weak and Frail are debuffs, the harmful status effects in a fight. Each one drops by 1 at the end of the turn of whoever has it.\nTips: Vulnerable means taking 50% more damage from attacks. It can be on you or on an enemy. The Ironclad's Bash card applies it.\nTips: Weak means dealing 25% less attack damage, so put it on an enemy to take smaller hits. The Silent's Neutralize card applies it. Weak does not lower Poison or Doom.\nTips: Frail means you get 25% less Block from cards. Only players can get it, and Block from relics is not cut.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Vulnerable",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "76948",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4803,
+   "game_id": 41,
+   "section_type": "mechanic",
+   "name": "Elite fights and the map",
+   "card": "Summary: Should you fight Elites? They are much stronger than normal enemies, but beating one always gives you a Relic.\nTips: An Elite also pays more Gold than a normal fight, and its card reward is more likely to hold uncommon or rare cards.\nTips: The map has normal fights, Elites, Rest Sites, Unknown spots, Treasure Rooms, Merchants and the boss. An Unknown spot can turn out to be an event, a fight, a shop or a chest.\nTips: Every act has a treasure chest about halfway through. At Ascension 1 and higher there are about 60% more Elites.\nTips: You will not meet the same Elite twice in a row, and you face all three of an act's Elites before one comes back.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Elites",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80905",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4804,
+   "game_id": 41,
+   "section_type": "area",
+   "name": "Rest Sites",
+   "card": "Summary: At a Rest Site you pick one thing: Rest to heal 30% of your max HP, or Smith to upgrade one card.\nTips: There is always a Rest Site just before an act's boss, so you can heal before that fight.\nTips: Some relics add choices, such as digging up a relic with the Shovel. Miniature Tent lets you take more than one option.\nTips: The Regal Pillow relic makes resting heal 15 more HP.\nTips: In co-op you can Mend a teammate instead, giving them back 30% of their max HP.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Rest_Sites",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80758",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4805,
+   "game_id": 41,
+   "section_type": "mechanic",
+   "name": "Ascension levels",
+   "card": "Summary: Ascension is a set of harder difficulty levels, 1 to 10. It unlocks for a character after you beat Act 3 with them.\nTips: Each level keeps every change from the ones below it. Winning unlocks the next, and in solo play each character climbs separately.\nTips: Levels 1 to 5 bring more Elites, weaker healing from Ancients, less Gold, one fewer potion slot, and a curse called Ascender's Bane in your starting deck.\nTips: Levels 6 to 10 make card removal cost more, halve how often rare and upgraded cards show up, give enemies more HP, make them hit harder, and add a second boss at the end of Act 3.\nTips: You can still play any lower level you have unlocked.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Ascension",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "77515",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4806,
+   "game_id": 41,
+   "section_type": "mechanic",
+   "name": "Co-op multiplayer",
+   "card": "Summary: Co-op lets up to 4 players share one run. Each player picks a character, and more than one can pick the same one.\nTips: The team votes on where to go next. If you disagree, the game picks at random, and more votes mean better odds.\nTips: You all fight at once in real time. Enemies have more HP, and their attacks hit everyone, so each player needs their own Block. The turn ends when everyone ends it.\nTips: In a fight you can throw a potion to a teammate. A player who dies comes back with 1 HP on the next floor, as long as someone else survives that fight.\nTips: Everyone gets their own shop. Co-op Ascension is tracked apart from solo, and the player who has unlocked the least sets the limit.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Multiplayer",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81477",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4807,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "Ceremonial Beast (Act 1 boss)",
+   "card": "Summary: Ceremonial Beast is an Act 1 boss in the Overgrowth. It gains Strength as it attacks, and you can take that away by cutting its HP low enough to stun it.\nPhases: It powers up first, then attacks you every turn and gains Strength each time. Once its HP drops to 150 (higher on high Ascension), it is stunned and loses all that Strength.\nPhases: After the stun it repeats Beast Cry, Stomp and Crush. Each Crush adds Strength that stays for the rest of the fight.\nTips: Beast Cry gives you Ringing, so you can play only 1 card that turn. Cards that make other cards to play are close to useless then.\nTips: The stun is in effect a free turn for you, so make use of it.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Ceremonial_Beast",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80196",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4808,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "The Kin (Act 1 boss)",
+   "card": "Summary: The Kin is an Act 1 boss fight in the Overgrowth against one Kin Priest and two Kin Followers.\nPhases: The Priest repeats an attack that makes you Frail, an attack that makes you Weak, a beam that hits three times, then a ritual that raises its Strength. The Followers attack and power up too.\nTips: The Followers leave the fight once their leader, the Priest, is gone, so you do not need to kill them to win.\nTips: All three often hit more than once, so hurting attackers back with cards like Flame Barrier pays off. Cards that damage all enemies help too.\nTips: Weak and Frail come often here. Weak does not lower Poison from Deadly Poison, and Frail does not lower Block from Feel No Pain.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:The_Kin",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80205",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4809,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "Vantom (Act 1 boss)",
+   "card": "Summary: Vantom is an Act 1 boss in the Overgrowth. It starts with several stacks of Slippery. While any are left, each time it loses HP it loses only 1 and drops a stack.\nPhases: It repeats four moves: a single hit, a double hit, Dismember, and a turn where it gains 2 Strength.\nTips: Be ready to block Dismember. It is the very heavy hit, and it also puts 3 Wounds in your discard pile.\nTips: Get rid of Slippery with attacks that hit many times, such as Peck, or with even a little Poison. Big single hits are wasted while it lasts.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Vantom",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80206",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4810,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "Waterfall Giant (Act 1 boss)",
+   "card": "Summary: Waterfall Giant is an Act 1 boss in the Underdocks. Do not relax when its HP runs out, because it still explodes on the next turn.\nPhases: Almost every move adds to its Steam Eruption, and it can heal itself. When you kill it, it turns invulnerable, then blows up for damage equal to the Steam it has stored.\nTips: Save Block cards and HP for the blast. Cards like Well-Laid Plans can hold a Block card in your hand until then.\nTips: Be careful with Anger here. It adds attacks to your deck, so you are more likely to draw no Block on the last turn.\nTips: As the Necrobinder, you can Summon Osty so he soaks up part of the blast.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Waterfall_Giant",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80526",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4811,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "Soul Fysh (Act 1 boss)",
+   "card": "Summary: Soul Fysh is an Act 1 boss in the Underdocks that keeps putting Beckon cards into your deck.\nPhases: It repeats five moves: adding 2 Beckons, an attack, an attack that adds 1 Beckon, turning Intangible, and an attack that makes you Vulnerable.\nTips: Do not end your turn holding a Beckon, or you lose 6 HP. You can pay 1 Energy to play it.\nTips: Exhausting or transforming a Beckon removes it for good. Discarding it saves Energy, but it can come back.\nTips: While it is Intangible each hit does only 1 damage, so hold your big attacks. Doom ignores Intangible.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Soul_Fysh",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80524",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4812,
+   "game_id": 41,
+   "section_type": "boss",
+   "name": "Lagavulin Matriarch (Act 1 boss)",
+   "card": "Summary: Lagavulin Matriarch is an Act 1 boss in the Underdocks. It starts asleep, which gives you time to set up.\nPhases: It wakes after 3 turns, or sooner if damage gets past its Block. While asleep, Plating gives it Block, and it loses the Plating when it wakes.\nPhases: Awake, it repeats a big hit, a double hit, a hit that also gives it Block, then Soul Siphon.\nTips: Every Soul Siphon takes 2 Strength and 2 Dexterity from you and gives it 2 Strength. Cards that hit or give Block many times suffer most from this.\nTips: Use the sleeping turns to play costly Powers such as Demon Form or Reaper Form.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Lagavulin_Matriarch",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80421",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4813,
+   "game_id": 41,
+   "section_type": "enemy",
+   "name": "Bygone Effigy and Byrdonis (Overgrowth Elites)",
+   "card": "Summary: Bygone Effigy and Byrdonis are two Elites you can meet in the Overgrowth, in Act 1.\nTips: Bygone Effigy sleeps on its first turn, gains 10 Strength on its second, then hits hard every turn. Strong early attacks help you kill it before that.\nTips: The Effigy takes 10% more Attack damage for each card you have played that turn. Cheap cards like Shivs or Souls build this up before your big hit.\nTips: Byrdonis switches between one big hit and a hit that strikes 3 times. It gains 1 Strength after each of its turns, and each point adds 3 damage to the triple hit.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Bygone_Effigy",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80226",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4814,
+   "game_id": 41,
+   "section_type": "enemy",
+   "name": "Phrog Parasite (Act 1 Elite)",
+   "card": "Summary: Phrog Parasite is an Elite in the Overgrowth. Killing it does not end the fight, because 4 Wrigglers come out of it.\nPhases: The Parasite takes turns. One turn it puts 3 Infection cards in your discard pile, the next it lashes you 4 times.\nPhases: The Wrigglers are stunned at first. After that they bite, or add an Infection and get stronger.\nTips: Cards that hit every enemy, like Whirlwind or Dagger Spray, damage all the Wrigglers at once. Killing the Parasite quickly means fewer Infections.\nTips: Discard, exhaust or transform the Infections in your hand to stop their damage.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Phrog_Parasite",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80253",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4815,
+   "game_id": 41,
+   "section_type": "enemy",
+   "name": "Skulking Colony (Act 1 Elite)",
+   "card": "Summary: Skulking Colony is an Elite in the Underdocks. Its Hardened Shell means it cannot lose more than 20 HP in a turn.\nPhases: It repeats two plain attacks, an attack that raises its Strength, then a double attack.\nTips: Damage past the limit is wasted, so one huge turn will not finish it.\nTips: The limit also resets when the Colony starts its turn, so Poison, Thorns or Flame Barrier can take off more then. Doom gets past the shell completely.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Skulking_Colony",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80258",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4816,
+   "game_id": 41,
+   "section_type": "enemy",
+   "name": "Phantasmal Gardener (Act 1 Elite)",
+   "card": "Summary: Phantasmal Gardener is an Elite fight in the Underdocks where you face four Gardeners at once.\nPhases: Each Gardener cycles through a bite, a lash, a triple flail and a move that raises its Strength. Each one starts on a different move.\nTips: The first time you hit a Gardener each turn, it gains Block right after that attack.\nTips: Attacks that hit all enemies do a lot of work here. Damage from cards that are not Attacks, like Noxious Fumes or Flame Barrier, does not set off the Block.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Phantasmal_Gardener",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80252",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4817,
+   "game_id": 41,
+   "section_type": "enemy",
+   "name": "Terror Eel (Act 1 Elite)",
+   "card": "Summary: Terror Eel is an Elite in the Underdocks. Cutting it to half health stuns it, but after that it makes you Vulnerable for the rest of the fight.\nPhases: It switches between one big hit and three small hits. The three-hit turn powers up its next big hit.\nPhases: At 70 HP (higher on high Ascension) it is stunned, then uses Terror, which puts 99 Vulnerable on you. Then it goes back to attacking.\nTips: Once you are Vulnerable you take 50% more damage from its attacks, so expect to need more Block after the stun.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Terror_Eel",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "80264",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4818,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Ironclad and Burning Blood",
+   "card": "Summary: The Ironclad is the first character you play. He starts with 80 HP, the most of anyone, and fights with attacks, Strength and Vulnerable.\nUses: His starting relic, Burning Blood, heals 6 HP at the end of every combat.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Black Blood.\nTips: He starts with Strikes, Defends and Bash. Many of his cards Exhaust cards or reward you for it, and some cost HP to use.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Ironclad",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81072",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4819,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Silent and Ring of the Snake",
+   "card": "Summary: The Silent unlocks after any run with the Ironclad, win or lose. She has 70 HP and is built around Poison, Shivs and discarding cards.\nUses: Her starting relic, Ring of the Snake, draws 2 extra cards at the start of each combat.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Ring of the Drake.\nTips: Poison keeps taking HP from an enemy over several turns, dropping by 1 each time. Sly cards play themselves when you discard them.\nTips: She has more ways than any other character to gain Dexterity and to make enemies Weak.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Silent",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81074",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4820,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Regent, Stars and Divine Right",
+   "card": "Summary: The Regent unlocks after a run with the Silent. He has 75 HP and spends Stars as well as Energy.\nUses: His starting relic, Divine Right, gives him 3 Stars at the start of each combat.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Divine Destiny.\nTips: Stars do not refill each turn, but the ones you keep carry over. A card that shows both costs needs both.\nTips: Many of his cards Forge. The first Forge in a fight puts the Sovereign Blade in your hand, and forging more makes it hit harder.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Regent",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81478",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4821,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Necrobinder, Osty and Bound Phylactery",
+   "card": "Summary: The Necrobinder unlocks after a run with the Regent. She has 66 HP, the lowest of anyone, and fights beside Osty, an animated left hand.\nUses: Her starting relic, Bound Phylactery, Summons 1 as each of your turns begins. That brings Osty out, or raises his max HP if he is already there.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Phylactery Unbound.\nTips: Osty takes unblocked attack damage before you do, but damage from things like Burn goes straight to you. While he is dead, his attack cards do no damage.\nTips: Doom kills an enemy at the end of its turn if its Doom is at least as high as its HP.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Necrobinder",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81071",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4822,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Defect, Orbs and Cracked Core",
+   "card": "Summary: The Defect unlocks after a run with the Necrobinder. It has 75 HP and channels Orbs into three slots.\nUses: Its starting relic, Cracked Core, channels 1 Lightning Orb at the start of each combat.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Infused Core.\nTips: Orbs work on their own each turn. Evoking one uses it up for a stronger effect, and channeling into full slots Evokes an Orb to make room.\nTips: Lightning hits a random enemy, Frost gives Block, Dark stores up damage, Glass hits all enemies, and Plasma gives Energy.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Defect",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81205",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4823,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "The Fool (beta branch) and Song Bow",
+   "card": "Summary: The Fool is a sixth character who shoots Arrows. It was added on the public-beta branch, so the normal version of the game may not have it.\nUses: The starting relic, Song Bow, gives 6 Aim at the start of each combat, so your next Arrow does 6 more damage.\nUses: Orobas, an Ancient you may meet as Act 2 begins, can offer Touch of Orobas. It turns this relic into Storyteller.\nTips: A shot Arrow Impales the enemy, and with only one Arrow you cannot shoot again until you get it back. To do that, hit that enemy 3 times with Attacks, kill it, or play a card that Dislodges.\nTips: Playing Quiver gives you another Arrow. To unlock the Fool, finish a run with the Defect.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Fool",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81206",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4824,
+   "game_id": 41,
+   "section_type": "item",
+   "name": "Potions",
+   "card": "Summary: Potions are one-use items you carry from floor to floor. You start with 3 potion slots.\nUses: Most are temporary boosts that you can only use in a fight. Using one costs no Energy and is not counted as a card play.\nUses: Fights can drop them, and the Merchant sells them. The drop chance starts at 40%, falls after a drop and rises after a miss. Elites drop them more often.\nTips: Only a few can be used outside combat, such as Fruit Juice. At Ascension 4 and higher you have one slot fewer.\nTips: In a co-op fight you can throw a potion to a teammate, who gets its effect at once.",
+   "source_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Potions",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "81167",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

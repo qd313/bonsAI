@@ -1,0 +1,1796 @@
+{
+ "wiki": "https://dave-the-diver.fandom.com/api.php",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 45,
+ "game": "Dave the Diver",
+ "number_range": [
+  5200,
+  5299
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py, rendered text through the wiki API, saved under .scratch/p120/pages/dave-the-diver",
+ "sections": [
+  {
+   "section_id": 5200,
+   "name": "Starting out in Dave the Diver",
+   "kind": "starting_out",
+   "main_page": "Prepare Sushi Ingredients",
+   "main_revision": "7547",
+   "lines": [
+    {
+     "line": "Summary: In Dave the Diver you catch fish in the Blue Hole and sell them as food at Bancho Sushi. In an early prologue mission you have to bring out seven fish, and your gear is still weak, so expect to harpoon cheap ones.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "Dave providing fish and helping in the dining area"
+       ]
+      },
+      {
+       "page": "Prepare Sushi Ingredients",
+       "revision": "7547",
+       "quoted": [
+        "Catch Fish (0/7)",
+        "with Dave having bad gear, it's expected to harpoon low value fish"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In that mission, the day does not end until the seventh fish reaches the boat. You can use that time to gather seaweed, parts and valuables over several dives.",
+     "drawn_from": [
+      {
+       "page": "Prepare Sushi Ingredients",
+       "revision": "7547",
+       "quoted": [
+        "Until the 7th fish is brought out to the boat, the day will not end",
+        "gather seaweed, components and valuables for as many dives as they want without affecting the day"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: On your phone, the iDiver app upgrades your diving gear with gold. It opens after the prologue. The first diving suit upgrade is free.",
+     "drawn_from": [
+      {
+       "page": "Smartphone",
+       "revision": "19077",
+       "quoted": [
+        "Unlocked after completing the Prologue by Dr. Bacon",
+        "By investing Gold, Dave can upgrade his diving gear."
+       ]
+      },
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "Received as part of the iDiver app tutorial."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For the Weaponsmith Duff side mission, find rope and scrap iron. Finishing it opens the Weapon Shop and makes weapon crates appear in the Blue Hole.",
+     "drawn_from": [
+      {
+       "page": "Weaponsmith Duff",
+       "revision": "10255",
+       "quoted": [
+        "Find Rope (0/1)",
+        "Find Scrap Iron (0/1)",
+        "Completing the mission will give access to Duff's Weapon Shop app. Also Weapon Crates start to spawn in the Blue Hole."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Put dishes on the menu before the restaurant opens. If there are none, customers order Norimaki, which pays only 1 gold and lowers your score for the night.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "the customers will order Norimaki only giving 1 gold. This will also lower the score of the night.",
+        "The menu can be opened, pausing the game, and added to while the restaurant is open."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5201,
+   "name": "Fish quality and how to get three stars",
+   "kind": "mechanic",
+   "main_page": "Fish",
+   "main_revision": "19141",
+   "lines": [
+    {
+     "line": "Summary: Better fish quality means more meat. Except with large fish, one star is a dead fish and gives the fewest portions. Two stars is a fish caught alive with the harpoon. Three stars is a fish caught alive without the harpoon.",
+     "drawn_from": [
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "Fish is dead. Gives the fewest portions.",
+        "Fish was caught alive using harpoon. Gives a medium number of portions.",
+        "Fish was caught alive without the harpoon. Gives a large number of portions.",
+        "Large fish do not have a ★ rating"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For three stars you normally have to put the fish to sleep with a tranquilizer or catch it in a net. Sleep is usually the better choice, since most fish can be put to sleep, while plenty of fish will not fit in a net.",
+     "drawn_from": [
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "only possible by sedating a fish with a tranquilizing weapon or entangling them in a net",
+        "sedation is usually the better option as it will not work only on fish that are immune to weapons, while there are many fish that are too big to catch in a net"
+       ]
+      },
+      {
+       "page": "Hush Dart",
+       "revision": "19013",
+       "quoted": [
+        "Most sea creatures are susceptible to it"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With large fish, a live one hauled out by the Salvage Drone gives 27 portions of meat. A dead one hauled by the drone gives 15, and a dead one cut up with your knife gives 10. Cutting a piece first and then using the drone does not add extra.",
+     "drawn_from": [
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "Fish is dead and is cut up underwater using a knife. Will provide 10 portions of meat.",
+        "Fish is dead and is picked up by the drone. Will provide 15 portions of meat.",
+        "Fish is alive and is picked up by a drone. Will provide 27 portions of meat.",
+        "it is not possible to cheat the amount for large dead fish by first cutting out 1 chunk"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Seahorses caught with the bug net are always three stars.",
+     "drawn_from": [
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "Some fish, however, will always be a ★★★ rating, most notably those that are caught with the bug net like seahorses."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5202,
+   "name": "Oxygen and getting out alive",
+   "kind": "mechanic",
+   "main_page": "Oxygen Capsule",
+   "main_revision": "10262",
+   "lines": [
+    {
+     "line": "Summary: To get more oxygen for good, upgrade your Air Tank in the iDiver app. It starts at 90 bar, and the first upgrade costs 65 gold for 115 bar.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "1 || 90 Bar || Free",
+        "2 || 115 Bar || 65"
+       ]
+      },
+      {
+       "page": "Smartphone",
+       "revision": "19077",
+       "quoted": [
+        "By investing Gold, Dave can upgrade his diving gear."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: During a dive, an Oxygen Capsule refills half of your tank. Anything above full is lost, so use it when you are at half or lower. You find them in supply chests, and the Cobra Shop sometimes sells them for 10.",
+     "drawn_from": [
+      {
+       "page": "Oxygen Capsule",
+       "revision": "10262",
+       "quoted": [
+        "refills Dave's oxygen tank by 50% of maximum amount",
+        "any extra will be lost if Dave currently has more than 50% of his oxygen",
+        "Supply Chest",
+        "Cobra Shop"
+       ]
+      },
+      {
+       "page": "Cobra",
+       "revision": "18769",
+       "quoted": [
+        "he sells three random items"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In the Blue Hole Depths, large clams also give air.",
+     "drawn_from": [
+      {
+       "page": "Blue Hole Depths",
+       "revision": "18607",
+       "quoted": [
+        "large clams (for air)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: An Escape Pod gets you out of the Blue Hole quickly. Hold the interact button to call it. Do not let an aggressive fish attack you while calling, or the call is canceled.",
+     "drawn_from": [
+      {
+       "page": "Escape Pod",
+       "revision": "18596",
+       "quoted": [
+        "allows for Dave to quickly escape from the Blue Hole",
+        "It can be activated by holding Spacebar.",
+        "if an aggressive fish attacks while trying to call the escape pod, this will cancel out the call"
+       ]
+      },
+      {
+       "page": "Controls",
+       "revision": "18073",
+       "quoted": [
+        "Spacebar || Interact"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not let your tank empty. If it does, you get to save only one item from that dive. The Sea People Bracelet charm, from the Beyond the Rock Pile mission, lets you survive for about 10 seconds after it runs out.",
+     "drawn_from": [
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "Never run out of oxygen - if you do, you can shut down the game before choosing an item"
+       ]
+      },
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "2 items on rescue."
+       ]
+      },
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Survive for a certain period after running out of oxygen.",
+        "Complete Beyond the Rock Pile",
+        "this effect lasts about 10 seconds"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5203,
+   "name": "Weight limit and the Cargo Box",
+   "kind": "mechanic",
+   "main_page": "Equipment",
+   "main_revision": "19118",
+   "lines": [
+    {
+     "line": "Summary: Your Cargo Box limits how much weight you can carry on a dive. Each level has a workable weight and a higher maximum. Upgrading it raises both.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "Viable Weight !! Max Weight"
+       ]
+      },
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "you can fit a decent amount of them in your small Cargo Box",
+        "to minimize the weight opportunity cost"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Level 1 is 9 kg with a 13 kg maximum. Level 2 costs 55 gold for 13 and 19 kg, level 3 costs 110 for 19 and 28 kg, and level 4 costs 325 for 28 and 41 kg.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "1 || 9 Kg || 13 kg || Free",
+        "2 || 13 Kg || 19 kg || 55",
+        "3 || 19 Kg || 28 kg || 110",
+        "4 || 28 kg || 41 kg || 325"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Cobra Shop sometimes sells a Waterproof Box. Place it underwater, put up to 10 kg of loot in it, and the loot comes up by itself when your dive ends.",
+     "drawn_from": [
+      {
+       "page": "Underwater Cargo Box",
+       "revision": "15255",
+       "quoted": [
+        "This item can be exclusively bought from the Cobra Store when it's in stock",
+        "filled up to 10kg of loot. They will be brought to the surface automatically when Dave ends his dive."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Eco Waterproof Bag charm, from Ecowatcher level 5, raises your weight limit by 30 kg. The Salvage Drone can haul large fish out of the Blue Hole for you.",
+     "drawn_from": [
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Eco Waterproof Bag",
+        "Increases weight limit by 30 kg.",
+        "Reach Level 5 in Ecowatcher"
+       ]
+      },
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "Larger fish will typically need for the player to either have it cut into smaller pieces or to have it picked up by the Salvage Drone."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5204,
+   "name": "How to make money",
+   "kind": "mechanic",
+   "main_page": "Recipe Strategy",
+   "main_revision": "16174",
+   "lines": [
+    {
+     "line": "Summary: Selling dishes at Bancho Sushi is the main way to make money. Heavier, higher rank fish usually sell for more, and an enhanced recipe earns a lot more.",
+     "drawn_from": [
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "Selling sushi Dishes at Bancho Sushi is the primary way to obtain money",
+        "Fish that weigh more and have a higher Rank tend to sell for more. Enhanced Recipes yield significantly more money"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Recipes that need seasonings or plants sell for much more than plain fish recipes. Send hired staff out on Dispatch to collect seasonings.",
+     "drawn_from": [
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "Recipes that require Seasoning and/or Plant Ingredients command a much higher price",
+        "Seasoning is available in up to moderate quantities from Dispatch"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A dish made from a boss can only be served once and gives 10 plates. If you need money, put only that dish on the menu early in the night, then add others when it is almost sold out. Opening the menu pauses the game.",
+     "drawn_from": [
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "Recipes that use an ingredient that comes from a boss are unique and can only be served once, with one dish yielding 10 plates.",
+        "add only the boss recipe to the menu",
+        "open the restaurant menu, which pauses the game",
+        "If needing it for money, try to aim to serve it early on"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not load the menu with more than you can sell. Unsold dishes are thrown away, and taking a recipe off the menu also throws away what is left of it.",
+     "drawn_from": [
+      {
+       "page": "Recipe Strategy",
+       "revision": "16174",
+       "quoted": [
+        "Dave must avoid posting too many Recipes to the Menu, because unsold Dishes are discarded",
+        "removing a Recipe from the Menu causes the remaining Dishes and Ingredients, if any, to be discarded"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Cobra Shop, open in the mornings and afternoons once unlocked, buys most things that are not fish.",
+     "drawn_from": [
+      {
+       "page": "Cobra",
+       "revision": "18769",
+       "quoted": [
+        "will buy most non-Fish items off Dave",
+        "Note that you can only buy in the morning and afternoon"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5205,
+   "name": "Running the restaurant at night",
+   "kind": "mechanic",
+   "main_page": "Bancho Sushi",
+   "main_revision": "18592",
+   "lines": [
+    {
+     "line": "Summary: At Bancho Sushi you serve plates and keep the place running. Keep an eye on the wasabi. With none left, cooking stops until you or a trained worker refills it.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "with Dave providing fish and helping in the dining area",
+        "Once runs out, no more dishes can be made until it is replenished. Both Dave and a trained staff member can refill the wasabi."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Clean up dirty dishes. A new customer who sits at an uncleaned spot gets up and leaves if it is still dirty when they are ready to order.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "New customers will still sit at the bar, but if the table isn't cleaned by the time they are ready to order, then the customer will get up and leave."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When pouring green tea, stop as close to the line as you can. A Good rating or better makes the customer pay 30% more. For beer, aim for about 20% foam and do not pour too fast.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "filled as close to the marked line as possible",
+        "they'll pay 30% more for their meal",
+        "pour it so about 20% of the glass is foam",
+        "pouring too fast usually results in too much foam"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Dashing is slower while you carry food, so it may be better to dash only on the way back for the next plate. Your nightly score, from 1 to 5, gives Artisan's Flame for researching new recipes. The top score needs every customer served a proper menu dish.",
+     "drawn_from": [
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "while carrying food the dashing speed is slower",
+        "To gain max score, all customers have to be served with proper menu items.",
+        "This score will award Artisan's Flame, used for Researching new discovered recipes.",
+        "So it might be better to only dash back to grab another plate from Bancho.",
+        "a score will be given from 1 to 5"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Followers on Cooksta come from serving proper dishes. Higher ranks bring more customers. Gold rank also needs a dish with a taste score of 125, which often means enhancing a recipe.",
+     "drawn_from": [
+      {
+       "page": "Smartphone",
+       "revision": "19077",
+       "quoted": [
+        "Requirements start out with follows, which come from serving proper menu items to customers"
+       ]
+      },
+      {
+       "page": "Cooksta",
+       "revision": "18519",
+       "quoted": [
+        "increase the number of customers (and thereby potential revenue) with each rank",
+        "Gold requires 125 Best Taste",
+        "Often, dishes must be enhanced to reach this level."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5206,
+   "name": "Which staff to hire and train",
+   "kind": "mechanic",
+   "main_page": "Sushi Staff Strategy",
+   "main_revision": "15782",
+   "lines": [
+    {
+     "line": "Summary: You can hire staff once you have served Yoshie. They cook, serve or go out on Dispatch to fetch seasonings, which arrive the next day.",
+     "drawn_from": [
+      {
+       "page": "Sushi Staff",
+       "revision": "17491",
+       "quoted": [
+        "The player will gain the ability to hire and manage staff after the first VIP, Yoshie, visits the restaurant and is served.",
+        "dispatch to procure some of a specified seasoning ingredient after exactly one day"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Every hired worker costs pay, even in the waiting room or out on Dispatch, and pay rises with level. Special skills unlock at levels 3 and 7.",
+     "drawn_from": [
+      {
+       "page": "Sushi Staff",
+       "revision": "17491",
+       "quoted": [
+        "having active staff members increases the restaurant's nightly pay expense, including those in the waiting room and/or dispatched",
+        "Each has a personal pay rate that is increased by their training level.",
+        "unlocked when the staff member is trained to levels 3 and 7"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Hire cheap workers early to start collecting seasonings. Early on, one trained cook besides Bancho is enough. Yusuke and Pai have the highest top Procure stat, the one that raises how much Dispatch brings back.",
+     "drawn_from": [
+      {
+       "page": "Sushi Staff Strategy",
+       "revision": "15782",
+       "quoted": [
+        "Dave should hire Staff with low Hiring Fees as soon as possible",
+        "Dave can easily get away with having only one well-Trained Cook (besides Bancho)",
+        "Yusuke || 49 || 986",
+        "Pai || 46 || 914"
+       ]
+      },
+      {
+       "page": "Bancho Sushi",
+       "revision": "18592",
+       "quoted": [
+        "Increases the amount of ingredients received while on a Dispatch."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For cooking, Maki has the highest top stat, and Charlie, Yone and Drae also grow into strong cooks. For serving, pick servers who can serve drinks and clean tables. El Nino and Itsuki make a good pair before you have cocktails.",
+     "drawn_from": [
+      {
+       "page": "Sushi Staff Strategy",
+       "revision": "15782",
+       "quoted": [
+        "Maki || 45 || 50 || 50 || 1055",
+        "Charlie || 45 || 50 || 0 || 908",
+        "Yone || 34 || 100 || 0 || 901",
+        "Drae || 44 || 0 || 0 || 896",
+        "should certainly have the abilities to Serve Drinks, Clean Tables",
+        "El Nino (986 Serving, Cleaning, Drinks) and Itsuki (932 Serving, Drinks, Appeal)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5207,
+   "name": "Night diving and stormy nights",
+   "kind": "mechanic",
+   "main_page": "A Noisy Customer",
+   "main_revision": "10974",
+   "lines": [
+    {
+     "line": "Summary: Night diving unlocks in Chapter 2 when you start the A Noisy Customer side mission. You can spend part of the evening diving for fish that come out at night, such as moray eels.",
+     "drawn_from": [
+      {
+       "page": "A Noisy Customer",
+       "revision": "10974",
+       "quoted": [
+        "Starting this sub mission unlocks the Night Diving feature, allowing Dave to spend a part of the evening's opening hours instead to catch nocturnal fish.",
+        "morays only come out at night",
+        "Chapter 2"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: At night you cannot go below the Medium Depth, which ends at 130 meters, because it is too dark even with the headlamp.",
+     "drawn_from": [
+      {
+       "page": "Blue Hole Medium Depth",
+       "revision": "9862",
+       "quoted": [
+        "This is the lowest level that can be explored during night diving, as anything further would be too dark to see, even with the headlamp.",
+        "50 meters to 130 meters"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some side missions only work on a stormy night. Check the Weather app on your phone, which shows today and the next two days.",
+     "drawn_from": [
+      {
+       "page": "Revenge Time!",
+       "revision": "16746",
+       "quoted": [
+        "on a night a storm is active"
+       ]
+      },
+      {
+       "page": "Smartphone",
+       "revision": "19077",
+       "quoted": [
+        "Shows the upcoming weather report for the current and 2 next days.",
+        "useful for trying to plan for stormy-related missions"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5208,
+   "name": "Fish Farm and vegetable farm",
+   "kind": "mechanic",
+   "main_page": "Fish Farm",
+   "main_revision": "18855",
+   "lines": [
+    {
+     "line": "Summary: The Fish Farm unlocks when you finish the A Noisy Customer side mission in Chapter 2. Catching two or three star fish sometimes sends eggs to the farm if there is room.",
+     "drawn_from": [
+      {
+       "page": "Fish Farm",
+       "revision": "18855",
+       "quoted": [
+        "The Fish Farm is unlocked by completing the sub mission A Noisy Customer in Chapter 2.",
+        "By collecting 2 or 3 star fish, sometimes Fish Eggs and Roe will be received and sent to the fish farm if there is enough space left."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Two fish of the same kind in a tank can breed. You can sell farm fish directly or send them to the restaurant. Otto sells tank upgrades.",
+     "drawn_from": [
+      {
+       "page": "Fish Farm",
+       "revision": "18855",
+       "quoted": [
+        "If two of the same fish are in a tank, they can breed and spawn more of their kind.",
+        "Fish can be sold directly or sent to the sushi bar or branch.",
+        "Otto sells upgrades to expand tanks"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: On Otto's vegetable farm, the garden crops need water and the rice paddy needs weeding. Add fertilizer to either one as it needs it. Rain or a sprinkler can water for you.",
+     "drawn_from": [
+      {
+       "page": "Otto's Farm",
+       "revision": "16969",
+       "quoted": [
+        "buy, plant, water, and harvest any crops in the vegetable garden, weed the rice paddy, and fertilize both fields as needed",
+        "The growing crops need to be watered either by the watering can, sprinklers, or rain to grow."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: After the side mission A Penny for Sammy's Thoughts you can hire Sammy to work the fields. Stock his Manage tab with seeds and fertilizer, or he cannot plant or feed the crops.",
+     "drawn_from": [
+      {
+       "page": "Otto's Farm",
+       "revision": "16969",
+       "quoted": [
+        "A Penny for Sammy's Thoughts.",
+        "Sammy will be unlocked as a possible labor source to automatically handle the fields",
+        "if you have enough seeds and fertilizer in his \"Manage\" tab",
+        "he won't be able to plant and/or fertilize as needed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5209,
+   "name": "John Watson",
+   "kind": "boss",
+   "main_page": "Going Deeper",
+   "main_revision": "11018",
+   "lines": [
+    {
+     "line": "Summary: John Watson attacks you at the start of Chapter 2 when you head down toward the depths. He uses a grenade launcher and melee charges.",
+     "drawn_from": [
+      {
+       "page": "Going Deeper",
+       "revision": "11018",
+       "quoted": [
+        "Chapter 2",
+        "John Watson will arrive in rage and attacks Dave using a grenade launcher",
+        "John uses his grenade launcher and melee charges to pummel Dave."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: He has 120 health. After taking 60 damage he gets enraged. He then fires several grenades in the same direction and charges more often.",
+     "drawn_from": [
+      {
+       "page": "Going Deeper",
+       "revision": "11018",
+       "quoted": [
+        "Total HIT POITS:120",
+        "After taking 60 damage, John becomes enraged, causing him to shoot his grenade launcher multiple times at the same direction",
+        "he has less time in between starting his charge attacks"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The launcher shows where the grenade will fly. A charge comes after he whirls his fist. Keep dodging and hit him from a distance with the harpoon or a gun from a supply box. Do not get too close, or he clubs you back with the launcher.",
+     "drawn_from": [
+      {
+       "page": "Going Deeper",
+       "revision": "11018",
+       "quoted": [
+        "The grenade launcher shows the trajectory.",
+        "building up a moment by whirling his fist around",
+        "keep dodging and hit John at range with guns found in the supply boxes or the harpoon gun",
+        "If Dave moves too close to John, he will use the launcher to club Dave back."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5210,
+   "name": "Giant Squid",
+   "kind": "boss",
+   "main_page": "Giant Squid",
+   "main_revision": "17285",
+   "lines": [
+    {
+     "line": "Summary: The Giant Squid is a Chapter 1 boss fought in a cave under the shipwreck. It opens with a burst of ink that pushes you away without harm, then tentacles burst from the walls in fixed directions.",
+     "drawn_from": [
+      {
+       "page": "The Leahs-chan Rescue",
+       "revision": "11090",
+       "quoted": [
+        "Chapter 1",
+        "Defeating the squid",
+        "As Dave goes through the ship, a large cavern is revealed underneath",
+        "blows Dave away with a massive burst of ink",
+        "tentacles burst through the cavern walls"
+       ]
+      },
+      {
+       "page": "Giant Squid",
+       "revision": "17285",
+       "quoted": [
+        "ink blast that will harmlessly blow Dave away",
+        "tentacles will burst out from the walls in fixed directions"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Its eye. The Red Sniper Rifle makes hitting it easiest.",
+     "drawn_from": [
+      {
+       "page": "Giant Squid",
+       "revision": "17285",
+       "quoted": [
+        "Dave is supposed to damage its eye. Easiest way this can be made is by using the Red Sniper Rifle."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: In the second phase it covers the eye with a tentacle until you get close, then it tries to smack you.",
+     "drawn_from": [
+      {
+       "page": "Giant Squid",
+       "revision": "17285",
+       "quoted": [
+        "In the 2nd phase of the fight, the Squid will cover it's eye with a tentacle until Dave comes close enough."
+       ]
+      },
+      {
+       "page": "The Leahs-chan Rescue",
+       "revision": "11090",
+       "quoted": [
+        "at which point the squid tries to smack Dave directly"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can leave the cave and start the fight again, but most of the oxygen and ammo boxes will be gone.",
+     "drawn_from": [
+      {
+       "page": "The Leahs-chan Rescue",
+       "revision": "11090",
+       "quoted": [
+        "It's possible to retreat and leave the cave, leaving the squid to it's sleep and start the fight again, though this will remove most of the O2 and ammo boxes."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5211,
+   "name": "Giant Wolf Eel",
+   "kind": "boss",
+   "main_page": "Giant Wolf Eel",
+   "main_revision": "17535",
+   "lines": [
+    {
+     "line": "Summary: The Giant Wolf Eel waits in a deep cave at the end of Chapter 2. It repeats the same attacks in the same order.",
+     "drawn_from": [
+      {
+       "page": "Destroy the Entryway",
+       "revision": "11003",
+       "quoted": [
+        "Chapter 2",
+        "Deep Sea Cave",
+        "come face to face with a Giant Wolf Eel"
+       ]
+      },
+      {
+       "page": "Giant Wolf Eel",
+       "revision": "17535",
+       "quoted": [
+        "has predictable attacks",
+        "It'll then repeat its attacks in the same order."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Its tail. It shows the tail after it turns away. Shoot it then.",
+     "drawn_from": [
+      {
+       "page": "Giant Wolf Eel",
+       "revision": "17535",
+       "quoted": [
+        "it'll turn away, revealing its tail, it's \"weak\" spot. Shoot it to weaken it."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it first appears on the right and sucks you in, hold on to an anchor up top, or keep well over on the left.",
+     "drawn_from": [
+      {
+       "page": "Giant Wolf Eel",
+       "revision": "17535",
+       "quoted": [
+        "It'll first appear on the right and try to suck the player in",
+        "either grabbing hold of one of the anchors at the top or being far enough left to not be pulled in"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its glowing eyes in the background show where it will lunge, so move away from that spot. When it then sweeps across, going up and down, stay at the bottom and keep clear of where its head hits the floor.",
+     "drawn_from": [
+      {
+       "page": "Giant Wolf Eel",
+       "revision": "17535",
+       "quoted": [
+        "only for its eyes to glow in the background, indicating where it's about to lunge forward",
+        "left or right across the area, going up and down",
+        "be at the bottom and avoid where its head will hit the floor"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5212,
+   "name": "Truck Hermit Crab",
+   "kind": "boss",
+   "main_page": "Truck Hermit Crab",
+   "main_revision": "17260",
+   "lines": [
+    {
+     "line": "Summary: The Truck Hermit Crab is an optional boss in the Stormy Night side mission, which Sato brings up after you get the diving gloves in Chapter 2. Enter the whirlpool near the surface on a stormy night. You need no weapons for it.",
+     "drawn_from": [
+      {
+       "page": "Truck Hermit Crab",
+       "revision": "17260",
+       "quoted": [
+        "optional boss",
+        "no weapons are needed"
+       ]
+      },
+      {
+       "page": "Creature Hunter",
+       "revision": "18469",
+       "quoted": [
+        "After receiving the special diving gloves in Destroy the Entryway, Sato will bring this sub mission up"
+       ]
+      },
+      {
+       "page": "Destroy the Entryway",
+       "revision": "11003",
+       "quoted": [
+        "Chapter 2"
+       ]
+      },
+      {
+       "page": "Stormy Night",
+       "revision": "16662",
+       "quoted": [
+        "Stormy Night is a sub mission",
+        "Finding the vortex close to the surface",
+        "Sato will arrive on a stormy evening"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Explosive barrels. Pick them up from the sea floor and drop them on the crab from above. Five successful hits beat it.",
+     "drawn_from": [
+      {
+       "page": "Truck Hermit Crab",
+       "revision": "17260",
+       "quoted": [
+        "pick up five explosive barrels from the bottom of the seafloor and drop on the crab from above to damage it",
+        "After the fifth successful hit, it'll be defeated."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It flings debris at you, which can blow up the barrel you carry. It also pounds the ground so debris falls where metal scraps stick out of the ceiling. Do not stay under those spots.",
+     "drawn_from": [
+      {
+       "page": "Truck Hermit Crab",
+       "revision": "17260",
+       "quoted": [
+        "fling debris up to try and hit and damage you (and cause the barrel to explode if you're carrying one when hit)",
+        "pound the ground to make debris fall from certain points in the ceiling (where the metal scraps are sticking out)",
+        "will also likewise cause damage if hit by any of them"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: To get more barrels, stay near the sea floor so it pounds the ground. Shooting its eyestalks makes it hide in its shell for a few seconds.",
+     "drawn_from": [
+      {
+       "page": "Truck Hermit Crab",
+       "revision": "17260",
+       "quoted": [
+        "you'll need to be near the sea floor to have the hermit crab pound the ground, making a couple barrels surface",
+        "Shooting the crab's eyestalks with a gun or harpoon will cause it to retreat into its shell for a few seconds."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5213,
+   "name": "Great White Shark Klaus",
+   "kind": "boss",
+   "main_page": "Great White Shark Klaus",
+   "main_revision": "17227",
+   "lines": [
+    {
+     "line": "Summary: Klaus is an optional boss from the Revenge Time! side mission, which Clara offers once you have done Chapter 2 and the Stormy Night mission. On a stormy night, find the whirlpool in the Shallows.",
+     "drawn_from": [
+      {
+       "page": "Great White Shark Klaus",
+       "revision": "17227",
+       "quoted": [
+        "optional boss",
+        "Part of the sub mission Revenge Time!"
+       ]
+      },
+      {
+       "page": "Revenge Time!",
+       "revision": "16746",
+       "quoted": [
+        "Any time after completing Chapter 2, Clara will arrive",
+        "on a night a storm is active, locate a vortex in the Shallows"
+       ]
+      },
+      {
+       "page": "Creature Hunter",
+       "revision": "18469",
+       "quoted": [
+        "Complete Stormy Night and Chapter 2 for Clara to approach"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Recommended gear is an octopus charm and the Flame Sniper Rifle I. Before entering, collect oxygen bottles and other helpful items. When Klaus bites through wreckage, it frees more ammo boxes.",
+     "drawn_from": [
+      {
+       "page": "Great White Shark Klaus",
+       "revision": "17227",
+       "quoted": [
+        "Recommended equipment Octopus Charm & Flame Sniper Rifle I.",
+        "finding oxygen bottles and other auxiliary items to help with the fight is recommended",
+        "wreckage that holds more ammo boxes after being broken by Klaus' bite attack"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Up close it snaps and rams you, and from far away it charges. At times it swims to the edge of the cave and flings whirlpools sideways across it.",
+     "drawn_from": [
+      {
+       "page": "Great White Shark Klaus",
+       "revision": "17227",
+       "quoted": [
+        "Klaus will snap and ram into Dave when close by",
+        "When far away, Klaus will make a charge attack.",
+        "swim to an edge of the cave and start flinging whirlpools that run across horizontally"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: After about 400 damage it becomes enraged and more aggressive. The fight ends at about 650 damage. You get the Shark Teeth Necklace, which adds 15% harpoon damage.",
+     "drawn_from": [
+      {
+       "page": "Great White Shark Klaus",
+       "revision": "17227",
+       "quoted": [
+        "At around 400 damage done, Klaus enters his enrage and becomes even more aggressive.",
+        "The fight ends after doing about 650 damage to Klaus."
+       ]
+      },
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Increases the base damage of a Harpoon Gun by 15%.",
+        "Complete Revenge Time!"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5214,
+   "name": "Mantis Shrimp",
+   "kind": "boss",
+   "main_page": "Mantis Shrimp",
+   "main_revision": "17236",
+   "lines": [
+    {
+     "line": "Summary: The Mantis Shrimp is an optional boss in Stormy Night 2, on a stormy night after you finish Revenge Time!. If you fail, the mission returns on another stormy night.",
+     "drawn_from": [
+      {
+       "page": "Mantis Shrimp",
+       "revision": "17236",
+       "quoted": [
+        "optional boss",
+        "during a stormy night after completing Revenge Time!",
+        "as part of the sub mission Stormy Night 2",
+        "it will come back during another stormy night to try again"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Its eyes. Shoot them when you can.",
+     "drawn_from": [
+      {
+       "page": "Mantis Shrimp",
+       "revision": "17236",
+       "quoted": [
+        "Weak Point: Shoot the shrimp in the eyes when you can."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It jabs right, then left, and rests after the left jab. Its slam pushes you with a current before it charges a punch.",
+     "drawn_from": [
+      {
+       "page": "Mantis Shrimp",
+       "revision": "17236",
+       "quoted": [
+        "The mantis shrimp jabs twice, first right then left. It rests after its left jab.",
+        "slams the ground, causing a strong current to push Dave. It then charges a punch."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: To block the charged punch, pull the glowing chain at the top left of where you start, which uses the bell-like object. Do not swim directly above the shrimp, or it slams you against the roof.",
+     "drawn_from": [
+      {
+       "page": "Mantis Shrimp",
+       "revision": "17236",
+       "quoted": [
+        "This can be blocked, using the bell-like object. To block, pull on the glowing chain at top left of the start position.",
+        "If you go to directly above the shrimp, it will look at the camera, then slam you against the roof."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5216,
+   "name": "Tiger Shark and Thresher Shark",
+   "kind": "enemy",
+   "main_page": "Tiger Shark",
+   "main_revision": "18995",
+   "lines": [
+    {
+     "line": "Summary: Two sharks to watch out for. The Tiger Shark winds up and then rushes straight ahead. The Thresher Shark is fast, has a quick tail slash, hits hard and chases from far off.",
+     "drawn_from": [
+      {
+       "page": "Tiger Shark",
+       "revision": "18995",
+       "quoted": [
+        "Its main attack is by building up and charging in a straight line"
+       ]
+      },
+      {
+       "page": "Thresher Shark",
+       "revision": "18994",
+       "quoted": [
+        "dealing high damage and having a quick tail slash combined with fast movement speeds and a long aggro range"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Against the Tiger Shark, keep your distance, dodge the charge, and shoot it as it goes past. Do not stay close, or it will follow you to bite or crush you.",
+     "drawn_from": [
+      {
+       "page": "Tiger Shark",
+       "revision": "18995",
+       "quoted": [
+        "Stay at range and shoot it as it charges past.",
+        "if you are too close to it, it will simply follow to bite or crush you by its bulk"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: After you dodge a Tiger Shark charge with the button prompt, a glint and a circle appear. Move the circle over the glint and press the button shown to stab it with your knife.",
+     "drawn_from": [
+      {
+       "page": "Tiger Shark",
+       "revision": "18995",
+       "quoted": [
+        "a small glint and a circular shape will appear",
+        "place the round shape over the glint will cause a button query to appear",
+        "Pressing it will cause Dave to use his knife"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Against the Thresher Shark, bring a strong sniper rifle and stay at range. A scooter helps you get away.",
+     "drawn_from": [
+      {
+       "page": "Thresher Shark",
+       "revision": "18994",
+       "quoted": [
+        "invest in a heavy hitting sniper rifle and stay at range",
+        "Having one of the scooters equipped also helps here to move away fast"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5217,
+   "name": "Charging sharks: reef, sawshark and hammerhead",
+   "kind": "enemy",
+   "main_page": "Smooth Hammerhead",
+   "main_revision": "18983",
+   "lines": [
+    {
+     "line": "Summary: The Whitetip Reefshark, Longnose Sawshark and Smooth Hammerhead all attack by charging in a straight line. Dodge, then hit them with a gun or harpoon as they swim past.",
+     "drawn_from": [
+      {
+       "page": "Whitetip Reefshark",
+       "revision": "19005",
+       "quoted": [
+        "Mainly attacks by building up and charging in a straight line, easily dodged and counter attacked with a gun or harpoon as it swims by."
+       ]
+      },
+      {
+       "page": "Longnose Sawshark",
+       "revision": "18944",
+       "quoted": [
+        "Mainly attacks by building up and charging in a straight line"
+       ]
+      },
+      {
+       "page": "Smooth Hammerhead",
+       "revision": "18983",
+       "quoted": [
+        "Builds up and charges in a straight line, easily dodged and counter attacked with a gun or harpoon as it swims by."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The hammerhead is stunned for a few seconds if its charge hits a wall. It also slashes three times with its head, and the third is a bit bigger.",
+     "drawn_from": [
+      {
+       "page": "Smooth Hammerhead",
+       "revision": "18983",
+       "quoted": [
+        "If it hits a walls along its charge, it will get stunned for a few seconds.",
+        "Slashes three times with its head",
+        "the 3rd slash is slightly bigger than the first two"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not get close to the Sawshark. Its long nose can poke you as it turns, and it is hard to harpoon head on. Sometimes its charge stops you, and you must finish the button prompt to dodge or take heavy damage.",
+     "drawn_from": [
+      {
+       "page": "Longnose Sawshark",
+       "revision": "18944",
+       "quoted": [
+        "trying to hit it head on with the harpoon is difficult due to the range limitation",
+        "it can easily poke Dave while turning just due to length of the nose",
+        "Dave is stopped from moving and has to do the quick time even to dodge the charge or take heavy damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Very large creatures like sharks cannot simply be picked up asleep. The Salvage Drone can collect a sleeping reef shark or hammerhead.",
+     "drawn_from": [
+      {
+       "page": "Hush Dart",
+       "revision": "19013",
+       "quoted": [
+        "very large creatures, such as sharks and rays, cannot be picked up while asleep"
+       ]
+      },
+      {
+       "page": "Whitetip Reefshark",
+       "revision": "19005",
+       "quoted": [
+        "It can also be collected asleep or captured with a steel net with the Salvage Drone"
+       ]
+      },
+      {
+       "page": "Smooth Hammerhead",
+       "revision": "18983",
+       "quoted": [
+        "It can also be collected asleep with the Drone"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5218,
+   "name": "Moray Eel and Stingray",
+   "kind": "enemy",
+   "main_page": "Moray Eel",
+   "main_revision": "18954",
+   "lines": [
+    {
+     "line": "Summary: The Moray Eel is an aggressive fish that darts at you. It swims out only at night, but by day it can attack from its hiding place if you get too close. Unlike sharks, it can turn while attacking.",
+     "drawn_from": [
+      {
+       "page": "Moray Eel",
+       "revision": "18954",
+       "quoted": [
+        "It is an aggressive, solitary fish",
+        "it only comes out at night",
+        "it can be seen during the day where it hides itself while trying to attack if one gets too close",
+        "Attacks by quickly swimming towards Dave, though unlike sharks, it can change it's direction."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Keep the moray away with your harpoon until you can catch it. The Hush Dart puts it to sleep easily, and a Net Gun catches it at once.",
+     "drawn_from": [
+      {
+       "page": "Moray Eel",
+       "revision": "18954",
+       "quoted": [
+        "It's easily tranquilized with the Hush Dart or immediately captured using a Net Gun. Easily kept away by the harpoon gun until caught."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Unlike most large creatures, a Stingray can be held on your harpoon line, so it stays at a distance. Do not use poison on it, because it is immune.",
+     "drawn_from": [
+      {
+       "page": "Stingray",
+       "revision": "18990",
+       "quoted": [
+        "the stingray does get hooked by the harpoon and can be easily kept at range indefinitely",
+        "immune to poison element effects"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5219,
+   "name": "Harpoon Gun and harpoon tips",
+   "kind": "item",
+   "main_page": "Harpoon Gun",
+   "main_revision": "19065",
+   "lines": [
+    {
+     "line": "Summary: The Harpoon Gun is your main weapon. It never runs out of shots and reels fish in.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "The harpoon gun is the main weapon in the game. It has unlimited shots, and allows you to shoot and reel in fish"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Upgrade it for good in the iDiver app. The first five upgrades cost 300, 700, 1,500, 4,500 and 9,700 gold and bring it to 10, 17, 24, 32 and 40 damage.",
+     "drawn_from": [
+      {
+       "page": "Harpoon Gun",
+       "revision": "19065",
+       "quoted": [
+        "Permanent upgrades for the Harpoon Gun are available via the iDiver app",
+        "10 (+7) || 8 || ∞ || 300",
+        "17 (+7) || 8 || ∞ || 700",
+        "24 (+7) || 8 || ∞ || 1,500",
+        "32 (+8) || 8 || ∞ || 4,500",
+        "40(+8) || 8 || ∞ || 9,700"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Harpoon tips are temporary extras found in weapon crates. Tranquilizer can put a fish to sleep, Shock can paralyze, Poison and Flame add damage, Ice can freeze, and Lightning jumps to nearby fish.",
+     "drawn_from": [
+      {
+       "page": "Harpoon Tip",
+       "revision": "18267",
+       "quoted": [
+        "temporary upgrade for the Harpoon Gun that can be retrieved from Weapon Crates",
+        "Chance for instant sleep: 40%",
+        "60% chance of Paralysis for 10 s",
+        "2 dmg every 1 s (for 8 s)",
+        "50% additional flame damage",
+        "it will have a chance to freeze the target",
+        "capable to hurt nearby fish"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Tips have their own short button game to reel in tough fish. Time pauses while you do it. If you fail, the fish gets free.",
+     "drawn_from": [
+      {
+       "page": "Harpoon Tip",
+       "revision": "18267",
+       "quoted": [
+        "harpoon tips will have their own minigame of sorts to catch hard fish. During this period, time will pause",
+        "If you don't complete it in time, the fish remains free"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5220,
+   "name": "Getting and upgrading guns",
+   "kind": "item",
+   "main_page": "Weapons",
+   "main_revision": "19152",
+   "lines": [
+    {
+     "line": "Summary: Guns come from weapon crates in the Blue Hole or from Duff's Weapon Shop. Crafting the basic Underwater Rifle there lets you take it into the Blue Hole without losing it.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Starting out, most weapons will be found through weapon crates",
+        "to craft a permanent version of the Basic Underwater Rifle via the Weapon Shop app so that it can be used in the Blue Hole without losing it"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The basic Underwater Rifle's blueprint unlocks after the tutorial mission. For any other gun, pick it up from crates on several dives to unlock its blueprint, then have Duff craft it.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Not counting the basic underwater rifle, all other guns need a blueprint before they can be crafted.",
+        "After picking up a new gun enough times on multiple dives, Duff will then be able to create that gun for Dave.",
+        "Blueprint unlocked after tutorial mission."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If you cannot upgrade guns yet, finish the Sea People Language Translator mission first. You can switch guns at the storage box on your boat.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Weapon upgrades unlock after doing the Sea People Language Translator mission.",
+        "You can switch your gun out using the storage box while on the boat."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Gun Enhancement Kits found on a dive raise your gun level for a while and refill its ammo.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "increase the temporary level of the ranged weapon and refills that gun's ammo when picked up"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5221,
+   "name": "Net Gun and Hush Dart",
+   "kind": "item",
+   "main_page": "Hush Dart",
+   "main_revision": "19013",
+   "lines": [
+    {
+     "line": "Summary: The Small Net Gun and the Hush Dart, a tranquilizer gun, catch fish alive for top quality.",
+     "drawn_from": [
+      {
+       "page": "Small Net Gun",
+       "revision": "17807",
+       "quoted": [
+        "It can be used to capture multiple fish in pristine condition."
+       ]
+      },
+      {
+       "page": "Hush Dart",
+       "revision": "19013",
+       "quoted": [
+        "Hush Dart, also called Tranquilizer Gun",
+        "It's useful for catching the highest grade of fish."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The net catches up to 7 fish at once. Get its blueprint by finding it 3 times, then craft it with 4 Rope, 2 Scrap Iron and 100 gold.",
+     "drawn_from": [
+      {
+       "page": "Small Net Gun",
+       "revision": "17807",
+       "quoted": [
+        "Any fish colliding with the net will become entangled, up to the limit of 7",
+        "After acquiring 3 blueprints",
+        "4 Rope",
+        "2 Scrap Iron",
+        "100 Gold"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Hush Dart puts most sea creatures to sleep so you can pick them up. Once its blueprint is unlocked, craft it with 2 Red Starfish, 2 Orange Starfish, 3 Copper Ore and 50 gold.",
+     "drawn_from": [
+      {
+       "page": "Hush Dart",
+       "revision": "19013",
+       "quoted": [
+        "Most sea creatures are susceptible to it, and can simply be picked up when asleep",
+        "2 Red Starfish",
+        "2 Orange Starfish",
+        "3 Copper Ore",
+        "50 Gold"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some bigger creatures cannot be netted and break the net. You cannot just pick up a sleeping shark or ray. Some thick-shelled crustaceans block the dart.",
+     "drawn_from": [
+      {
+       "page": "Small Net Gun",
+       "revision": "17807",
+       "quoted": [
+        "Some larger creatures cannot be caught in a net and will cause it to break."
+       ]
+      },
+      {
+       "page": "Hush Dart",
+       "revision": "19013",
+       "quoted": [
+        "very large creatures, such as sharks and rays, cannot be picked up while asleep",
+        "Some crustaceans are too thickly armored to be pierced by a dart"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5222,
+   "name": "Red Sniper Rifle and Triple Axel",
+   "kind": "item",
+   "main_page": "Red Sniper Rifle",
+   "main_revision": "17810",
+   "lines": [
+    {
+     "line": "Summary: Two guns you can craft. The Red Sniper Rifle is a long-range gun with a laser sight. The Triple Axel fires 3 bullets at once at short range.",
+     "drawn_from": [
+      {
+       "page": "Red Sniper Rifle",
+       "revision": "17810",
+       "quoted": [
+        "a ranged weapon with a laser sight"
+       ]
+      },
+      {
+       "page": "Triple Axel",
+       "revision": "17809",
+       "quoted": [
+        "It fires off 3 bullets at once, with the damage scattered between them."
+       ]
+      },
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Triple Axel || 12-36 || 3 || 6",
+        "Red Sniper Rifle || 32 || 20 || 3"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Red Sniper Rifle: 32 damage, 3 shots. Find it 3 times, then craft it with 1 Glass, 2 Scrap Iron, 3 Iron Ore and 50 gold.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Red Sniper Rifle || 32 || 20 || 3"
+       ]
+      },
+      {
+       "page": "Red Sniper Rifle",
+       "revision": "17810",
+       "quoted": [
+        "After acquiring 3 blueprints",
+        "1 Glass",
+        "2 Scrap Iron",
+        "3 Iron Ore",
+        "50 Gold"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Triple Axel: 12 to 36 damage, 6 shots. Find it twice, then craft it with 2 Wood, 2 Rope, 3 Copper Ore and 50 gold.",
+     "drawn_from": [
+      {
+       "page": "Weapons",
+       "revision": "19152",
+       "quoted": [
+        "Triple Axel || 12-36 || 3 || 6"
+       ]
+      },
+      {
+       "page": "Triple Axel",
+       "revision": "17809",
+       "quoted": [
+        "After acquiring 2 blueprints",
+        "2 Wood",
+        "2 Rope",
+        "3 Copper Ore",
+        "50 Gold"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5223,
+   "name": "Salvage Drone and Crab Trap",
+   "kind": "item",
+   "main_page": "Equipment",
+   "main_revision": "19118",
+   "lines": [
+    {
+     "line": "Summary: Two tools for bigger hauls. The Salvage Drone can haul large fish out of the Blue Hole. The Crab Trap is for catching crabs and lobsters.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "is the only way to capture specific lobsters and crabs"
+       ]
+      },
+      {
+       "page": "Fish",
+       "revision": "19141",
+       "quoted": [
+        "Larger fish will typically need for the player to either have it cut into smaller pieces or to have it picked up by the Salvage Drone."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The drone unlocks the afternoon you get the Tuna Party invitation. It has 1 use and refills between dives. More uses cost 6,300 and then 12,800 gold.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "The Salvage Drone is unlocked on the afternoon of the day the Tuna Party invitation is received. Your drone uses available will restock between dives.",
+        "1 || 1 || Free",
+        "2 || 2 || 6300",
+        "3 || 3 || 12,800"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The trap is the only way to catch certain lobsters and crabs. You first use it in the A Nutritious Food for Sea People? side mission. After that, gather bait while diving.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "is the only way to capture specific lobsters and crabs",
+        "A Nutritious Food for Sea People?",
+        "you'll need to collect bait while diving to use in the traps going forward"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Better bait raises the chance of rare catches. Collect your catch before the dive ends. A green check mark on the trap shows it caught something.",
+     "drawn_from": [
+      {
+       "page": "Equipment",
+       "revision": "19118",
+       "quoted": [
+        "higher-grade (higher rank) bait increasing the chances of catching a rare species",
+        "You'll also need to make sure to collect your catches before you end that dive session",
+        "will show a green check mark"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5224,
+   "name": "Charms and how to unlock them",
+   "kind": "item",
+   "main_page": "Charms",
+   "main_revision": "19172",
+   "lines": [
+    {
+     "line": "Summary: Charms give bonuses. In the main game you can wear two at a time. They come from missions and from leveling up in the Ecowatcher app.",
+     "drawn_from": [
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Charms are items that grants various effects during the game.",
+        "Two charms can be equipped at a time.",
+        "obtained by completing specific mission and leveling up in the Ecowatcher app",
+        "A third charm slot can be unlocked by completing the Stranded Spirits quest"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: From missions: Dolphin Necklace (dash 30% faster, Defeat Pirates), Octopus Bracelet (a short dash, Investigate the Strange Coral), and Shark Teeth Necklace (15% more harpoon damage, Revenge Time!).",
+     "drawn_from": [
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Increases dash speed by 30%.",
+        "Complete Defeat Pirates",
+        "to dash a short distance",
+        "Complete Investigate the Strange Coral",
+        "Increases the base damage of a Harpoon Gun by 15%.",
+        "Complete Revenge Time!"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: From Ecowatcher: level 2 resists poison, level 3 cuts damage taken by 10%, level 4 gets more minerals when mining, and level 5 adds 30 kg to your weight limit.",
+     "drawn_from": [
+      {
+       "page": "Charms",
+       "revision": "19172",
+       "quoted": [
+        "Increases poison resistance.",
+        "Reach Level 2 in Ecowatcher",
+        "Reduces damage taken by 10%.",
+        "Reach Level 3 in Ecowatcher",
+        "Increases the amount of mineral acquired by mining.",
+        "Reach Level 4 in Ecowatcher",
+        "Increases weight limit by 30 kg.",
+        "Reach Level 5 in Ecowatcher"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Ecowatcher app opens after you do the first two side missions from Ellie.",
+     "drawn_from": [
+      {
+       "page": "Ecowatcher",
+       "revision": "18063",
+       "quoted": [
+        "After doing the first 2 sub missions that Ellie gives, she'll then admit it was for missions in this app",
+        "You'll then gain access to this app"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

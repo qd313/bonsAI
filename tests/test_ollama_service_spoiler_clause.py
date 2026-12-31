@@ -59,11 +59,11 @@ class OllamaServiceSpoilerClauseTests(OllamaServiceHelpers, unittest.TestCase):
         self.assertNotIn("Put spoilery walkthrough detail inside", prompt)
 
     def test_build_system_prompt_named_entity_drops_kb_spoiler_clause(self):
-        prompt = self._strategy_prompt_with_kb("413150", asked_entity="King Dodongo")
+        prompt = self._strategy_prompt_with_kb("105600", asked_entity="King Dodongo")
         self.assertNotIn("Put spoilery walkthrough detail inside", prompt)
 
     def test_build_system_prompt_narrative_game_keeps_kb_spoiler_clause(self):
-        prompt = self._strategy_prompt_with_kb("413150")
+        prompt = self._strategy_prompt_with_kb("105600")
         self.assertIn("Put spoilery walkthrough detail inside", prompt)
 
     # Gap 3 (plan 54): a game recognised only from the question (nothing running, no app_id/

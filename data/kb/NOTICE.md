@@ -43,6 +43,15 @@ The wikis the notes come from, and their licences:
 | Pikipedia | www.pikminwiki.com | CC-BY-SA-4.0 |
 | SmashWiki | www.ssbwiki.com | CC-BY-SA-4.0 |
 | The Sims Wiki | sims.fandom.com | CC-BY-SA-3.0 |
+| Cult of the Lamb Wiki | cult-of-the-lamb.fandom.com | CC-BY-SA-3.0 |
+| Dave the Diver Wiki | dave-the-diver.fandom.com | CC-BY-SA-3.0 |
+| Eldenpedia (Elden Ring) | eldenring.wiki.gg | CC-BY-SA-4.0 |
+| Hollow Knight Wiki on Fandom (Silksong) | hollowknight.fandom.com | CC-BY-SA-3.0 |
+| Monster Hunter Wiki | monsterhunter.fandom.com | CC-BY-SA-3.0 |
+| Slay the Spire Wiki | slaythespire.wiki.gg | CC-BY-SA-4.0 |
+| Stardew Valley Wiki on Fandom | stardewvalley.fandom.com | CC-BY-SA-3.0 |
+| Vampire Survivors Wiki | vampire-survivors.fandom.com | CC-BY-SA-3.0 |
+| Witcher Wiki | witcher.fandom.com | CC-BY-SA-3.0 |
 | Wikipedia | en.wikipedia.org | CC-BY-SA-4.0 |
 
 What each licence name means, with a link to its plain-language summary:

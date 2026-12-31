@@ -1,0 +1,1724 @@
+{
+ "wiki": "https://cult-of-the-lamb.fandom.com/api.php",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 47,
+ "game": "Cult of the Lamb",
+ "number_range": [
+  5400,
+  5499
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py, rendered page text through the wiki api",
+ "sections": [
+  {
+   "section_id": 5400,
+   "name": "Starting out in Cult of the Lamb",
+   "kind": "starting_out",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking_Fire",
+   "main_revision": "16333",
+   "lines": [
+    {
+     "line": "Summary: Early on you run a cult camp and go on crusades for materials and new followers. Put up a shrine so followers can pray, then spend what they earn on new buildings.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Crusade",
+       "revision": "28373",
+       "quoted": [
+        "Crusades are the action component of Cult of the Lamb, where you hack and slash your way through dungeons to obtain resources"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Shrine",
+       "revision": "28815",
+       "quoted": [
+        "Shrines are where followers will pray and generate Devotion, which can be used to unlock structures via Divine Inspiration"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "Saving them from being sacrificed by Heretics during Crusades"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Time and hunger stay frozen until you first build the cooking fire, so gather berries, lumber and stone around the village before you place it. Build the temple and preach there once a day. Give every follower a sleeping bag, cook meals and clean up poop. Keep at least one follower alive. With none left you are warned, and the Lamb dies within 2 days.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking_Fire",
+       "revision": "16333",
+       "quoted": [
+        "Prior to building the cooking pot for the first time, hunger and time are frozen for the player. Players can use this opportunity to harvest as much berries, lumber, and stone present in the village"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "After the Temple has been built, the Lamb can give Sermon once per day"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sleeping_Bag",
+       "revision": "16577",
+       "quoted": [
+        "without enough beds, your Cult will lose 20 Faith"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "Without them, the Lamb cannot survive and will die within 2 days after receiving a warning.",
+        "Cook them meals to keep them fed and happy",
+        "Cleaning the poops yourself"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5401,
+   "name": "Raising faith and handling dissenters",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+   "main_revision": "24612",
+   "lines": [
+    {
+     "line": "Summary: Faith is how happy your cult is. When it drops too low, followers can turn dissenter. A dissenter does no work and turns others. Leave one alone too long and it walks out with some of your coins.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "When your Cult's Faith becomes too low, Followers may dissent",
+        "Dissenters won't do any work",
+        "will leave the cult if unchecked for too long, while also stealing 15-40% of your total Coins"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: To raise faith, preach a sermon (+10), declare a doctrine (+10), bless a follower (+5), complete a follower's quest (+20), finish a crusade (+10) and add decorations (+4). Not enough beds costs 20. Starving or sick followers cost 10. A death costs 20. Do not preach or hold rituals at night (-15). Do not accept a quest and then fail it (-45). Declining costs less (-25).",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "Perform a Sermon: +10",
+        "Declared new Doctrine: +10",
+        "Bless a Follower: +5",
+        "Complete Follower's quest: +20",
+        "Completed a crusade: +10",
+        "New decoration: +4",
+        "Not enough beds for Followers: -20",
+        "There are starving Followers: -10",
+        "There are sick Followers: -10",
+        "A Follower died: -20",
+        "Perform a Sermon or Ritual at night: -15",
+        "Accept then fail to complete a Follower's quest: -45",
+        "Decline Follower's quest: -25"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For a dissenter, use Re-educate once a day. It works much better with the dissenter in prison. A Magnificent Mixed Meal stops the dissent at once.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "There is a \"Re-educate\" action on the dissenter that you can do once per day",
+        "Putting the dissenter in Prison increases the effectiveness to 25"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Dissenter",
+       "revision": "24696",
+       "quoted": [
+        "Feeding them a Magnificent Mixed Meal is guaranteed to make them stop dissenting instantly"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5402,
+   "name": "Sick followers and cleaning",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+   "main_revision": "29194",
+   "lines": [
+    {
+     "line": "Summary: A dirty camp makes followers sick. Sick followers cannot work, vomit and poop more, and can die if you neither treat them nor send them to bed.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "If the Cult is too dirty, Followers will get sick. Sick Followers cannot work, make the Cult dirtier (by regularly vomiting and pooping), and will eventually die if not treated/sent to bed rest."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Clean up poop and vomit. Poop you clean yourself gives fertilizer. Bury or butcher corpses, and clear burned or rotten meals. Outhouses hold poop but still need emptying. A janitor station lets a follower clean up poop and vomit. To cure a sick follower, order bed rest, which is slow, or use the Healing Bay, which works at once and costs 15 Camellia (10 once upgraded). When a Brainwashing Ritual wears off, about half your followers fall ill, so stock Camellia first.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "You will get 1 Fertilizer each poop",
+        "Corpses: Unprocessed corpses will lower the Hygiene",
+        "Burnt and rotten food",
+        "although the Outhouses still needs cleaning every so often",
+        "Build Janitor Stations so Followers can clean up their own poop"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Healing_Bay",
+       "revision": "20784",
+       "quoted": [
+        "while curing them in the Healing Bay is instant",
+        "roughly half of your followers will fall ill after the effects wear off",
+        "this will put them out of commission for some time",
+        "15 Camellias || 10 Camellias"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Janitor_Station",
+       "revision": "27639",
+       "quoted": [
+        "clean up their own poop and vomit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5403,
+   "name": "Hunger and cooking",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+   "main_revision": "25396",
+   "lines": [
+    {
+     "line": "Summary: Followers need meals or they starve, which costs faith and in the end kills them. Cook at a cooking fire or kitchen by pressing while the crosshair is in the green area.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "Followers require being fed every so often, otherwise they will starve, lower the Cult's Faith and will eventually die."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking_Fire",
+       "revision": "16333",
+       "quoted": [
+        "the player must click when the crosshair is within the green area or a burnt meal will be cooked instead"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: More stars fill more hunger, and each meal fills less as the cult grows. A failed meal burns, and a meal left out over 3 days rots. Both dirty the camp. A kitchen lets a follower cook the meals you queue, so queue plenty before a long crusade. Basic Berry Bowl (6 berries) is an easy early meal, but the eater may poop at once. Avoid Grassy Gruel if you can, since it costs faith and can cause illness.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+       "revision": "25396",
+       "quoted": [
+        "The more stars it has, the more Hunger it can fill",
+        "The amount of Hunger a meal can sate lowers with more members in the cult",
+        "If a meal is left outside for more than 3 days",
+        "queuing up 30 meals in the Kitchen before going on a long crusade",
+        "15% chance of the follower pooping instantly",
+        "6 Berry",
+        "25% chance of causing illness - -5 Faith"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "A Kitchen allows a follower to cook meals for the cult as well, though the meals must be queued up by the player beforehand."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5404,
+   "name": "Old followers and aging",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+   "main_revision": "29194",
+   "lines": [
+    {
+     "line": "Summary: Followers grow old at 40 to 55 days old. An old follower stops working, dies 3.5 days later and leaves a corpse.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "they will reach old age at 40-55 days old, becoming an elder",
+        "An elder does not work, and will die after 3.5 days of reaching old age. They will leave a corpse behind when dying."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: An Egg Meal makes an old follower young again. A Skull Necklace slows aging and a Golden Skull Necklace stops it. You can sacrifice the elder at the temple for strength, though without the Belief in Sacrifice trait that costs some faith. With the Murder Follower doctrine you can also kill them. Do it only at night when all the others sleep, or faith drops hard. The Respect Your Elders doctrine gives faith for keeping elders.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Followers",
+       "revision": "29194",
+       "quoted": [
+        "Aging can be delayed with Skull Necklace, or be completely prevented with Golden Skull Necklace. It can also be reversed with Egg Meal"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Temple",
+       "revision": "27043",
+       "quoted": [
+        "The Temple is where players can perform Sermons",
+        "It's also where the player performs Rituals"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Loyalty",
+       "revision": "28452",
+       "quoted": [
+        "Sacrifice of the Flesh: The sacrificed Follower will fill up"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "Perform the Sacrifice of the Flesh ritual (without \"Belief in Sacrifice\" trait): -10",
+        "Murdering a Follower at daytime, near other Followers: -40"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Doctrines",
+       "revision": "27466",
+       "quoted": [
+        "Any follower who is awake counts as a witness.",
+        "Unlocks the Murder Follower action",
+        "Followers receive +5 Faith for every Elder Follower in the cult",
+        "all daytime murders are witnessed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5405,
+   "name": "Which doctrines to pick",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Doctrines",
+   "main_revision": "27466",
+   "lines": [
+    {
+     "line": "Summary: A doctrine is a permanent rule for your cult. It costs a Commandment Stone, made from 3 fragments, and has a cooldown. Each time you pick one of two, and you cannot get the other one until after the main story.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Doctrines",
+       "revision": "27466",
+       "quoted": [
+        "Doctrines are permanent upgrades",
+        "each time you proclaim a new doctrine, you pick between one of the two exclusives",
+        "Doctrines have a cooldown timer",
+        "At post-game, missed out Doctrines can be reobtained"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Commandment_Stone",
+       "revision": "26526",
+       "quoted": [
+        "3 pieces make a full Commandment Stone"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Good picks are Ritual Fast over Feasting, Ritual of Resurrection over Funeral, Ascend Follower over Murder Follower, Loyalty Enforcer over Tax Enforcer and Devotee over Sacral Architecture. Faithful or Industrious are about equal. Belief in Sacrifice or Belief in Afterlife depends on your style. Fragments come mostly from followers leveling up. Do not use the Ritual of Resurrection until you have a prison, or a Healing Bay plus Camellia, Menticide Mushrooms and Crystal Shards. It can leave you with a cursed follower.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Doctrines",
+       "revision": "27466",
+       "quoted": [
+        "Ritual Fast is overall more useful than Feasting Ritual",
+        "Ritual of Resurrection is almost critically important compared to Funeral",
+        "Ascend Follower is the more useful pick",
+        "Loyalty Enforcer is far more useful than Tax Enforcer",
+        "Devotee is generally better than Sacral Architecture",
+        "both could be considered evenly matched",
+        "Pick one that suits your playstyle",
+        "Don't use it before having a prison or a healing bay and crystal shards though, as getting a cursed follower can end poorly."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Commandment_Stone",
+       "revision": "26526",
+       "quoted": [
+        "which are mostly given as rewards when a Follower levels up"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Healing_Bay",
+       "revision": "20784",
+       "quoted": [
+        "40 Camellias, 20 Menticide Mushrooms, and 20 Crystal Shards"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5406,
+   "name": "Sermons, rituals and devotion",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Temple",
+   "main_revision": "27043",
+   "lines": [
+    {
+     "line": "Summary: At the temple you can preach one sermon a day and hold rituals. Followers give sermon points equal to their level, which buy upgrades such as new weapons, curses and extra hearts.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "the Lamb can give Sermon once per day",
+        "Each Follower gives an amount of Sermon points equals to their level.",
+        "unlock new weapons and enhance certain stats"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Rituals",
+       "revision": "28429",
+       "quoted": [
+        "Perform Rituals in the Temple."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Rituals are paid with bones taken from slain enemies, and most need the matching doctrine first. Followers praying at the shrine make devotion. Collect it to earn points that unlock buildings. The starting shrine holds only 50 devotion and seats 4 followers, so empty it often.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Rituals",
+       "revision": "28429",
+       "quoted": [
+        "Rituals are performed using the Bones of your fallen enemies",
+        "virtually all of the rituals require proclaiming the corresponding Doctrines"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Shrine",
+       "revision": "28815",
+       "quoted": [
+        "This is the starting shrine and allows for up to four Followers to pray and stores up to 50 points of Devotion"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Divine_Inspiration",
+       "revision": "29392",
+       "quoted": [
+        "Collect Devotion to get Divine Inspiration points. The Divine Inspiration points can be spent at the Shrine to unlock and upgrade Buildings"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5407,
+   "name": "Loyalty and marriage",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Loyalty",
+   "main_revision": "28452",
+   "lines": [
+    {
+     "line": "Summary: Each follower has a loyalty bar. Filling it raises their level and gives devotion and a Commandment Stone fragment. Higher levels make more devotion and sermon points. Followers never lose loyalty or levels.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Loyalty",
+       "revision": "28452",
+       "quoted": [
+        "Once the bar is filled up, it will reset, raise the follower's level by 1, and reward you with 20 Devotion points and a Commandment Stone Fragment",
+        "The higher the Follower's level, the more Devotion and Sermon points they can generate",
+        "Followers can't lose Loyalty or Levels"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Bless or Inspire each follower daily, give gifts and necklaces, complete their quests and feed them Magnificent Mixed Meals. The Confession Booth gives a big boost. To marry a follower, hold the Wedding ritual. It is a Law and Order doctrine that you pick instead of the Fight Pit. It costs bones and gives 30 faith, but each spouse you already have can take 5 away through jealousy. A married follower can be smooched daily for more loyalty.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Loyalty",
+       "revision": "28452",
+       "quoted": [
+        "\"Bless\" action: +20",
+        "\"Inspire\" action: +25",
+        "Complete Follower's quests: +50",
+        "Confession Booth: +75",
+        "\"Smooch\" action: +10 (requires them to be married)",
+        "Magnificent Mixed Meal"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Rituals",
+       "revision": "28429",
+       "quoted": [
+        "Mutually exclusive with Fight Pit Ritual.",
+        "Doctrines - Law & Order 2"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "Perform the Wedding ritual: +30",
+        "A Wedding ritual is performed: -5 for each living spouse you have, due to jealousy."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Wedding",
+       "revision": "27231",
+       "quoted": [
+        "If you choose the Fight Pit Ritual first",
+        "75 Bone",
+        "existing married followers will get jealous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5408,
+   "name": "Crusades, dying and keeping your loot",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Crusade",
+   "main_revision": "28373",
+   "lines": [
+    {
+     "line": "Summary: On a crusade you fight through random rooms for resources and followers. You get a weapon and a curse in the first room. Dying sends you home and costs part of the loot and some faith.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Crusade",
+       "revision": "28373",
+       "quoted": [
+        "Each crusade has a randomly generated map",
+        "it will spawn a Weapon and a Curse",
+        "If all the health is lost, the crusade will result in being martyed back"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Difficulties",
+       "revision": "24409",
+       "quoted": [
+        "Death penalty (lose a percentage of collected items)"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Faith",
+       "revision": "24612",
+       "quoted": [
+        "Died during a crusade: -10"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Pray at a Red Crown Shrine to keep your items if you die later in that run. Clauneck's room gives a free tarot card and Kudaai's a free weapon or curse. Each Bishop you beat gives a Heart of a Heretic for a permanent ability. Take Resurrection first (once per run, sacrifice a follower to get up again after dying). Omnipresence is the other good pick (leave a run early and lose less loot than by dying).",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Crusade",
+       "revision": "28373",
+       "quoted": [
+        "Praying to it will allow you to not lose any of items upon dying in the current run.",
+        "The shop of Clauneck, where you can choose 1 of 2 Tarot Cards for free.",
+        "The shop of Kudaai, where you can choose 1 out of 3 items for free."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Heart_of_a_Heretic",
+       "revision": "27041",
+       "quoted": [
+        "four hearts to collect and four upgrades by slaying each of the four Bishops",
+        "Resurrection is the best option, as it allows you to continue a crusade after dying",
+        "The other recommended ability to choose is Omnipresence"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Difficulties",
+       "revision": "24409",
+       "quoted": [
+        "Escaped penalty (Using Omnipresence; lose a percentage of collected items)",
+        "Death penalty (lose a percentage of collected items)"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Temple",
+       "revision": "27043",
+       "quoted": [
+        "the first time on a crusade run"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5409,
+   "name": "Getting more gold and coins",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Coin",
+   "main_revision": "28930",
+   "lines": [
+    {
+     "line": "Summary: Coins come from chests, offering statues, missionaries, follower taxes or tithes and Knucklebones bets. Gold bars are made at the refinery from 10 coins each.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Coin",
+       "revision": "28930",
+       "quoted": [
+        "During Crusades:",
+        "Offering Statues",
+        "Missionary work allows for obtaining amounts of Coins",
+        "lets you wager coins to play Knucklebones",
+        "Followers (Taxes/Tithes)",
+        "10 Coins are needed to craft 1 Gold Bars"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The refinery also turns 7 gold nuggets into 5 coins. At cult level 3, followers leave coins at the temple after a sermon. Each follower sent on a mission for coins brings back 28 to 52. Crops with golden fertilizer give gold bars, and so can fishing. A dissenter who walks out steals a share of your coins, so spend them or turn them into bars first.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Coin",
+       "revision": "28930",
+       "quoted": [
+        "7 Gold Nuggets can be turned into 5 Coins",
+        "At cult level 3, Followers will deposit Coins in the Temple's dish after a Sermon",
+        "range from 28 to 52 for each Follower that is sent"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Gold_Bars",
+       "revision": "25401",
+       "quoted": [
+        "Harvesting a crop which has Golden Fertiliser applied",
+        "Fishing"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Dissenter",
+       "revision": "24696",
+       "quoted": [
+        "keeping coins low makes it so dissenters won't steal as much when they leave. Buy things with your coins, or convert the coins into gold bars with a refinery."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5410,
+   "name": "Knucklebones rules and tips",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Knucklebones",
+   "main_revision": "28279",
+   "lines": [
+    {
+     "line": "Summary: Knucklebones is a dice game. It opens once you visit Ratau's home, the Lonely Shack, or build a table for it in camp. Take turns placing a die in a column of your 3x3 board. Matching dice in one column multiply each other. Your die also destroys the same number in the facing column. The higher total wins once a board is full.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Knucklebones",
+       "revision": "28279",
+       "quoted": [
+        "unlocked after visiting Ratau at the Lonely Shack or by building Knucklebones Table",
+        "a column on their board",
+        "the score awarded for each of those dice is multiplied by the number of dice of the same value",
+        "all dice of the same value in the corresponding column of the opponent's board gets destroyed",
+        "The player with the higher score wins."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Build matching sets instead of chasing high numbers. Destroy the rival's doubles and triples, not single dice. Combos are safe in a column the rival has already filled. Playing against your own followers takes no bet, and winning raises their loyalty. Beating shack players unlocks tarot cards.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Knucklebones",
+       "revision": "28279",
+       "quoted": [
+        "Combos are generally much more worth pursuing than die value",
+        "it is generally not worth destroying single dice (even if high valued), but worth destroying doubles",
+        "If an opponent's column is already filled up, it's better to make combos in that column",
+        "Bets can't be placed when playing with followers.",
+        "If you win, you get an increase in loyalty from them"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Lonely_Shack",
+       "revision": "28889",
+       "quoted": [
+        "to gain Coins and unlock new Tarot Cards"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5411,
+   "name": "Fishing and the Fisherman",
+   "kind": "mechanic",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Fishing",
+   "main_revision": "25360",
+   "lines": [
+    {
+     "line": "Summary: Fishing opens when you find the Fisherman while exploring Darkwood. He can later be found at Pilgrim's Passage. Fish go into meals.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fishing",
+       "revision": "25360",
+       "quoted": [
+        "Unlock fishing by exploring Darkwood and finding the fisherman. The fisherman can later be found in Pilgrim's passage",
+        "Fish is a resource in Cult of the Lamb used for food"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Bring him a squid, an octopus, a crab and a lobster. Each one earns a Holy Talisman piece, used to unlock fleeces, and after all four he sells every kind of fish. Catching your first fish also gets you the Neptune's Curse tarot card from him. For rare fish, hold the Ritual of the Ocean's Bounty if you have it. For two days you also catch double.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fishing",
+       "revision": "25360",
+       "quoted": [
+        "catching 4 fish: a squid, an octopus, a crab, and a lobster",
+        "Once all 4 types are caught and exchanged, he becomes a shopkeeper",
+        "help you catch rarer fish faster",
+        "double fish for two days"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Holy_Talisman",
+       "revision": "16666",
+       "quoted": [
+        "unlock new Fleeces"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Tarot_Cards",
+       "revision": "28901",
+       "quoted": [
+        "Get from the Fisherman in Pilgrim's Passage after catching 1 fish."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5412,
+   "name": "Meals that fix follower problems",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+   "main_revision": "25396",
+   "lines": [
+    {
+     "line": "Summary: Some meals do more than fill hunger. Magnificent Mixed Meal, Delicious Fish Feast, Splendid Vegetable Feast and Egg Meal can each solve a camp problem.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+       "revision": "25396",
+       "quoted": [
+        "many beneficial effects",
+        "Magnificent Mixed Meal",
+        "Delicious Fish Feast",
+        "Splendid Vegetable Feast",
+        "Egg Meal"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Magnificent Mixed Meal (4 beetroot, 2 tuna, 2 meat) always ends dissent and raises loyalty. Delicious Fish Feast (squid, octopus, blowfish, swordfish) may cure the sick and gives faith. Splendid Vegetable Feast (6 beetroot, 2 pumpkin, 2 cauliflower) gives faith and may raise loyalty. Egg Meal (1 egg yolk) makes an elder young. Cook them at a cooking fire or kitchen.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+       "revision": "25396",
+       "quoted": [
+        "100% chance of stopping a Follower from dissenting.",
+        "4 Beetroot - 2 Tuna - 2 Meat",
+        "30% chance of a sick follower recovering from illness",
+        "1 Squid - 1 Octopus - 1 Blowfish - 1 Swordfish",
+        "6 Beetroot - 2 Pumpkin - 2 Cauliflower",
+        "50% chance of increasing Follower loyalty.",
+        "100% chance of an elderly Follower becoming young again.",
+        "1 Egg Yolk",
+        "Cooking takes place at a kitchen or Cooking Fire"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Minced Follower Meat can also end dissent, but it often makes the eater sick. Deadly Dish usually kills whoever eats it, so give it only to a follower you want gone.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Dissenter",
+       "revision": "24696",
+       "quoted": [
+        "it only has a 40% chance and has a 75% chance to make them sick",
+        "Deadly Dish which has a 75% chance of instantly killing them"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5413,
+   "name": "Farm plots and farm buildings",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Farming",
+   "main_revision": "24839",
+   "lines": [
+    {
+     "line": "Summary: A farm plot grows crops from seeds, for food and for the Camellia the Healing Bay needs. It is the best long-term answer to food shortages.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Farming",
+       "revision": "24839",
+       "quoted": [
+        "Crops can be grown in Farm Plot",
+        "The Farm Plot is the best tool for long term food issues"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Healing_Bay",
+       "revision": "20784",
+       "quoted": [
+        "15 Camellias"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: A farm plot costs 5 grass and 2 coins and is unlocked after the temple. A Farmer Station gets followers watering nearby plots, and the upgrade adds harvesting. Without a scarecrow or followers nearby, birds may eat the crop. Fertilizer, added once per plant, gives a bigger harvest. Seed and fertilizer silos let followers replant and feed plots, if you keep them stocked.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Farming",
+       "revision": "24839",
+       "quoted": [
+        "5 Grass - 2 Coins",
+        "Farmer Station II, which causes followers to not just automatically water crops, but also harvest them",
+        "Fertilizer can also be added once per plant, resulting in a bigger harvest",
+        "provided these buildings are kept supplied"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Divine_Inspiration",
+       "revision": "29392",
+       "quoted": [
+        "|| Farm Plot || || Farm Plot || Temple"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Farm_Plot",
+       "revision": "24838",
+       "quoted": [
+        "Plots left without a scarecrow or nearby followers may be eaten by birds"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Put the Farmer Station in the middle with two rings of plots around it.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Farming",
+       "revision": "24839",
+       "quoted": [
+        "The ideal arrangement is with the Station at the center and two layers of farm plots around it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5414,
+   "name": "Weapon types compared",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+   "main_revision": "28481",
+   "lines": [
+    {
+     "line": "Summary: The crusade weapon types are swords, daggers, axes, gauntlets, hammers and blunderbusses. You get one in the first room and may find others during the run. The Woolhaven DLC adds flails.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+       "revision": "28481",
+       "quoted": [
+        "divided into six main categories: Swords, Daggers, Axes, Gauntlets, Hammers, and Blunderbusses",
+        "One weapon and curse is available at the start of a crusade",
+        "weapons will occasionally appear throughout rooms",
+        "There are also Flails in Woolhaven."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Swords are balanced and suit any build. Daggers are very fast but weak with short reach, and fall off later in the game. Axes are a bit slower than swords, but hit harder and reach farther. Gauntlets are weak for two hits and strong on the third. Hammers are slowest and strongest, good on tough or still enemies and poor on jumping or flying ones. The blunderbuss has limited ammo, pierces enemies and hits harder up close.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Swords",
+       "revision": "26278",
+       "quoted": [
+        "balanced damage, range and attack speed. This makes them effectively useful for any build."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Daggers",
+       "revision": "24298",
+       "quoted": [
+        "low damage and range but incredibly high attack speed",
+        "the dagger's damage will fall off towards the latter part of the game"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Axes",
+       "revision": "25028",
+       "quoted": [
+        "Axes are slightly slower than swords, but they deal more damage and have longer range"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Gauntlets",
+       "revision": "24302",
+       "quoted": [
+        "They deal low damage in the first two hits, but get stronger after the third hit"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Hammers",
+       "revision": "24299",
+       "quoted": [
+        "Hammers are the strongest, yet slowest weapons",
+        "very effective against tanky or stationary enemies",
+        "it isn't very effective against jumping/flying enemies"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+       "revision": "28481",
+       "quoted": [
+        "It has a four-bullet capacity",
+        "The bullet attack pierces through everything",
+        "dealing more damage to nearby targets"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With gauntlets, roll right after the third hit and strike before the roll stops to get the strong hit again.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Gauntlets",
+       "revision": "24302",
+       "quoted": [
+        "A viable strategy is to roll after the Lamb deals the third hit and quickly attack before stopping"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5415,
+   "name": "Unlocking better weapons and heavy attacks",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+   "main_revision": "29018",
+   "lines": [
+    {
+     "line": "Summary: Sermon upgrades at the temple unlock the heavy attack and special versions of your weapons. The special versions then turn up on your crusades.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+       "revision": "28481",
+       "quoted": [
+        "Weapons can be unlocked via Sermons",
+        "Heavy Attack (Which is unlocked through Weapon Mastery)"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "unlock new weapons"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Bane weapons can poison. Vampiric ones can heal you on a kill. Necromantic ones can raise ghosts that fight for you. Zealous ones turn Fervour into building progress. Merciless ones can land critical hits. Godly ones are rare and much stronger. Each is unlocked in that order, deeper in the sermon tree.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "chance of poisoning enemies",
+        "chance to heal the wielder",
+        "summon dangerous ghosts",
+        "Divine Inspiration bar",
+        "Critical Hit",
+        "significantly more damage",
+        "but are rare",
+        "Might of the Devout I + Bane Weapons unlocked",
+        "Hearts of the Faithful II + Vampiric Weapons unlocked",
+        "Might of the Devout II + Necromantic Weapon unlocked",
+        "Might of the Devout III + Zealous Weapons unlocked",
+        "Might of the Devout IV + Merciless Weapons unlocked"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Weapon Mastery unlocks the heavy attack, which uses a little Fervour. The Might of the Devout upgrades raise the level your weapons start at.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "starting level of weapons"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fervour",
+       "revision": "28816",
+       "quoted": [
+        "A small amount of fervour is what allows you to launch Heavy Attacks."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+       "revision": "28481",
+       "quoted": [
+        "unlocked through Weapon Mastery"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5416,
+   "name": "Curses and how to unlock more",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Curses",
+   "main_revision": "28190",
+   "lines": [
+    {
+     "line": "Summary: Curses are spells that use Fervour, which you collect by killing enemies. You carry one at a time.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Curses",
+       "revision": "28190",
+       "quoted": [
+        "Curses are spells that the Lamb can cast if they have enough Fervour. Only one can be equipped at a time."
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fervour",
+       "revision": "28816",
+       "quoted": [
+        "Fervour is a resource generated by defeating enemies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Flaming Shot, Divine Blast, Death's Sweep, Ichor Thrown and Touch of Turua are available from the start. Sermon upgrades add more in sets of three. Curse of the Horde adds Hounds of Fate, Maelstrom and Point of Corruption. Curse of the Occultist adds Cleansing Fire, Divine Guardian and Path of the Righteous. Curse of the Tundra adds freezing curses, followed by the Necromancer and Beguiler sets.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Curses",
+       "revision": "28190",
+       "quoted": [
+        "Flaming Shot || Fireballs",
+        "Divine Blast || Blasts",
+        "Death's Sweep || Slashes",
+        "Ichor Thrown || Splatters",
+        "Touch of Turua || Tentacles",
+        "Default"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "Hounds of Fate, Maelstrom, Point of Corruption",
+        "Cleansing Fire, Divine Guardian, Path of the Righteous",
+        "Divine Blizzard, Death's Squall, Touch of Ithaqua",
+        "Curse of the Necromancer unlocked"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Divine Guardian is the curse for defense. For 2 seconds you cannot be hurt, and shots are turned aside. Fervour sermon upgrades let you hold one more cast.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Curses",
+       "revision": "28190",
+       "quoted": [
+        "2 seconds of invincibility",
+        "Deflects projectiles"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Sermons",
+       "revision": "29018",
+       "quoted": [
+        "cast an additional Curse"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5417,
+   "name": "Fleeces and Holy Talisman",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Fleeces",
+   "main_revision": "29011",
+   "lines": [
+    {
+     "line": "Summary: A fleece changes how the Lamb fights on crusades. A fleece with a special power usually has a drawback too. You unlock most at the temple with Holy Talismans, each made of 4 pieces.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fleeces",
+       "revision": "29011",
+       "quoted": [
+        "give the Lamb special powers but with a negative effect"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Holy_Talisman",
+       "revision": "16666",
+       "quoted": [
+        "Holy Talisman is a resource in Cult of the Lamb that is used to unlock Fleeces",
+        "Four pieces make a full talisman"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Golden Fleece suits careful players. Each kill adds 5% damage, but you take double damage and one hit loses the bonus. Glass Cannon is for curse users, with twice the curse damage for half the Fervour, but half the health and melee damage. With the Fleece of the Fates a run opens with 4 random tarot cards, and you can pick up no others. Fragile Fortitude swaps every 2 red hearts for 3 blue ones.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Fleeces",
+       "revision": "29011",
+       "quoted": [
+        "+5% damage per kill",
+        "stack is lost on taking damage",
+        "incoming damage is doubled",
+        "+100% damage",
+        "-50% fervor",
+        "-50% Melee damage and -50% health",
+        "4 random Tarot Cards",
+        "pickups disabled",
+        "at a 2:3 ratio"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Talisman pieces come from most quests, such as the Fisherman's and Sozo's.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Holy_Talisman",
+       "revision": "16666",
+       "quoted": [
+        "talisman pieces, which are given as rewards for most quests",
+        "Completing The Fisherman's requests",
+        "Completing Sozo's requests"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5418,
+   "name": "Tarot cards worth knowing",
+   "kind": "item",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Tarot_Cards",
+   "main_revision": "28901",
+   "lines": [
+    {
+     "line": "Summary: Tarot cards are boosts you pick up on a crusade. Different cards stack, and you cannot hold two of the same. You find them in chests or get them from Clauneck.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Tarot_Cards",
+       "revision": "28901",
+       "quoted": [
+        "Tarot Cards provide buffs and boons",
+        "Each Tarot Card's effect stacks with one another, however, you cannot have two of the same card at once",
+        "Cards are found in chests, can be received from Clauneck"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Hearts",
+       "revision": "27355",
+       "quoted": [
+        "Tarot Cards while on a Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To stay alive, Shield of Faith gives a chance to take no damage and Fortune's Blessing makes healing count twice. For offense, Divine Strength speeds your attacks and The Arachnid adds poison. For curses, Divine Curse lowers the Fervour cost and Fervour's Harvest gets you more from enemies. Telescope shows the map, which helps with finding hidden rooms.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Tarot_Cards",
+       "revision": "28901",
+       "quoted": [
+        "negating damage",
+        "Attack rate increased",
+        "double the health",
+        "poison damage",
+        "Reveal the map",
+        "less Fervour",
+        "more Fervour"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Crusade",
+       "revision": "28373",
+       "quoted": [
+        "makes it significantly easier to find a hidden room"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some cards must be unlocked first. Beating Ratau at Knucklebones unlocks The Hearts II, and beating Flinky unlocks Mithridatism, which stops poison from hurting you.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Tarot_Cards",
+       "revision": "28901",
+       "quoted": [
+        "Beat Ratau at a game of Knucklebones.",
+        "Beat Flinky in Knucklebones",
+        "to poison"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5419,
+   "name": "Leshy",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Leshy",
+   "main_revision": "29294",
+   "lines": [
+    {
+     "line": "Summary: Leshy is the Bishop of Darkwood and the first big boss. He is a giant tree-like worm and usually easier than the later Bishops. The fight has 3 phases.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Leshy",
+       "revision": "29294",
+       "quoted": [
+        "the ruler of Darkwood biome, and the first major boss",
+        "tree-like worm",
+        "usually easier and more forgiving than his siblings",
+        "The fight itself takes place over 3 phases"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: At first he roars up jumping worms, then keeps a fixed loop: burrow, spit green orbs, burrow, orbs, burrow, star-shaped spikes. Below about 60% health he picks at random between a leap, a ring of spikes and green orbs. Below about 30% he moves to the middle and mixes burrows, spike rings, orbs and a triple head slam.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Leshy",
+       "revision": "29294",
+       "quoted": [
+        "summoning Jumper Worms",
+        "Burrow in random direction, shoot Green Orbs, Burrow in random direction, shoot Green Orbs, Burrow in random direction, Star Pattern Spikes, repeat.",
+        "reduced to ~60% of his health",
+        "choosing to execute attacks at random",
+        "When reduced to 30% of his health",
+        "moves to the middle of the room",
+        "Leshy smashes his head in front of him three times",
+        "execute attacks at random from a pool of three"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Hit him while he roars, spits orbs or raises the star spikes. He cannot be hurt underground, and the spike trails he leaves hurt. For the leap, keep walking until the marker under you stops, then step off it. Dodge through the gaps of the spike ring. Do not attack during the head slam. Worms only come when a phase starts, so kill them all and no more appear until the next.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Leshy",
+       "revision": "29294",
+       "quoted": [
+        "he is vulnerable while roaring",
+        "Leshy will be wide open",
+        "rendering Leshy wide open to attacks",
+        "but Leshy will also be invincible",
+        "walking until the indicator stops moving",
+        "It is advised to dodge through the spikes",
+        "It is not recommended to attack him while he's executing this one",
+        "only be able to summon them when entering a new phase"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5420,
+   "name": "Heket",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Heket",
+   "main_revision": "29307",
+   "lines": [
+    {
+     "line": "Summary: Heket is the Bishop of Anura and the second big boss, a frog who hops at you and attacks with her tongue and flies. Hoppers keep entering the room, up to six at once.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Heket",
+       "revision": "29307",
+       "quoted": [
+        "the ruler of Anura biome, and the second major boss",
+        "She can attack with her tongue, burp out red flies",
+        "The number of hoppers present will not exceed six"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: She starts with hops, explosive flies, chasing red flies and a tongue strike from the back of the room. Below about 60% health she attacks faster and scatters explosive flies around herself. Below about 30% she calls two tough Mortar Hoppers that spit explosive flies. Once both die, she stops leaping at you, attacks from range and lashes several tongues at once.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Heket",
+       "revision": "29307",
+       "quoted": [
+        "Tongue Attack: Heket will hop to the north of the boss room",
+        "around 60% health",
+        "Her attacking rate will get faster",
+        "unfocused barrage of explosive flies in the area around her",
+        "around 30% of her health",
+        "summoning two extremely tanky Mortar Hoppers",
+        "will completely lose the ability to jump to where the Lamb is",
+        "suddenly launching several tongues"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Kill hoppers to feed your curses with Fervour. Watch the ground markers where explosive flies will land. Red flies die in one hit and vanish at her next attack, so you can just keep moving. You can hit her tongue for a little damage. Her hops are slow enough to punish, but the short ones can be quick. Cook several meals before going into Anura while she is alive.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Heket",
+       "revision": "29307",
+       "quoted": [
+        "Hoppers can be used to gain fervor and to charge curses",
+        "shown by an indicator on the ground",
+        "these flies die in one hit, they will automatically expire whenever Heket executes another attack",
+        "The Tongue can be attacked albeit for a fraction of the damage",
+        "the player has plenty of time to perform retaliatory attacks",
+        "to not undersestimate the short hops"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Cooking",
+       "revision": "25396",
+       "quoted": [
+        "Prepare multiple meals ahead of time before going on particularly long crusades and before entering Anura prior to killing Heket."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5421,
+   "name": "Amdusias",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Amdusias",
+   "main_revision": "28061",
+   "lines": [
+    {
+     "line": "Summary: Amdusias is the first miniboss of Darkwood, a big leafy worm that lunges, throws acid balls and spawns Chaser Worms. It has fairly low health.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Amdusias",
+       "revision": "28061",
+       "quoted": [
+        "the first miniboss of the Darkwood biome",
+        "primarily attacks by lunging",
+        "launch acid balls",
+        "spawn Chaser Worms",
+        "Amdusias has relatively low health"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It closes its eyes and turns white before a lunge, and one roll gets you clear. For the acid balls, watch the X marks on the ground and move out of the whole spread. Kill the worms as they hatch if several targets trouble you. If your own health is low, dodge the worms and hit only Amdusias, since the worms vanish when it dies.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Amdusias",
+       "revision": "28061",
+       "quoted": [
+        "They close their eyes and turn white",
+        "A single roll provides enough distance to evade Amdusias",
+        "falling projectiles marked with (x) target markers",
+        "dodging the entire cone often proves to be the easiest",
+        "prioritize eliminating the Chaser Worms as soon as they hatch",
+        "since smaller enemies disappear after Amdusias is defeated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5422,
+   "name": "Valefar",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Valefar",
+   "main_revision": "28074",
+   "lines": [
+    {
+     "line": "Summary: Valefar is the second miniboss of Darkwood, a red-leaved worm that leaps at you and shoots fireballs.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Valefar",
+       "revision": "28074",
+       "quoted": [
+        "the second miniboss of the Darkwood biome",
+        "head covered in red leaves",
+        "leaping directly at the player",
+        "launching fireballs"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A roar warns that it is about to jump. It leaps twice, or four times and faster once badly hurt, so keep rolling. A symbol over its head shows the fire attack. A spiral means a ring of fireballs, so back well away and pass through a gap. An upside-down cross means a stream aimed at you, so keep moving. The jumps start right after the fire ends.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Valefar",
+       "revision": "28074",
+       "quoted": [
+        "watch for their roar to anticipate when it will begin",
+        "they will leap twice in a row",
+        "instead of two consecutive jumps, there will be four",
+        "maintain constant rolling motion",
+        "has a spiral-shaped symbol",
+        "maintain a considerable distance and then roll or move between the gaps",
+        "a symbol in the shape of an inverted cross",
+        "pointing towards The Lamb",
+        "prepare for the jump attacks, which begins immediately afterward"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5423,
+   "name": "Barbatos",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Barbatos",
+   "main_revision": "28083",
+   "lines": [
+    {
+     "line": "Summary: Barbatos is the third miniboss of Darkwood, a burrowing worm that leaves spikes behind it and bursts up to attack.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Barbatos",
+       "revision": "28083",
+       "quoted": [
+        "the third miniboss of the Darkwood biome",
+        "bobbit worm",
+        "digging while leaving a trail of spikes"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It burrows toward you, so roll or walk off the line it is taking. After surfacing it glows white, so move away. If the growths on its body turn green, acid balls follow. Stay off the marks on the ground. If the growths do not change, spikes are about to sprout in eight directions around it. Step back, see where they rise and move to a safe spot.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Barbatos",
+       "revision": "28083",
+       "quoted": [
+        "roll or move in a direction other than the one you are currently in",
+        "they will glow white, so you should move away",
+        "when their protrusions turn green",
+        "Markers will appear on the ground",
+        "the protrusions do not change appearance",
+        "spikes to emerge from the ground in eight different directions",
+        "step back to see where they will emerge, then move to a safe area"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5424,
+   "name": "Eligos",
+   "kind": "boss",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Eligos",
+   "main_revision": "24798",
+   "lines": [
+    {
+     "line": "Summary: Eligos is the second miniboss of Anura, a large bat toad that spews red flies and dashes across the room.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Eligos",
+       "revision": "24798",
+       "quoted": [
+        "the second miniboss of the Anura biome",
+        "Bat Toad",
+        "spew red flies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It first spews red flies. Then it goes to a side or corner, winds up and dashes to the opposite one, shooting on the way. Then it dashes at you, and the pattern repeats.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Eligos",
+       "revision": "24798",
+       "quoted": [
+        "charge up and then dash to the opposite side/corner",
+        "Along their path they will shoot projectiles",
+        "Eligos will then dash towards the Lamb"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Wait until the pattern ends, then hit it in the few seconds before it starts again. Melee swings and some curses destroy the flies. A wide weapon such as an axe can clear flies and may sneak in an extra hit while it is still spewing them.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Eligos",
+       "revision": "24798",
+       "quoted": [
+        "the player will have a few seconds to attack before Eligos restarts the pattern",
+        "The flies can be destroyed with melee attacks and some curses",
+        "has a wide range of attacks (eg the axe)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5425,
+   "name": "Swordsman and Archer cultists",
+   "kind": "enemy",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Swordsman",
+   "main_revision": "28390",
+   "lines": [
+    {
+     "line": "Summary: Swordsmen and Archers are common cultists found in every area. A Swordsman keeps its distance, taunts, then sprints in and swings. An Archer chases you into range and fires flaming arrows.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Swordsman",
+       "revision": "28390",
+       "quoted": [
+        "a common melee cultist enemy and can be found in all biomes",
+        "keeping their distance",
+        "before suddenly sprinting towards them"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Archer",
+       "revision": "24842",
+       "quoted": [
+        "a common ranged cultist enemy and can be found in all biomes",
+        "will shoot a fast-moving arrow"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Most hits will not stop a Swordsman's swing. A hammer blow or the third gauntlet hit knocks it down, and a curse stuns it. Plain melee hits do not interrupt an Archer's shot or its close-up sword swipe. Dodge the arrow, or parry it back for heavy damage and a stun. A hammer or curse also stops an Archer. Captains in Anchordeep and Silk Cradle are tougher: Swordsman Captains swing twice and Archer Captains fire three arrows.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Swordsman",
+       "revision": "28390",
+       "quoted": [
+        "will absolutely not stop the Swordsman from hitting you",
+        "The Hammer and the Gauntlets will knock them down, and curses will stun them",
+        "will attack twice instead of once"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Archer",
+       "revision": "24842",
+       "quoted": [
+        "the archer's shot cannot be interrupted by normal melee attacks",
+        "The arrows, however, can be parried back to the archer",
+        "which can be done with either a Hammer hit or with a curse",
+        "also cannot be interrupted by normal melee attacks",
+        "will shoot a volley of three arrows"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5426,
+   "name": "Scamps and shielded Scamps",
+   "kind": "enemy",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Scamp",
+   "main_revision": "27851",
+   "lines": [
+    {
+     "line": "Summary: A Scamp is a small cultist with a dagger, found in all areas. It wanders, pauses, then dashes at you when you are close. It can hide in tall grass.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Scamp",
+       "revision": "27851",
+       "quoted": [
+        "common melee cultist enemy",
+        "can be found in all biomes",
+        "moving into tall grass and being almost entirely concealed",
+        "will make them dash forward"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its attack is clearly signaled but very fast. Most weapons can keep a lone Scamp stunned with repeated hits. In a group, let it swing first and then strike. Cut down grass that hides it. A shielded Scamp takes almost no damage until a heavy attack breaks the shield. You unlock heavy attacks with Weapon Mastery. Daggers, axes and blunderbusses can break it from range.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Scamp",
+       "revision": "27851",
+       "quoted": [
+        "Their attack is very telegraphed, but is done very fast",
+        "Scamps can be stun-locked with most weapons",
+        "bait them into attacking and move in after the Scamp swings",
+        "Cut down tall grass",
+        "Their shields can only be broken with a heavy attack",
+        "The Dagger, Axe and Blunderbuss have long-range critical attacks"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Weapons",
+       "revision": "28481",
+       "quoted": [
+        "unlocked through Weapon Mastery"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5427,
+   "name": "Darkwood worms",
+   "kind": "enemy",
+   "main_page": "https://cult-of-the-lamb.fandom.com/wiki/Chaser_Worm",
+   "main_revision": "25911",
+   "lines": [
+    {
+     "line": "Summary: Darkwood has several worm enemies. Chaser Worms crawl up and ram you. Jumper Worms are faster and leap onto you. Turret Worms never move and shoot from a distance. Burrowing Spit Worms pop out of the ground and fire green orbs.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Chaser_Worm",
+       "revision": "25911",
+       "quoted": [
+        "try to perform a ramming attack",
+        "found exclusively in Darkwood"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Diving_Worm",
+       "revision": "27275",
+       "quoted": [
+        "Jumper Worm",
+        "outpacing the Chaser Worm",
+        "attempting to jump onto the player"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Turret_Worm",
+       "revision": "15966",
+       "quoted": [
+        "The Turret Worm is completely immobile",
+        "fire a projectile"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Burrowing_Spit_Worm",
+       "revision": "15977",
+       "quoted": [
+        "upon popping out of the ground, it fires a burst of Green Orb projectiles"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not stand close to where a Jumper Worm lands, because the landing hurts around it. Watch for X marks showing where the Spit Worm's orbs will fall. A larger Chaser Worm with four horns has more health.",
+     "drawn_from": [
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Diving_Worm",
+       "revision": "27275",
+       "quoted": [
+        "it will create a small area-of-effect that deals damage"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Burrowing_Spit_Worm",
+       "revision": "15977",
+       "quoted": [
+        "The landing spot of the Green Orbs can be seen via the (X) indicators"
+       ]
+      },
+      {
+       "page": "https://cult-of-the-lamb.fandom.com/wiki/Chaser_Worm",
+       "revision": "25911",
+       "quoted": [
+        "a larger version of the Chaser Worm with more HP and with four branch-like horns"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

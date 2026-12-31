@@ -1831,18 +1831,18 @@
   },
   {
    "id": "A-UNKNOWN-06",
-   "app_id": "413150",
-   "app_name": "Stardew Valley",
+   "app_id": "427520",
+   "app_name": "Factorio",
    "ask_mode": "speed",
-   "question": "how do I get into the Skull Cavern in Stardew Valley",
+   "question": "how do I refine crude oil in Factorio",
    "expect_card": null,
    "must_mention": [],
    "must_not_say": [],
    "expect_unknown": true,
    "unknown_names": [
-    "Skull Cavern"
+    "crude oil"
    ],
-   "note": "A game the library does not cover (no Stardew Valley notes, no alias for it), in Speed mode. Strategy mode is left out of the unknown-game pair; it used to attach a general genre card, and since 2026-11-16 (plan 104, lane M3) it attaches none for a game with no matching genre."
+   "note": "A game the library does not cover (no Factorio notes, no alias for it; it was Stardew Valley until that game got notes on 2026-12-31), in Speed mode. Strategy mode is left out of the unknown-game pair; it used to attach a general genre card, and since 2026-11-16 (plan 104, lane M3) it attaches none for a game with no matching genre."
   },
   {
    "id": "A-UNKNOWN-07",

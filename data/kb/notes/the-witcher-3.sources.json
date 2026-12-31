@@ -1,0 +1,2304 @@
+{
+ "wiki": "https://witcher.fandom.com/api.php",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 43,
+ "game": "The Witcher 3: Wild Hunt",
+ "number_range": [
+  5000,
+  5099
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py, through the wiki api, into .scratch/p120/pages/the-witcher-3",
+ "sections": [
+  {
+   "section_id": 5000,
+   "name": "Starting out in The Witcher 3: Wild Hunt",
+   "kind": "starting_out",
+   "main_page": "The Witcher 3: Wild Hunt - Guide to Combat",
+   "main_revision": "650479",
+   "lines": [
+    {
+     "line": "Summary: Starting out in The Witcher 3: Wild Hunt, you fight as Geralt with two swords, five signs and bombs. A crossbow comes during the griffin hunt. White Orchard is the starting region.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "equipped with swords, crossbows, magic spells",
+        "Witchers use two types of blades: steel swords and silver swords",
+        "There are a total of 5 signs"
+       ]
+      },
+      {
+       "page": "Monster nest",
+       "revision": "648720",
+       "quoted": [
+        "The starting region has 3 monster nests."
+       ]
+      },
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "gives you a crossbow"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A red health bar on an enemy means use the steel sword. A silver bar means use the silver sword, which is for monsters and magical creatures.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "If the bar is red, use a steel sword. If the bar is silver, use a silver sword.",
+        "Silver swords are most effective against monsters and magical creatures."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Press parry just before a hit lands to counterattack. Do not try to parry big two-handed weapons such as pikes. A dodge is quick and lets you keep attacking. A roll takes you farther from wide swings.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "pressing the Parry button right before",
+        "two-handed weapons, such as pikes, cannot be parried",
+        "Dodging is a very fast move that lets Geralt rapidly continue attacking.",
+        "Rolling out of the way allows Geralt to dodge more sweeping blows"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Look for Places of Power. Each one you activate gives a skill point, and White Orchard has six.",
+     "drawn_from": [
+      {
+       "page": "Place of Power",
+       "revision": "650564",
+       "quoted": [
+        "will grant Geralt of Rivia a Skill Point",
+        "There are 6 places of power"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Meditate for at least an hour with strong alcohol in your bag to restock potions and bombs. On Blood and Broken Bones or Death March, meditating does not give your health back.",
+     "drawn_from": [
+      {
+       "page": "Meditation",
+       "revision": "626004",
+       "quoted": [
+        "potions and bombs will also be restocked after meditating for at least one hour",
+        "vitality will not be restored upon meditation"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can fast travel between signposts you have found. Witcher contracts from notice boards pay money, and you can haggle for more.",
+     "drawn_from": [
+      {
+       "page": "Fast travel",
+       "revision": "483582",
+       "quoted": [
+        "between two already discovered signposts"
+       ]
+      },
+      {
+       "page": "The Witcher 3 contracts",
+       "revision": "650023",
+       "quoted": [
+        "notice boards posted throughout the world",
+        "ask for additional pay"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5001,
+   "name": "Signs: what each one does and which to upgrade first",
+   "kind": "mechanic",
+   "main_page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+   "main_revision": "651180",
+   "lines": [
+    {
+     "line": "Summary: Signs are Geralt's five spells and they use stamina. Aard staggers enemies, Igni burns, Quen shields you, Yrden is a slowing trap and Axii stuns.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "Stamina is primarily used to cast signs."
+       ]
+      },
+      {
+       "page": "Aard",
+       "revision": "634993",
+       "quoted": [
+        "blast of telekinetic energy to stagger opponents"
+       ]
+      },
+      {
+       "page": "Igni",
+       "revision": "650755",
+       "quoted": [
+        "causes a burst of fire"
+       ]
+      },
+      {
+       "page": "Quen",
+       "revision": "635292",
+       "quoted": [
+        "forms a protective field around the caster"
+       ]
+      },
+      {
+       "page": "Yrden",
+       "revision": "650767",
+       "quoted": [
+        "forms a circular, magical trap",
+        "causing them to move and attack slower"
+       ]
+      },
+      {
+       "page": "Axii",
+       "revision": "635975",
+       "quoted": [
+        "charms an opponent's mind to stun"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Aard breaks weak doors and cracked walls and can knock flyers out of the sky. Igni lights gas so that it explodes. Axii also works in some conversations and calms your horse Roach.",
+     "drawn_from": [
+      {
+       "page": "Aard",
+       "revision": "634993",
+       "quoted": [
+        "blast open poorly secured doors, or punch through cracked or damaged walls"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "Flying enemies may also be blasted out of the sky"
+       ]
+      },
+      {
+       "page": "Igni",
+       "revision": "650755",
+       "quoted": [
+        "flammable gases or exploding barrels in range will ignite"
+       ]
+      },
+      {
+       "page": "Axii",
+       "revision": "635975",
+       "quoted": [
+        "calm its fear level",
+        "Axii can also be used during conversations"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A good first set of upgrades is Delusion (stronger Axii in talks), Far-Reaching Aard (more range) and Melt Armor (Igni weakens armor).",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "Axii Delusion upgrade",
+        "Aard Far-Reaching Aard upgrade",
+        "Igni Melt Armor upgrade"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "seek alternative solutions to problems via extra dialogue options"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Use Yrden on wraiths and noonwraiths, which are hard to hit until a trap makes them solid. Use Igni on drowners.",
+     "drawn_from": [
+      {
+       "page": "Yrden",
+       "revision": "650767",
+       "quoted": [
+        "who remain incorporeal most of the time unless caught within a Yrden circle"
+       ]
+      },
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "trapping them with Yrden"
+       ]
+      },
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "Drowners are quite weak to Igni"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Once you unlock and equip a sign's other mode, hold the sign button instead of tapping it. Aard then hits all around you, Igni streams fire, Yrden damages enemies, Quen becomes a held shield that heals you as it soaks hits and Axii turns an enemy into a brief ally.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "activated by holding down the Sign key instead of just tapping it"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "if you unlock and equip their Alternate mode",
+        "spreads out in every direction",
+        "constantly releasing a narrow stream of fiery sparks",
+        "damage and slow enemies that enter the trap",
+        "Enemy hits restore your own health",
+        "causes an enemy to fight alongside the witcher"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5002,
+   "name": "Potions, oils and bombs: how they work and refill",
+   "kind": "mechanic",
+   "main_page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+   "main_revision": "650480",
+   "lines": [
+    {
+     "line": "Summary: Alchemy makes potions, weapon oils and bombs. You need the recipe and craft each one only once, with no craftsman. Potions and bombs then come in a limited stock.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "you only need make each type of item once",
+        "alchemy can be done by Geralt himself at any time",
+        "All alchemical creations are based on formulas"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Refill potions and bombs by meditating for an hour or more while you carry strong alcohol. You craft an oil only once and never refill it. Find recipes in chests or buy them from alchemists.",
+     "drawn_from": [
+      {
+       "page": "Meditation",
+       "revision": "626004",
+       "quoted": [
+        "after meditating for at least one hour, and if he has alcohol in his inventory"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "Oils can be used infinitely thus they never require replenishment",
+        "Recipes can often be found in treasure chests, bought from alchemists"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Coat your sword with the oil that matches the enemy. You can do it from the inventory, even mid-fight. A basic oil adds 10 percent attack power and lasts 20 hits, and hits on other enemies use it up too. Normally a new oil replaces the old one.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 oils",
+       "revision": "610078",
+       "quoted": [
+        "can be applied to swords at any time",
+        "a basic oil will add +10% attack power",
+        "it decreases with every successful strike (even against enemies not targeted with the oil)",
+        "Applying a different oil will override the previous coating"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "20 hits is for basic oil type",
+        "even while fighting"
+       ]
+      },
+      {
+       "page": "The Witcher 3 oils",
+       "revision": "610078",
+       "quoted": [
+        "Traditionally, a sword can have only one active oil effect at a time."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Potions raise toxicity. Go over half of your limit and you lose health until it drops. White Honey clears it, and meditating lowers it.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 potions",
+       "revision": "631604",
+       "quoted": [
+        "toxicity damage occurring above the default overdose threshold of 50%",
+        "is reduced manually, for example by drinking White Honey or meditating"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Decoctions are much stronger and most last 30 minutes, but they add a lot of toxicity and you hold only one of each.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "these are by far the strongest potion-type items",
+        "last for a full 30 minutes",
+        "decoctions only store 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5003,
+   "name": "Gwent: rules, tips and getting more cards",
+   "kind": "mechanic",
+   "main_page": "Gwent",
+   "main_revision": "650508",
+   "lines": [
+    {
+     "line": "Summary: Gwent is the card game you can play in The Witcher 3. A match is best of three rounds, and a round goes to the side with more points.",
+     "drawn_from": [
+      {
+       "page": "Gwent",
+       "revision": "650508",
+       "quoted": [
+        "a fast-paced card game that can be played within The Witcher 3",
+        "Matches are set with 2 wins out of 3 rounds.",
+        "A player will win a round of Gwent when the player has more points"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Get more cards by buying them from merchants and by beating other players. The starting deck is weak. A deck needs at least 22 unit cards.",
+     "drawn_from": [
+      {
+       "page": "Collect 'Em All",
+       "revision": "636243",
+       "quoted": [
+        "Gwent cards may be obtained by purchasing them from merchants, winning against others"
+       ]
+      },
+      {
+       "page": "Gwent",
+       "revision": "650508",
+       "quoted": [
+        "The starter deck is weak",
+        "Your deck must have at minimum 22"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You start with 10 cards and may swap two. Do not spend them all early, since they must last the match. After you pass, you cannot play any more cards that round.",
+     "drawn_from": [
+      {
+       "page": "Gwent",
+       "revision": "650508",
+       "quoted": [
+        "receives 10 random cards",
+        "Players can discard two cards and redraw",
+        "make sure to plan for the long game",
+        "you will not be allowed to put down any more cards for the remainder of that round"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A spy card goes on the enemy side and adds to their score, but lets you draw 2 more cards. A Decoy card takes one of your regular cards on the board back into your hand.",
+     "drawn_from": [
+      {
+       "page": "Gwent spy cards",
+       "revision": "634752",
+       "quoted": [
+        "placed on your opponent's battlefield",
+        "count towards your opponent's total",
+        "allow you to draw 2 extra cards from your deck"
+       ]
+      },
+      {
+       "page": "Gwent special cards",
+       "revision": "608315",
+       "quoted": [
+        "to return it to your hand"
+       ]
+      },
+      {
+       "page": "Gwent special cards",
+       "revision": "608315",
+       "quoted": [
+        "swap with a regular card on your side of the battlefield"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Miraculous Guide to Gwent, a book, tracks the cards you still lack by region. Win it from Aldert Geert at the White Orchard inn before you finish Lilac and Gooseberries, or buy it later in the Gildorf district of Novigrad.",
+     "drawn_from": [
+      {
+       "page": "A Miraculous Guide to Gwent",
+       "revision": "626361",
+       "quoted": [
+        "It displays the number of gwent cards",
+        "winning at gwent against Aldert Geert",
+        "before completing Lilac and Gooseberries",
+        "purchasing it from the shop in the Gildorf district of Novigrad"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5004,
+   "name": "Mutagens, skill slots and resetting skill points",
+   "kind": "mechanic",
+   "main_page": "The Witcher 3 mutagens",
+   "main_revision": "620341",
+   "lines": [
+    {
+     "line": "Summary: Mutagens are passive boosts you put in the diamond slots on the character screen. There are up to four, each beside a group of three skill slots.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 mutagens",
+       "revision": "620341",
+       "quoted": [
+        "placing them in the diamond-shaped slots on the Character panel",
+        "Up to four mutagens can be active at once",
+        "Each mutagen slot has three Ability slots"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Red mutagens raise attack power, blue raise sign intensity and green raise vitality. Each skill of the same color in that group makes the bonus bigger. Other colors and General skills add nothing.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 mutagens",
+       "revision": "620341",
+       "quoted": [
+        "Lesser blue mutagen || +5% Sign intensity",
+        "Lesser green mutagen || +50 Vitality",
+        "Lesser red mutagen || +5% Attack power",
+        "increases that mutagen's bonus by 100%",
+        "have no effect on the mutagen's bonus"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "general doesn't count"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Some monsters drop lesser mutagens, which you can combine into stronger ones.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "drop lesser mutagens that you can combine into stronger versions"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Skill points come from leveling up and from Places of Power. Only 12 skills can be active at once, so pick a fighting style and build around it.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "gaining levels and drawing from Places of Power",
+        "you can only equip up to 12 abilities",
+        "the strongest builds are the ones that decide to focus on a specific fighting style"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Potion of Clearance returns your spent skill points so you can reset your build. It costs about 1,000 crowns, and Keira Metz and the shop in Gildorf, Novigrad sell it.",
+     "drawn_from": [
+      {
+       "page": "Potion of Clearance",
+       "revision": "614235",
+       "quoted": [
+        "Returns all Ability Points spent to develop Abilities",
+        "price tag of 1,000",
+        "Keira Metz",
+        "Merchant in the shop in Gildorf, Novigrad"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5005,
+   "name": "Making money and selling loot",
+   "kind": "mechanic",
+   "main_page": "The Witcher 3 merchants",
+   "main_revision": "605490",
+   "lines": [
+    {
+     "line": "Summary: The money is the crown. You can make it from witcher contracts and from selling loot and junk to merchants.",
+     "drawn_from": [
+      {
+       "page": "Crown",
+       "revision": "645683",
+       "quoted": [
+        "Crown is the main currency of the third game"
+       ]
+      },
+      {
+       "page": "The Witcher 3 contracts",
+       "revision": "650023",
+       "quoted": [
+        "ask for additional pay"
+       ]
+      },
+      {
+       "page": "The Witcher 3 junk",
+       "revision": "650028",
+       "quoted": [
+        "it is better to either sell or dismantle them"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Haggle on your contracts. A first bid just past the middle is usually a safe start.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 contracts",
+       "revision": "650023",
+       "quoted": [
+        "negotiating just beyond the halfway point can provide a safe first bid"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Sell armor to armorers, who pay extra for it. Blacksmiths offer good prices for weapons, armor and runestones. Village traders tend to pay the least and big city traders the most.",
+     "drawn_from": [
+      {
+       "page": "Armorer",
+       "revision": "642447",
+       "quoted": [
+        "better to sell armor and upgrades to armorers because they offer an extra +20% profit"
+       ]
+      },
+      {
+       "page": "The Witcher 3 merchants",
+       "revision": "605490",
+       "quoted": [
+        "blacksmiths preferring weapons, armor, and runestones",
+        "merchants in villages on the continent offer the least"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When a trader runs out of coin, wait or meditate for 5 days and the money comes back.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 merchants",
+       "revision": "605490",
+       "quoted": [
+        "Waiting or meditating for 5 whole days will refresh a merchant's cash supply."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Junk has weight, so sell it. A craftsman can also dismantle some of it into parts for a fee. Too much weight stops you running on foot.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 junk",
+       "revision": "650028",
+       "quoted": [
+        "As junk items have weight",
+        "junk items can be dismantled into useful crafting components",
+        "The price of dismantling items"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "you lose the ability to run and sprint while on foot"
+       ]
+      },
+      {
+       "page": "The Witcher 3 junk",
+       "revision": "650028",
+       "quoted": [
+        "some junk items can be dismantled"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Take orens and florens to the Vivaldi Bank in Novigrad to change them into crowns.",
+     "drawn_from": [
+      {
+       "page": "Crown",
+       "revision": "645683",
+       "quoted": [
+        "to Vimme Vivaldi at Novigrad's Vivaldi Bank",
+        "exchanged for crowns"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5006,
+   "name": "Royal Griffin (White Orchard)",
+   "kind": "boss",
+   "main_page": "The Beast of White Orchard",
+   "main_revision": "640047",
+   "lines": [
+    {
+     "line": "Summary: The Royal Griffin is the first serious monster you fight, in White Orchard, in the quest The Beast of White Orchard. Vesemir fights with you.",
+     "drawn_from": [
+      {
+       "page": "Royal Griffin",
+       "revision": "630554",
+       "quoted": [
+        "It is the first serious monster that you will fight"
+       ]
+      },
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "meet Vesemir at the objective location",
+        "Suggested Level || 3"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Grapeshot bombs, hybrid oil, Aard and Quen.",
+     "drawn_from": [
+      {
+       "page": "Royal Griffin",
+       "revision": "630554",
+       "quoted": [
+        "|| Grapeshot Hybrid oil Aard Quen"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It starts in the air. At half health it flies to a ridge by the windmill. Follow it on foot or horse and use the same methods there.",
+     "drawn_from": [
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "After it is down to half health, it will fly to a nearby ridge by the windmill",
+        "The same strategies apply"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Shoot it with the crossbow or hit it with Aard to bring it down, then use the silver sword. Stay close so it cannot use its leaping tackle, and attack from the side. Do not attack from straight in front.",
+     "drawn_from": [
+      {
+       "page": "Griffin (creature)",
+       "revision": "649463",
+       "quoted": [
+        "A crossbow or the Aard sign will force a griffin to the ground",
+        "A silver sword should be used for ground combat",
+        "keep a griffin within melee range so that it can't use its tackle ability",
+        "Try to attack the griffin from the side"
+       ]
+      },
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "Don't hit the griffin directly from the front"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its attacks make you bleed, so use Quen or a Swallow potion. A raised wing warns of a claw swipe. Bring Swallow and Thunderbolt potions.",
+     "drawn_from": [
+      {
+       "page": "Griffin (creature)",
+       "revision": "649463",
+       "quoted": [
+        "Attacks from a griffin will cause bleeding",
+        "The Quen sign, or a Swallow potion can be used to counter bleed effects",
+        "telegraphed by the wing being raised"
+       ]
+      },
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "Make sure to get Swallow and Thunderbolt potions ready"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The suggested level is 3. Getting the Viper school swords first, in White Orchard, can make this much easier.",
+     "drawn_from": [
+      {
+       "page": "The Beast of White Orchard",
+       "revision": "640047",
+       "quoted": [
+        "Suggested Level || 3",
+        "If you do the side quest to get the Viper school swords, the fight can be much easier"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5007,
+   "name": "Noonwraith (Devil by the Well)",
+   "kind": "boss",
+   "main_page": "Noonwraith",
+   "main_revision": "649481",
+   "lines": [
+    {
+     "line": "Summary: A noonwraith is a ghost that turns see-through, and then your sword can barely touch it. The Devil by the Well in White Orchard is one, from a level 2 contract.",
+     "drawn_from": [
+      {
+       "page": "Noonwraith",
+       "revision": "649481",
+       "quoted": [
+        "Turning into immaterial form, and turning material when attacking."
+       ]
+      },
+      {
+       "page": "Devil by the Well",
+       "revision": "649475",
+       "quoted": [
+        "is a unique noonwraith"
+       ]
+      },
+      {
+       "page": "Contract: Devil by the Well",
+       "revision": "644802",
+       "quoted": [
+        "Suggested Level || 2"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Yrden, Moon Dust bombs and Specter oil.",
+     "drawn_from": [
+      {
+       "page": "Noonwraith",
+       "revision": "649481",
+       "quoted": [
+        "|| Moon dust Specter oil Yrden"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: When threatened it splits into copies that drain your life while it recovers. Kill the copies fast with bombs or crossbow bolts. A Dimeritium bomb cloud also dissolves them.",
+     "drawn_from": [
+      {
+       "page": "Noonwraith",
+       "revision": "649481",
+       "quoted": [
+        "can also create copies of themselves when threatened, consuming the lifeforce of their victims",
+        "Bombs and crossbow bolts can destroy noonwraith doppelgangers",
+        "Dimeritium Bomb, they will immediately dissolve"
+       ]
+      },
+      {
+       "page": "Contract: Devil by the Well",
+       "revision": "644802",
+       "quoted": [
+        "uses this time to try and heal"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Catch it in a Yrden circle, or hit it with Moon Dust, to make it solid. Then strike with a silver sword coated in Specter Oil. Do not count on Axii to stun it. Watch for dust clouds that blind you.",
+     "drawn_from": [
+      {
+       "page": "Noonwraith",
+       "revision": "649481",
+       "quoted": [
+        "forces a noonwraith to become corporeal and vulnerable",
+        "They can blind foes with dust they kick up"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "It can temporarily stun almost anything",
+        "other than Noonwraith and Nightwraith where you're forced to use Yrden"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5008,
+   "name": "Leshen (forest monster)",
+   "kind": "boss",
+   "main_page": "Leshy",
+   "main_revision": "650501",
+   "lines": [
+    {
+     "line": "Summary: A leshen is a forest spirit with a deer skull for a head that calls crows and wolves to help. You find them in Velen, Skellige and Kaer Morhen.",
+     "drawn_from": [
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "Possessing a deer skull as a head and tree-like limbs, a leshen can call for aid from crows or a pack of wolves.",
+        "|| Velen Skellige Kaer Morhen"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Igni, Relict oil and Dimeritium bombs. Axii does not work on it.",
+     "drawn_from": [
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "|| Dimeritium bomb Relict oil Igni",
+        "!! Immunity || Axii"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it digs its arms into the ground, roots are about to strike. Roll away, since nothing else stops that attack. Dodge or roll from its claws.",
+     "drawn_from": [
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "watch for them to dig their rootlike arms into the ground",
+        "can only be foiled by rolling away from it",
+        "Dodge or roll away from the swipes of their claws."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: After four or five quick hits it turns to smoke and moves elsewhere. Do not attack as it raises both arms to vanish, or part of the damage comes back at you and breaks Quen. Moon Dust stops the smoke trick.",
+     "drawn_from": [
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "go into Smoke form after taking 4 or 5 hits",
+        "they will raise both arms above their head",
+        "at least partially reflected, and will break Quen",
+        "Moon Dust bombs can prevent them from transforming"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Set it on fire with Igni or a Dragon's Dream bomb. While it burns it cannot defend itself.",
+     "drawn_from": [
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "such as Dragon's Dream, are useful against leshens",
+        "While a leshen burns, it will be unable to defend itself."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5009,
+   "name": "Werewolf",
+   "kind": "boss",
+   "main_page": "Werewolf",
+   "main_revision": "649459",
+   "lines": [
+    {
+     "line": "Summary: A werewolf is a fast, cursed monster that heals very quickly and can call wolves. You find them in Velen, Skellige and Toussaint.",
+     "drawn_from": [
+      {
+       "page": "Werewolf",
+       "revision": "649459",
+       "quoted": [
+        "!! Class || Cursed one",
+        "|| Velen Skellige Toussaint",
+        "!! Tactics || Can call for wolves",
+        "intriguingly powerful health regeneration ability"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Cursed oil, Igni, Moon Dust and Devil's Puffball.",
+     "drawn_from": [
+      {
+       "page": "Werewolf",
+       "revision": "649459",
+       "quoted": [
+        "|| Moon Dust Devil's Puffball Cursed oil Igni"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Moon Dust bomb stops it healing for a while. Fire, bleeding and poison also slow its healing. Use the silver sword.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 bombs",
+       "revision": "619579",
+       "quoted": [
+        "temporarily prevent monsters from transforming and regenerating"
+       ]
+      },
+      {
+       "page": "Werewolf",
+       "revision": "649459",
+       "quoted": [
+        "Fire, bleeding and poison effects can be used to slow their regeneration down"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "Silver swords are most effective against monsters and magical creatures."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It leaps far and fast. Slow it with Yrden. Igni or Axii stops it for a moment, long enough for one or two strong attacks.",
+     "drawn_from": [
+      {
+       "page": "Werewolf",
+       "revision": "649459",
+       "quoted": [
+        "They can jump great distances",
+        "Utilising the sign Yrden can be a useful way to slow them down",
+        "stop the werewolf on its tracks momentarily, leaving enough windows for one or two heavy attacks"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You must do damage quickly. If it heals faster than you hurt it, you may not win the fight.",
+     "drawn_from": [
+      {
+       "page": "Werewolf",
+       "revision": "649459",
+       "quoted": [
+        "unable to give enough damage output within short time",
+        "can outlast Geralt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5010,
+   "name": "Fiend (third eye monster)",
+   "kind": "boss",
+   "main_page": "Fiend",
+   "main_revision": "649492",
+   "lines": [
+    {
+     "line": "Summary: A fiend is a huge deer-like monster whose third eye can hypnotize you. You find them in Velen and Skellige.",
+     "drawn_from": [
+      {
+       "page": "Fiend",
+       "revision": "649492",
+       "quoted": [
+        "The beast resembles a deer but much larger. Fiends also have a third eye which they use to hypnotize their opponents.",
+        "|| Velen Skellige"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Samum and Devil's Puffball bombs and Relict oil. Aard does not work on it.",
+     "drawn_from": [
+      {
+       "page": "Fiend",
+       "revision": "649492",
+       "quoted": [
+        "|| Samum Devil's Puffball Relict oil",
+        "!! Immunity || Aard"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it crouches and the ground shakes a little, the eye attack is coming. Get at least two rolls away, move to its side or back, or break it with Axii. Sword hits do not interrupt it.",
+     "drawn_from": [
+      {
+       "page": "Fiend",
+       "revision": "649492",
+       "quoted": [
+        "crouched down and the ground slightly shaking",
+        "back off at least two rolls worth of distance",
+        "move behind or move to the side of the fiend",
+        "Axii is also effective at breaking the charge-up",
+        "can be interrupted by signs, but not sword hits"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A well-timed Samum can disable the third eye for good.",
+     "drawn_from": [
+      {
+       "page": "Fiend",
+       "revision": "649492",
+       "quoted": [
+        "A well timed samum bomb can permanently disable the fiend's third eye"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: From far off it paws the ground and then charges like a bull. Roll or dodge, or block the damage with Quen. Up close it swings claws and horns, so get toward its rear.",
+     "drawn_from": [
+      {
+       "page": "Fiend",
+       "revision": "649492",
+       "quoted": [
+        "paw the ground and then do a long range charge like a bull",
+        "using quen to nullify it's damage",
+        "isn't particularly good at countering someone hitting it on the rear side"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5011,
+   "name": "Drowners",
+   "kind": "enemy",
+   "main_page": "Drowner",
+   "main_revision": "649548",
+   "lines": [
+    {
+     "line": "Summary: Drowners are water monsters that attack in packs near water.",
+     "drawn_from": [
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "|| Near waters",
+        "Drowners are predominantly pack creatures"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Igni and Necrophage oil.",
+     "drawn_from": [
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "|| Necrophage oil Igni"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Igni sets them alight and leaves them helpless. To deal with a pack, catch it in Yrden and then burn it.",
+     "drawn_from": [
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "susceptible to being lit afire and stunned while they screech in agony",
+        "it's possible to catch the pack in a Yrden trap, then blast the drowners with Igni"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not parry or counter their leaping attack, because it staggers you. You can counter their ordinary claw swipes.",
+     "drawn_from": [
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "Drowner's leaping attacks cannot be parried or countered",
+        "You can counterattack the claw swipes"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Disturbed ground at your feet means one is about to leap out, so roll or dodge. Do not let the pack surround you. When one dies, the others scream and stay open for a few seconds.",
+     "drawn_from": [
+      {
+       "page": "Drowner",
+       "revision": "649548",
+       "quoted": [
+        "Watch for disturbances at your feet",
+        "don't let yourself get surrounded by them",
+        "This show of mourning leaves them defenseless for several seconds."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5012,
+   "name": "Ghouls",
+   "kind": "enemy",
+   "main_page": "Ghoul",
+   "main_revision": "625026",
+   "lines": [
+    {
+     "line": "Summary: Ghouls are corpse eaters that you meet in groups wherever there are bodies. Alghouls are their stronger kind.",
+     "drawn_from": [
+      {
+       "page": "Ghoul",
+       "revision": "625026",
+       "quoted": [
+        "!! Occurrence || Anywhere near corpses",
+        "!! Variations || Alghouls",
+        "fighting a group of ghouls",
+        "!! Class || Necrophage"
+       ]
+      },
+      {
+       "page": "The Witcher 3 mutagens",
+       "revision": "620341",
+       "quoted": [
+        "stronger conterparts (drowned dead and alghouls respectively)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Necrophage oil.",
+     "drawn_from": [
+      {
+       "page": "Ghoul",
+       "revision": "625026",
+       "quoted": [
+        "!! Susceptibility || Necrophage oil"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Keep moving until one ghoul drifts away from the others, then circle it and kill it.",
+     "drawn_from": [
+      {
+       "page": "Ghoul",
+       "revision": "625026",
+       "quoted": [
+        "keep moving around until one ghoul gets separated",
+        "circle the ghoul and try to kill it"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A badly hurt ghoul that starts snarling is going into a rage and will heal most of its health. Kill it first, or use Axii to end the rage.",
+     "drawn_from": [
+      {
+       "page": "Ghoul",
+       "revision": "625026",
+       "quoted": [
+        "If a ghoul is low on health and starts snarling loudly",
+        "it will regenerate most of its health",
+        "the Axii sign works well for stopping the effects of enrage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Fight them on foot, since horseback is a poor choice against ghouls. White Orchard has three ghoul nests, which Grapeshot, Samum or Dancing Star bombs destroy.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "Fighting on horseback isn't ideal against undead enemies, like Ghouls"
+       ]
+      },
+      {
+       "page": "Monster nest",
+       "revision": "648720",
+       "quoted": [
+        "The starting region has 3 monster nests.",
+        "Bombs which do the trick are: dancing star, grapeshot and samum."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5013,
+   "name": "Nekkers",
+   "kind": "enemy",
+   "main_page": "Nekker",
+   "main_revision": "649527",
+   "lines": [
+    {
+     "line": "Summary: One nekker is weak and nimble, but they burrow and attack in packs. If you see one, expect more.",
+     "drawn_from": [
+      {
+       "page": "Nekker",
+       "revision": "649527",
+       "quoted": [
+        "Attacking in packs Burrowing underground",
+        "Individual nekkers are weak",
+        "nekkers are considerably agile",
+        "If you see one, expect anywhere from"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Ogroid oil and Northern Wind bombs.",
+     "drawn_from": [
+      {
+       "page": "Nekker",
+       "revision": "649527",
+       "quoted": [
+        "|| Northern wind Ogroid oil"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not let them circle you. Aard can knock several onto their backs so you can finish them off. Northern Wind or Dancing Star bombs thin out a big group.",
+     "drawn_from": [
+      {
+       "page": "Nekker",
+       "revision": "649527",
+       "quoted": [
+        "surrounding them",
+        "Aard can knock a nekker to its back, allowing for swift execution",
+        "Aard can also knock over several nekkers at once",
+        "bombs such as Northern Wind or Dancing Star"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A nest keeps making more nekkers until you blow it up with a Grapeshot, Samum or Dancing Star bomb.",
+     "drawn_from": [
+      {
+       "page": "Nekker",
+       "revision": "649527",
+       "quoted": [
+        "If the nest is not destroyed using either samum or grapeshot, they continue to spawn."
+       ]
+      },
+      {
+       "page": "Monster nest",
+       "revision": "648720",
+       "quoted": [
+        "Bombs which do the trick are: dancing star, grapeshot and samum."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5014,
+   "name": "Wraiths",
+   "kind": "enemy",
+   "main_page": "Wraith",
+   "main_revision": "649537",
+   "lines": [
+    {
+     "line": "Summary: Wraiths are ghosts that teleport and turn see-through. They fight up close with a sword and a lantern and hit hard.",
+     "drawn_from": [
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "ability to teleport short distances",
+        "can turn incorporeal",
+        "A wraith attacks victims with sword in one hand, and a lantern in the other",
+        "wraiths can do serious damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Yrden, Moon Dust bombs, Specter oil and Quen.",
+     "drawn_from": [
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "|| Moon dust Specter oil Yrden Quen"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When one teleports near you, dodge away at once, because it starts swinging right away.",
+     "drawn_from": [
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "dodge in any direction away from the wraith",
+        "immediately start swinging"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Trap it with Yrden or hit it with Moon Dust to make it solid. Moon Dust does not stop it teleporting. Do not get caught between several of them.",
+     "drawn_from": [
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "trapping them with Yrden or by hitting them with a Moon Dust bomb",
+        "only disable their ability to turn incorporeal, not their teleportation",
+        "caught within a flurry of wraiths"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5015,
+   "name": "Rotfiends (exploding monsters)",
+   "kind": "enemy",
+   "main_page": "Rotfiend",
+   "main_revision": "649549",
+   "lines": [
+    {
+     "line": "Summary: Rotfiends are fast pack monsters, much like drowners, that explode when badly hurt.",
+     "drawn_from": [
+      {
+       "page": "Rotfiend",
+       "revision": "649549",
+       "quoted": [
+        "rotfiends roam in packs",
+        "moveset with drowners",
+        "ends in an explosion"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Necrophage oil.",
+     "drawn_from": [
+      {
+       "page": "Rotfiend",
+       "revision": "649549",
+       "quoted": [
+        "!! Susceptibility || Necrophage oil"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When one starts to spasm, get away. You cannot damage it then, and the blast hurts whatever is near. Do not fight them crammed into tight spaces.",
+     "drawn_from": [
+      {
+       "page": "Rotfiend",
+       "revision": "649549",
+       "quoted": [
+        "uncontrollable spasm that ends in an explosion",
+        "immune to any kind of damage",
+        "extremely dangerous in tight spaces"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: One blast can set off other rotfiends in a chain.",
+     "drawn_from": [
+      {
+       "page": "Rotfiend",
+       "revision": "649549",
+       "quoted": [
+        "thus creating a deadly chain reaction"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A finishing blow on a knocked-down one kills it at once, and the gas it gives off does not harm you. You need a strong Aard to knock it down.",
+     "drawn_from": [
+      {
+       "page": "Rotfiend",
+       "revision": "649549",
+       "quoted": [
+        "Another tactic is to use the downed finisher",
+        "damaging anything else nearby except for Geralt",
+        "knocking down a Rotfiends will require considerably powered-up Aard sign"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5016,
+   "name": "Swallow potion (healing)",
+   "kind": "item",
+   "main_page": "Swallow",
+   "main_revision": "638042",
+   "lines": [
+    {
+     "line": "Summary: Swallow is a healing potion that makes your health come back faster for a short time.",
+     "drawn_from": [
+      {
+       "page": "Swallow",
+       "revision": "638042",
+       "quoted": [
+        "Accelerates Vitality regeneration."
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "Swallow: Improved Vitality regeneration both in and out of combat"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Works in and out of combat and alongside food. Healing pauses for 2 seconds when you take damage. The basic potion has 3 doses of 20 seconds each and adds 20 toxicity.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Alchemy",
+       "revision": "650480",
+       "quoted": [
+        "Can be in effect simultaneously with food"
+       ]
+      },
+      {
+       "page": "Swallow",
+       "revision": "638042",
+       "quoted": [
+        "pauses for 2 seconds upon receiving damage",
+        "!! Charge(s) || 3",
+        "!! Toxicity || 20",
+        "!! Duration || 20 s"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Craft it from 1 Dwarven spirit, 5 Celandine and 1 Drowner brain.",
+     "drawn_from": [
+      {
+       "page": "Swallow",
+       "revision": "638042",
+       "quoted": [
+        "1 × Dwarven spirit 5 × Celandine 1 × Drowner brain"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Put it in a quick slot so you can drink it mid-fight. Meditate with strong alcohol in your bag to refill it. It also counters bleeding from a griffin.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "You have 4 quickslots available to you with hotkeys",
+        "you can equip any food or potions in them"
+       ]
+      },
+      {
+       "page": "The Witcher 3 potions",
+       "revision": "631604",
+       "quoted": [
+        "meditation is still needed to replenish potions which uses up alcohol"
+       ]
+      },
+      {
+       "page": "Griffin (creature)",
+       "revision": "649463",
+       "quoted": [
+        "Swallow potion can be used to counter bleed effects"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5017,
+   "name": "Repair kits and grindstones",
+   "kind": "item",
+   "main_page": "Amateur's weapon repair kit",
+   "main_revision": "597860",
+   "lines": [
+    {
+     "line": "Summary: Repair kits fix worn weapons and armor. Grindstones and armorer's tables give your gear a short boost.",
+     "drawn_from": [
+      {
+       "page": "Amateur's weapon repair kit",
+       "revision": "597860",
+       "quoted": [
+        "repairs 15% durability on weapons"
+       ]
+      },
+      {
+       "page": "Amateur's armor repair kit",
+       "revision": "644823",
+       "quoted": [
+        "repairs 15% durability on armors"
+       ]
+      },
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Combat",
+       "revision": "650479",
+       "quoted": [
+        "sharpening his weapon on a grindstone or improving his armor on a workbench"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: To repair, pick the kit on the inventory screen, then choose the worn item. Weapon kits restore 15 percent (amateur), 40 percent (journeyman) or 90 percent (master). The amateur armor kit restores 15 percent. You can craft, loot or buy kits.",
+     "drawn_from": [
+      {
+       "page": "Amateur's weapon repair kit",
+       "revision": "597860",
+       "quoted": [
+        "|| Craft Loot Purchase"
+       ]
+      },
+      {
+       "page": "Journeyman's weapon repair kit",
+       "revision": "644826",
+       "quoted": [
+        "repairs 40% durability on weapons"
+       ]
+      },
+      {
+       "page": "Master's weapon repair kit",
+       "revision": "644827",
+       "quoted": [
+        "repairs 90% durability on weapons"
+       ]
+      },
+      {
+       "page": "Amateur's armor repair kit",
+       "revision": "644823",
+       "quoted": [
+        "repairs 15% durability on armors"
+       ]
+      },
+      {
+       "page": "Amateur's weapon repair kit",
+       "revision": "597860",
+       "quoted": [
+        "choose the item to be repaired"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A grindstone raises weapon damage by 20 percent for 15 minutes. Grindstones are usually found where there are smiths or armorers.",
+     "drawn_from": [
+      {
+       "page": "Grindstone",
+       "revision": "650543",
+       "quoted": [
+        "increases the power of your weapon by 20% for 15 minute",
+        "the grindstone and armorer's table's bonuses",
+        "in an area where there are blacksmiths or armorers"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In White Orchard there are grindstones at the Nilfgaardian Garrison, the sawmill and Willis' forge.",
+     "drawn_from": [
+      {
+       "page": "Grindstone",
+       "revision": "650543",
+       "quoted": [
+        "==== White Orchard - Nilfgaardian Garrison - Sawmill - Willis' forge"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5018,
+   "name": "Bombs that destroy monster nests",
+   "kind": "item",
+   "main_page": "Monster nest",
+   "main_revision": "648720",
+   "lines": [
+    {
+     "line": "Summary: A monster nest keeps sending out monsters until you blow it up with a Grapeshot, Samum or Dancing Star bomb.",
+     "drawn_from": [
+      {
+       "page": "Monster nest",
+       "revision": "648720",
+       "quoted": [
+        "require the use of a bomb to destroy the nest",
+        "stop the monsters from regenerating",
+        "Bombs which do the trick are: dancing star, grapeshot and samum."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Grapeshot throws shrapnel, Samum blinds and Dancing Star causes fire. You already have the Grapeshot and Samum recipes early in the game.",
+     "drawn_from": [
+      {
+       "page": "Grapeshot",
+       "revision": "648651",
+       "quoted": [
+        "Inflicts shrapnel damage",
+        "Geralt already has the formula to make it at the start of the main quest Lilac and Gooseberries."
+       ]
+      },
+      {
+       "page": "Samum",
+       "revision": "615685",
+       "quoted": [
+        "Blinds opponents within its explosion radius",
+        "Geralt already has the formula to make it at the start of Lilac and Gooseberries."
+       ]
+      },
+      {
+       "page": "The Witcher 3 bombs",
+       "revision": "619579",
+       "quoted": [
+        "Produces a fiery explosion"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Grapeshot is made from 2 Saltpeter and 2 Calcium equum. Samum takes 1 Saltpeter and 2 Celandine.",
+     "drawn_from": [
+      {
+       "page": "Grapeshot",
+       "revision": "648651",
+       "quoted": [
+        "2 × Saltpeter 2 × Calcium equum"
+       ]
+      },
+      {
+       "page": "Samum",
+       "revision": "615685",
+       "quoted": [
+        "1 × Saltpeter 2 × Celandine"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A stronger monster often appears when the nest goes, so be ready, then loot the nest. Meditate with strong alcohol to refill your bombs.",
+     "drawn_from": [
+      {
+       "page": "Monster nest",
+       "revision": "648720",
+       "quoted": [
+        "that often causes a stronger variation of the chosen monster to appear",
+        "Loot may be obtained from these nests"
+       ]
+      },
+      {
+       "page": "Meditation",
+       "revision": "626004",
+       "quoted": [
+        "potions and bombs will also be restocked"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Grapeshot also takes a big bite out of a shield user's stamina.",
+     "drawn_from": [
+      {
+       "page": "Grapeshot",
+       "revision": "648651",
+       "quoted": [
+        "chips a considerable amount of Stamina from shield-bearing enemies"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5019,
+   "name": "Moon Dust bomb",
+   "kind": "item",
+   "main_page": "The Witcher 3 bombs",
+   "main_revision": "619579",
+   "lines": [
+    {
+     "line": "Summary: Moon Dust is a bomb for monsters that change form or heal. For a while it stops them from doing either.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 bombs",
+       "revision": "619579",
+       "quoted": [
+        "temporarily prevent monsters from transforming and regenerating"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: It forces wraiths and noonwraiths to stay solid, stops a leshen turning to smoke and stops a werewolf healing. The basic bomb lasts 20 seconds. Craft it from Saltpeter and Quicksilver solution.",
+     "drawn_from": [
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "hitting them with a Moon Dust bomb"
+       ]
+      },
+      {
+       "page": "Noonwraith",
+       "revision": "649481",
+       "quoted": [
+        "Moon Dust bomb forces a noonwraith to become corporeal"
+       ]
+      },
+      {
+       "page": "Leshy",
+       "revision": "650501",
+       "quoted": [
+        "Moon Dust bombs can prevent them from transforming"
+       ]
+      },
+      {
+       "page": "The Witcher 3 bombs",
+       "revision": "619579",
+       "quoted": [
+        "1 × Saltpeter 2 × Quicksilver solution",
+        "20s Effect duration"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With it in a bomb slot you need not rely on Yrden against a ghost, so your signs are free for other uses. Wraiths can still teleport.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt - Guide to Witcher Signs",
+       "revision": "650481",
+       "quoted": [
+        "this opens up the option for you to use all of your other Signs instead of having to stick to Yrden"
+       ]
+      },
+      {
+       "page": "Wraith",
+       "revision": "649537",
+       "quoted": [
+        "not their teleportation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5020,
+   "name": "Witcher school gear sets: where to start",
+   "kind": "item",
+   "main_page": "The Witcher 3 witcher gear",
+   "main_revision": "576934",
+   "lines": [
+    {
+     "line": "Summary: Witcher school gear is crafted from diagrams that you find on treasure hunts, called Scavenger Hunts. You can pick up diagrams without starting the quest.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3 witcher gear",
+       "revision": "576934",
+       "quoted": [
+        "witcher gear must be crafted from scratch",
+        "tracked through Scavenger Hunt quests",
+        "triggering the corresponding quest itself is not needed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Cat is light armor for fast attacks. Griffin is medium armor for signs. Wolf is a medium all-rounder. Bear is heavy armor for strong attacks and Quen.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "The Cat School equipment set is Light armor",
+        "Fast attacks",
+        "As the Wolf School Gear is a Medium armor set",
+        "best style at using Signs",
+        "enhances the Strong attacks, the Rend ability and the Quen sign"
+       ]
+      },
+      {
+       "page": "Griffin School Gear",
+       "revision": "650778",
+       "quoted": [
+        "is a medium armor set"
+       ]
+      },
+      {
+       "page": "Bear School Gear",
+       "revision": "650776",
+       "quoted": [
+        "best heavy armor"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The base diagrams are in White Orchard for Viper swords (level 6), Grayrocks and Crow's Perch for Griffin (11), Kaer Morhen for Wolf (14), around Novigrad for Cat (17) and Skellige for Bear (20).",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Viper School Gear",
+       "revision": "626456",
+       "quoted": [
+        "White Orchard cemetery",
+        "Suggested Level || 6"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Griffin School Gear",
+       "revision": "626457",
+       "quoted": [
+        "Grayrocks Crow's Perch Crookback Bog",
+        "Suggested Level || 11"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Wolf School Gear",
+       "revision": "645577",
+       "quoted": [
+        "Kaer Morhen",
+        "Suggested Level || 14"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Cat School Gear",
+       "revision": "622884",
+       "quoted": [
+        "Novigrad Grassy Knoll Gustfields",
+        "Suggested Level || 17"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Bear School Gear",
+       "revision": "645588",
+       "quoted": [
+        "Skellige",
+        "Suggested Level || 20"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For Viper, one sword diagram is in the chapel basement at White Orchard cemetery, guarded by a wraith. The other is in an old watchtower west of the Ransacked Village, held by bandits.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Viper School Gear",
+       "revision": "626456",
+       "quoted": [
+        "in White Orchard cemetery, in the chapel's basement",
+        "guarded by a wraith",
+        "found near the Ransacked Village at an old watchtower",
+        "take out the deserters here",
+        "bandit camp marker"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Armorers make the armor and blacksmiths the swords. Amateur craftsmen cannot make witcher gear. Each upgrade needs its own diagram and uses up the older piece.",
+     "drawn_from": [
+      {
+       "page": "Crafting",
+       "revision": "635667",
+       "quoted": [
+        "only armorers are able to craft armor and only blacksmiths can forge true weapons"
+       ]
+      },
+      {
+       "page": "The Witcher 3 witcher gear",
+       "revision": "576934",
+       "quoted": [
+        "amateur craftsman will be unable to craft witcher gear",
+        "Each tier upgrade for each item has its own separate diagram",
+        "using the previous version as one of the crafting materials"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5021,
+   "name": "Griffin School Gear",
+   "kind": "item",
+   "main_page": "Scavenger Hunt: Griffin School Gear",
+   "main_revision": "626457",
+   "lines": [
+    {
+     "line": "Summary: Griffin School Gear is the medium armor and sword set made for signs. The base diagrams are around Grayrocks, Crow's Perch and Crookback Bog, at a suggested level of 11.",
+     "drawn_from": [
+      {
+       "page": "Griffin School Gear",
+       "revision": "650778",
+       "quoted": [
+        "is a medium armor set",
+        "one of the more sign-focused witcher sets"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Griffin School Gear",
+       "revision": "626457",
+       "quoted": [
+        "Grayrocks Crow's Perch Crookback Bog",
+        "Suggested Level || 11"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Set bonuses need the Grandmaster version from Blood and Wine. With 3 pieces, after a normal sign cast, the next one within 3 seconds costs no stamina. With all 6, Yrden traps grow and you are stronger inside them.",
+     "drawn_from": [
+      {
+       "page": "Griffin School Gear",
+       "revision": "650778",
+       "quoted": [
+        "the next Sign cast within 3 seconds will be cast in standard mode without using Stamina",
+        "The size of Yrden traps is increased by 40%",
+        "damage taken is reduced by 20%"
+       ]
+      },
+      {
+       "page": "The Witcher 3 witcher gear",
+       "revision": "576934",
+       "quoted": [
+        "Blood and Wine expansion introduces the Grandmaster tier",
+        "offer unique bonuses when worn in a school set"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: All the armor diagrams are in Dragonslayer's Grotto. The steel sword diagram is at Hindhold and the silver one is in the lighthouse at Lornruk.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Griffin School Gear",
+       "revision": "626457",
+       "quoted": [
+        "All the armor diagrams are found in Dragonslayer's Grotto",
+        "This diagram is found at Hindhold",
+        "requires traveling all the way to Lornruk",
+        "Diagram: Griffin silver sword"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In the grotto, blast the weak wall with Aard, clear the gas with Igni or Aard, and expect wraiths and an ekimmara. Hindhold has endregas and harpies. A wyvern and drowners wait at Lornruk.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Griffin School Gear",
+       "revision": "626457",
+       "quoted": [
+        "Blast it with Aard",
+        "using either Igni or Aard, temporarily dispel the clouds",
+        "an ekimmara is on the other side",
+        "guarded by endrega workers and warriors",
+        "a harpy's nest",
+        "you'll find a wyvern has made the place its home",
+        "You'll find drowners in the water"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The armorer in Midcopse sells maps to the sites.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Griffin School Gear",
+       "revision": "626457",
+       "quoted": [
+        "The easiest maps to obtain early on are the first and second from Midcopse's armorer."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5022,
+   "name": "Cat School Gear",
+   "kind": "item",
+   "main_page": "Scavenger Hunt: Cat School Gear",
+   "main_revision": "622884",
+   "lines": [
+    {
+     "line": "Summary: Cat School Gear is the light armor and sword set made for fast attacks. The base diagrams are around Novigrad, at a suggested level of 17.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "The Cat School equipment set is Light armor",
+        "Fast attacks"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Cat School Gear",
+       "revision": "622884",
+       "quoted": [
+        "Novigrad Grassy Knoll Gustfields",
+        "Suggested Level || 17"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Set bonuses need the Grandmaster version from Blood and Wine. With all 6 pieces, hits from behind do 50 percent more damage and stun, at a cost of 1 adrenaline point.",
+     "drawn_from": [
+      {
+       "page": "Cat School Gear",
+       "revision": "650779",
+       "quoted": [
+        "Rear attacks deal 50% more damage, and also stun the opponent at the cost of 1 Adrenaline Point(s)"
+       ]
+      },
+      {
+       "page": "The Witcher 3 witcher gear",
+       "revision": "576934",
+       "quoted": [
+        "Blood and Wine expansion introduces the Grandmaster tier",
+        "offer unique bonuses when worn in a school set"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The armor diagrams are under Temple Isle, in a cave you reveal with the Eye of Nehaleni. The steel sword is in Drahim Castle, the silver sword in Est Tayiar, and the crossbow on a shipwreck off a little island southwest of the Lighthouse.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Cat School Gear",
+       "revision": "622884",
+       "quoted": [
+        "All the armor diagrams are found below Temple Isle",
+        "need to use The Eye of Nehaleni to reveal the cave entrance",
+        "Head to Drahim Castle",
+        "Head to Est Tayiar",
+        "on a small island southwest of the Lighthouse",
+        "the Flying Stag"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Under Temple Isle, use the levers to turn all the statues toward the middle. Then dive into the pool that opens to get a key. Expect a golem, drowners and a tough enemy who uses signs.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Cat School Gear",
+       "revision": "622884",
+       "quoted": [
+        "make all the statues face the center of the room by pulling on the levers",
+        "dive down to grab a key",
+        "has a golem guarding the area",
+        "3 drowners",
+        "he will use some signs, like Quen"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In Est Tayiar, break the weak wall with Aard. Traders in Blackbough, Crow's Perch and Lindenvale sell maps that start the hunt.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Cat School Gear",
+       "revision": "622884",
+       "quoted": [
+        "Use Aard on it to reveal a small area",
+        "buying one of the associated maps, with the first or second in Blackbough"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5023,
+   "name": "Bear School Gear",
+   "kind": "item",
+   "main_page": "Scavenger Hunt: Bear School Gear",
+   "main_revision": "645588",
+   "lines": [
+    {
+     "line": "Summary: Bear School Gear is the heavy armor and sword set made for strong attacks and Quen. The base diagrams are in Skellige, at a suggested level of 20.",
+     "drawn_from": [
+      {
+       "page": "The Witcher 3: Wild Hunt Guide to Character Progression",
+       "revision": "651180",
+       "quoted": [
+        "enhances the Strong attacks, the Rend ability and the Quen sign"
+       ]
+      },
+      {
+       "page": "Bear School Gear",
+       "revision": "650776",
+       "quoted": [
+        "best heavy armor"
+       ]
+      },
+      {
+       "page": "Scavenger Hunt: Bear School Gear",
+       "revision": "645588",
+       "quoted": [
+        "Suggested Level || 20"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Set bonuses need the Grandmaster version from Blood and Wine. With 3 or more pieces, a broken Quen shield may come back for free. With all 6, damage from Quen abilities is much higher.",
+     "drawn_from": [
+      {
+       "page": "Bear School Gear",
+       "revision": "650776",
+       "quoted": [
+        "there is a chance a new one will be cast at no Stamina cost",
+        "Damage dealt by Abilities involving the Quen Sign is increased by 200%"
+       ]
+      },
+      {
+       "page": "The Witcher 3 witcher gear",
+       "revision": "576934",
+       "quoted": [
+        "Blood and Wine expansion introduces the Grandmaster tier",
+        "offer unique bonuses when worn in a school set"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The silver sword diagram is at Fort Etnir, the steel sword at the Ruined Inn, the crossbow in a cave on Spikeroog and the four armor diagrams in Clan Tuirseach's old castle on An Skellig.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Bear School Gear",
+       "revision": "645588",
+       "quoted": [
+        "head to Fort Etnir",
+        "the silver sword diagram",
+        "contains the steel sword diagram",
+        "This cave, located south-southwest of the Old Watchtower",
+        "a cave on Spikeroog",
+        "Clan Tuirseach's former castle on An Skellig"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Fort Etnir is guarded by gargoyles and an ice elemental. In the castle, pull the lever to open the cells, beat the wraiths, go down the hole in one cell, and use Aard on the rocks to reach the chest.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Bear School Gear",
+       "revision": "645588",
+       "quoted": [
+        "this area has a couple gargoyles and an ice elemental guarding it",
+        "turn right to see a lever on the wall",
+        "head down this hole",
+        "use Aard on the rocks to blast your way into the room"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The armorer in Kaer Trolde sells Ibrahim Savi's maps, which mark the sites.",
+     "drawn_from": [
+      {
+       "page": "Scavenger Hunt: Bear School Gear",
+       "revision": "645588",
+       "quoted": [
+        "buy one of Ibrahim Savi's maps from Kaer Trolde's armorer"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

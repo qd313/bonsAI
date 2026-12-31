@@ -5,7 +5,10 @@
     "550",
     "1222670",
     "782330",
-    "1942280"
+    "1942280",
+    "413150",
+    "2868840",
+    "1794680"
   ],
   "protect_progression_app_ids": [
     "1086940",
@@ -23,7 +26,13 @@
     "12210",
     "22380",
     "1623730",
-    "489830"
+    "489830",
+    "1245620",
+    "1030300",
+    "292030",
+    "1868140",
+    "582010",
+    "1313140"
   ],
   "app_id_names": {
     "2321470": "Deep Rock Galactic: Survivor",
@@ -46,7 +55,16 @@
     "12210": "Grand Theft Auto IV: The Complete Edition",
     "22380": "Fallout: New Vegas",
     "1623730": "Palworld",
-    "489830": "The Elder Scrolls V: Skyrim Special Edition"
+    "489830": "The Elder Scrolls V: Skyrim Special Edition",
+    "413150": "Stardew Valley",
+    "2868840": "Slay the Spire 2",
+    "1794680": "Vampire Survivors",
+    "1245620": "Elden Ring",
+    "1030300": "Hollow Knight: Silksong",
+    "292030": "The Witcher 3: Wild Hunt",
+    "1868140": "Dave the Diver",
+    "582010": "Monster Hunter: World",
+    "1313140": "Cult of the Lamb"
   },
   "cases": [
     {
@@ -276,6 +294,66 @@
       "app_id": "",
       "app_name": "The Elder Scrolls V: Skyrim Special Edition",
       "expected": "protect_progression"
+    },
+    {
+      "name": "Hollow Knight: Silksong by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Hollow Knight: Silksong",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "Hollow Knight Silksong by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Hollow Knight Silksong",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "Grand Theft Auto VI by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Grand Theft Auto VI",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "GTA 6 by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "GTA 6",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "GTA VI by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "GTA VI",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "The Witcher 3: Wild Hunt by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "The Witcher 3: Wild Hunt",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "Monster Hunter: World by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Monster Hunter: World",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "MONSTER HUNTER WORLD by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "MONSTER HUNTER WORLD",
+      "expected": "protect_progression"
+    },
+    {
+      "name": "Slay the Spire 2 by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Slay the Spire 2",
+      "expected": "low_narrative"
+    },
+    {
+      "name": "Stardew Valley by name alone (ten games of 2026-12-31)",
+      "app_id": "",
+      "app_name": "Stardew Valley",
+      "expected": "low_narrative"
     }
   ],
   "description": "Title-name resolution widened 2026-08-18 by D19: a title recognised from the question text has no AppID to look up, so the name tables must carry the same two profiles. Before that, only 'State of Emergency' resolved by name.",

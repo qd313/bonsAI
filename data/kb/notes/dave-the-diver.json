@@ -1,0 +1,288 @@
+{
+ "games": [
+  {
+   "game_id": 45,
+   "app_id": "1868140",
+   "igdb_id": null,
+   "canonical_title": "Dave the Diver",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "action-adventure",
+    "simulation"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "dave the diver",
+   "game_id": 45
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 5200,
+   "game_id": 45,
+   "section_type": "starting_out",
+   "name": "Starting out in Dave the Diver",
+   "card": "Summary: In Dave the Diver you catch fish in the Blue Hole and sell them as food at Bancho Sushi. In an early prologue mission you have to bring out seven fish, and your gear is still weak, so expect to harpoon cheap ones.\nTips: In that mission, the day does not end until the seventh fish reaches the boat. You can use that time to gather seaweed, parts and valuables over several dives.\nTips: On your phone, the iDiver app upgrades your diving gear with gold. It opens after the prologue. The first diving suit upgrade is free.\nTips: For the Weaponsmith Duff side mission, find rope and scrap iron. Finishing it opens the Weapon Shop and makes weapon crates appear in the Blue Hole.\nTips: Put dishes on the menu before the restaurant opens. If there are none, customers order Norimaki, which pays only 1 gold and lowers your score for the night.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Prepare_Sushi_Ingredients",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "7547",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5201,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Fish quality and how to get three stars",
+   "card": "Summary: Better fish quality means more meat. Except with large fish, one star is a dead fish and gives the fewest portions. Two stars is a fish caught alive with the harpoon. Three stars is a fish caught alive without the harpoon.\nTips: For three stars you normally have to put the fish to sleep with a tranquilizer or catch it in a net. Sleep is usually the better choice, since most fish can be put to sleep, while plenty of fish will not fit in a net.\nTips: With large fish, a live one hauled out by the Salvage Drone gives 27 portions of meat. A dead one hauled by the drone gives 15, and a dead one cut up with your knife gives 10. Cutting a piece first and then using the drone does not add extra.\nTips: Seahorses caught with the bug net are always three stars.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Fish",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19141",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5202,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Oxygen and getting out alive",
+   "card": "Summary: To get more oxygen for good, upgrade your Air Tank in the iDiver app. It starts at 90 bar, and the first upgrade costs 65 gold for 115 bar.\nTips: During a dive, an Oxygen Capsule refills half of your tank. Anything above full is lost, so use it when you are at half or lower. You find them in supply chests, and the Cobra Shop sometimes sells them for 10.\nTips: In the Blue Hole Depths, large clams also give air.\nTips: An Escape Pod gets you out of the Blue Hole quickly. Hold the interact button to call it. Do not let an aggressive fish attack you while calling, or the call is canceled.\nTips: Do not let your tank empty. If it does, you get to save only one item from that dive. The Sea People Bracelet charm, from the Beyond the Rock Pile mission, lets you survive for about 10 seconds after it runs out.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Oxygen_Capsule",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "10262",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5203,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Weight limit and the Cargo Box",
+   "card": "Summary: Your Cargo Box limits how much weight you can carry on a dive. Each level has a workable weight and a higher maximum. Upgrading it raises both.\nTips: Level 1 is 9 kg with a 13 kg maximum. Level 2 costs 55 gold for 13 and 19 kg, level 3 costs 110 for 19 and 28 kg, and level 4 costs 325 for 28 and 41 kg.\nTips: The Cobra Shop sometimes sells a Waterproof Box. Place it underwater, put up to 10 kg of loot in it, and the loot comes up by itself when your dive ends.\nTips: The Eco Waterproof Bag charm, from Ecowatcher level 5, raises your weight limit by 30 kg. The Salvage Drone can haul large fish out of the Blue Hole for you.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Equipment",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19118",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5204,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "How to make money",
+   "card": "Summary: Selling dishes at Bancho Sushi is the main way to make money. Heavier, higher rank fish usually sell for more, and an enhanced recipe earns a lot more.\nTips: Recipes that need seasonings or plants sell for much more than plain fish recipes. Send hired staff out on Dispatch to collect seasonings.\nTips: A dish made from a boss can only be served once and gives 10 plates. If you need money, put only that dish on the menu early in the night, then add others when it is almost sold out. Opening the menu pauses the game.\nTips: Do not load the menu with more than you can sell. Unsold dishes are thrown away, and taking a recipe off the menu also throws away what is left of it.\nTips: The Cobra Shop, open in the mornings and afternoons once unlocked, buys most things that are not fish.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Recipe_Strategy",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "16174",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5205,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Running the restaurant at night",
+   "card": "Summary: At Bancho Sushi you serve plates and keep the place running. Keep an eye on the wasabi. With none left, cooking stops until you or a trained worker refills it.\nTips: Clean up dirty dishes. A new customer who sits at an uncleaned spot gets up and leaves if it is still dirty when they are ready to order.\nTips: When pouring green tea, stop as close to the line as you can. A Good rating or better makes the customer pay 30% more. For beer, aim for about 20% foam and do not pour too fast.\nTips: Dashing is slower while you carry food, so it may be better to dash only on the way back for the next plate. Your nightly score, from 1 to 5, gives Artisan's Flame for researching new recipes. The top score needs every customer served a proper menu dish.\nTips: Followers on Cooksta come from serving proper dishes. Higher ranks bring more customers. Gold rank also needs a dish with a taste score of 125, which often means enhancing a recipe.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Bancho_Sushi",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18592",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5206,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Which staff to hire and train",
+   "card": "Summary: You can hire staff once you have served Yoshie. They cook, serve or go out on Dispatch to fetch seasonings, which arrive the next day.\nTips: Every hired worker costs pay, even in the waiting room or out on Dispatch, and pay rises with level. Special skills unlock at levels 3 and 7.\nTips: Hire cheap workers early to start collecting seasonings. Early on, one trained cook besides Bancho is enough. Yusuke and Pai have the highest top Procure stat, the one that raises how much Dispatch brings back.\nTips: For cooking, Maki has the highest top stat, and Charlie, Yone and Drae also grow into strong cooks. For serving, pick servers who can serve drinks and clean tables. El Nino and Itsuki make a good pair before you have cocktails.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Sushi_Staff_Strategy",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "15782",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5207,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Night diving and stormy nights",
+   "card": "Summary: Night diving unlocks in Chapter 2 when you start the A Noisy Customer side mission. You can spend part of the evening diving for fish that come out at night, such as moray eels.\nTips: At night you cannot go below the Medium Depth, which ends at 130 meters, because it is too dark even with the headlamp.\nTips: Some side missions only work on a stormy night. Check the Weather app on your phone, which shows today and the next two days.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/A_Noisy_Customer",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "10974",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5208,
+   "game_id": 45,
+   "section_type": "mechanic",
+   "name": "Fish Farm and vegetable farm",
+   "card": "Summary: The Fish Farm unlocks when you finish the A Noisy Customer side mission in Chapter 2. Catching two or three star fish sometimes sends eggs to the farm if there is room.\nTips: Two fish of the same kind in a tank can breed. You can sell farm fish directly or send them to the restaurant. Otto sells tank upgrades.\nTips: On Otto's vegetable farm, the garden crops need water and the rice paddy needs weeding. Add fertilizer to either one as it needs it. Rain or a sprinkler can water for you.\nTips: After the side mission A Penny for Sammy's Thoughts you can hire Sammy to work the fields. Stock his Manage tab with seeds and fertilizer, or he cannot plant or feed the crops.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Fish_Farm",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18855",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5209,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "John Watson",
+   "card": "Summary: John Watson attacks you at the start of Chapter 2 when you head down toward the depths. He uses a grenade launcher and melee charges.\nPhases: He has 120 health. After taking 60 damage he gets enraged. He then fires several grenades in the same direction and charges more often.\nTips: The launcher shows where the grenade will fly. A charge comes after he whirls his fist. Keep dodging and hit him from a distance with the harpoon or a gun from a supply box. Do not get too close, or he clubs you back with the launcher.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Going_Deeper",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "11018",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5210,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "Giant Squid",
+   "card": "Summary: The Giant Squid is a Chapter 1 boss fought in a cave under the shipwreck. It opens with a burst of ink that pushes you away without harm, then tentacles burst from the walls in fixed directions.\nWeak points: Its eye. The Red Sniper Rifle makes hitting it easiest.\nPhases: In the second phase it covers the eye with a tentacle until you get close, then it tries to smack you.\nTips: You can leave the cave and start the fight again, but most of the oxygen and ammo boxes will be gone.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Giant_Squid",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17285",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5211,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "Giant Wolf Eel",
+   "card": "Summary: The Giant Wolf Eel waits in a deep cave at the end of Chapter 2. It repeats the same attacks in the same order.\nWeak points: Its tail. It shows the tail after it turns away. Shoot it then.\nTips: When it first appears on the right and sucks you in, hold on to an anchor up top, or keep well over on the left.\nTips: Its glowing eyes in the background show where it will lunge, so move away from that spot. When it then sweeps across, going up and down, stay at the bottom and keep clear of where its head hits the floor.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Giant_Wolf_Eel",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17535",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5212,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "Truck Hermit Crab",
+   "card": "Summary: The Truck Hermit Crab is an optional boss in the Stormy Night side mission, which Sato brings up after you get the diving gloves in Chapter 2. Enter the whirlpool near the surface on a stormy night. You need no weapons for it.\nWeak points: Explosive barrels. Pick them up from the sea floor and drop them on the crab from above. Five successful hits beat it.\nTips: It flings debris at you, which can blow up the barrel you carry. It also pounds the ground so debris falls where metal scraps stick out of the ceiling. Do not stay under those spots.\nTips: To get more barrels, stay near the sea floor so it pounds the ground. Shooting its eyestalks makes it hide in its shell for a few seconds.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Truck_Hermit_Crab",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17260",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5213,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "Great White Shark Klaus",
+   "card": "Summary: Klaus is an optional boss from the Revenge Time! side mission, which Clara offers once you have done Chapter 2 and the Stormy Night mission. On a stormy night, find the whirlpool in the Shallows.\nTips: Recommended gear is an octopus charm and the Flame Sniper Rifle I. Before entering, collect oxygen bottles and other helpful items. When Klaus bites through wreckage, it frees more ammo boxes.\nPhases: Up close it snaps and rams you, and from far away it charges. At times it swims to the edge of the cave and flings whirlpools sideways across it.\nPhases: After about 400 damage it becomes enraged and more aggressive. The fight ends at about 650 damage. You get the Shark Teeth Necklace, which adds 15% harpoon damage.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Great_White_Shark_Klaus",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17227",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5214,
+   "game_id": 45,
+   "section_type": "boss",
+   "name": "Mantis Shrimp",
+   "card": "Summary: The Mantis Shrimp is an optional boss in Stormy Night 2, on a stormy night after you finish Revenge Time!. If you fail, the mission returns on another stormy night.\nWeak points: Its eyes. Shoot them when you can.\nPhases: It jabs right, then left, and rests after the left jab. Its slam pushes you with a current before it charges a punch.\nTips: To block the charged punch, pull the glowing chain at the top left of where you start, which uses the bell-like object. Do not swim directly above the shrimp, or it slams you against the roof.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Mantis_Shrimp",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17236",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5216,
+   "game_id": 45,
+   "section_type": "enemy",
+   "name": "Tiger Shark and Thresher Shark",
+   "card": "Summary: Two sharks to watch out for. The Tiger Shark winds up and then rushes straight ahead. The Thresher Shark is fast, has a quick tail slash, hits hard and chases from far off.\nTips: Against the Tiger Shark, keep your distance, dodge the charge, and shoot it as it goes past. Do not stay close, or it will follow you to bite or crush you.\nTips: After you dodge a Tiger Shark charge with the button prompt, a glint and a circle appear. Move the circle over the glint and press the button shown to stab it with your knife.\nTips: Against the Thresher Shark, bring a strong sniper rifle and stay at range. A scooter helps you get away.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Tiger_Shark",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18995",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5217,
+   "game_id": 45,
+   "section_type": "enemy",
+   "name": "Charging sharks: reef, sawshark and hammerhead",
+   "card": "Summary: The Whitetip Reefshark, Longnose Sawshark and Smooth Hammerhead all attack by charging in a straight line. Dodge, then hit them with a gun or harpoon as they swim past.\nTips: The hammerhead is stunned for a few seconds if its charge hits a wall. It also slashes three times with its head, and the third is a bit bigger.\nTips: Do not get close to the Sawshark. Its long nose can poke you as it turns, and it is hard to harpoon head on. Sometimes its charge stops you, and you must finish the button prompt to dodge or take heavy damage.\nTips: Very large creatures like sharks cannot simply be picked up asleep. The Salvage Drone can collect a sleeping reef shark or hammerhead.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Smooth_Hammerhead",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18983",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5218,
+   "game_id": 45,
+   "section_type": "enemy",
+   "name": "Moray Eel and Stingray",
+   "card": "Summary: The Moray Eel is an aggressive fish that darts at you. It swims out only at night, but by day it can attack from its hiding place if you get too close. Unlike sharks, it can turn while attacking.\nTips: Keep the moray away with your harpoon until you can catch it. The Hush Dart puts it to sleep easily, and a Net Gun catches it at once.\nTips: Unlike most large creatures, a Stingray can be held on your harpoon line, so it stays at a distance. Do not use poison on it, because it is immune.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Moray_Eel",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "18954",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5219,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Harpoon Gun and harpoon tips",
+   "card": "Summary: The Harpoon Gun is your main weapon. It never runs out of shots and reels fish in.\nUses: Upgrade it for good in the iDiver app. The first five upgrades cost 300, 700, 1,500, 4,500 and 9,700 gold and bring it to 10, 17, 24, 32 and 40 damage.\nUses: Harpoon tips are temporary extras found in weapon crates. Tranquilizer can put a fish to sleep, Shock can paralyze, Poison and Flame add damage, Ice can freeze, and Lightning jumps to nearby fish.\nTips: Tips have their own short button game to reel in tough fish. Time pauses while you do it. If you fail, the fish gets free.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Harpoon_Gun",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19065",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5220,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Getting and upgrading guns",
+   "card": "Summary: Guns come from weapon crates in the Blue Hole or from Duff's Weapon Shop. Crafting the basic Underwater Rifle there lets you take it into the Blue Hole without losing it.\nUses: The basic Underwater Rifle's blueprint unlocks after the tutorial mission. For any other gun, pick it up from crates on several dives to unlock its blueprint, then have Duff craft it.\nTips: If you cannot upgrade guns yet, finish the Sea People Language Translator mission first. You can switch guns at the storage box on your boat.\nTips: Gun Enhancement Kits found on a dive raise your gun level for a while and refill its ammo.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Weapons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19152",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5221,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Net Gun and Hush Dart",
+   "card": "Summary: The Small Net Gun and the Hush Dart, a tranquilizer gun, catch fish alive for top quality.\nUses: The net catches up to 7 fish at once. Get its blueprint by finding it 3 times, then craft it with 4 Rope, 2 Scrap Iron and 100 gold.\nUses: The Hush Dart puts most sea creatures to sleep so you can pick them up. Once its blueprint is unlocked, craft it with 2 Red Starfish, 2 Orange Starfish, 3 Copper Ore and 50 gold.\nTips: Some bigger creatures cannot be netted and break the net. You cannot just pick up a sleeping shark or ray. Some thick-shelled crustaceans block the dart.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Hush_Dart",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19013",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5222,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Red Sniper Rifle and Triple Axel",
+   "card": "Summary: Two guns you can craft. The Red Sniper Rifle is a long-range gun with a laser sight. The Triple Axel fires 3 bullets at once at short range.\nUses: Red Sniper Rifle: 32 damage, 3 shots. Find it 3 times, then craft it with 1 Glass, 2 Scrap Iron, 3 Iron Ore and 50 gold.\nUses: Triple Axel: 12 to 36 damage, 6 shots. Find it twice, then craft it with 2 Wood, 2 Rope, 3 Copper Ore and 50 gold.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Red_Sniper_Rifle",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "17810",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5223,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Salvage Drone and Crab Trap",
+   "card": "Summary: Two tools for bigger hauls. The Salvage Drone can haul large fish out of the Blue Hole. The Crab Trap is for catching crabs and lobsters.\nUses: The drone unlocks the afternoon you get the Tuna Party invitation. It has 1 use and refills between dives. More uses cost 6,300 and then 12,800 gold.\nUses: The trap is the only way to catch certain lobsters and crabs. You first use it in the A Nutritious Food for Sea People? side mission. After that, gather bait while diving.\nTips: Better bait raises the chance of rare catches. Collect your catch before the dive ends. A green check mark on the trap shows it caught something.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Equipment",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19118",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 5224,
+   "game_id": 45,
+   "section_type": "item",
+   "name": "Charms and how to unlock them",
+   "card": "Summary: Charms give bonuses. In the main game you can wear two at a time. They come from missions and from leveling up in the Ecowatcher app.\nUses: From missions: Dolphin Necklace (dash 30% faster, Defeat Pirates), Octopus Bracelet (a short dash, Investigate the Strange Coral), and Shark Teeth Necklace (15% more harpoon damage, Revenge Time!).\nUses: From Ecowatcher: level 2 resists poison, level 3 cuts damage taken by 10%, level 4 gets more minerals when mining, and level 5 adds 30 kg to your weight limit.\nTips: The Ecowatcher app opens after you do the first two side missions from Ellie.",
+   "source_url": "https://dave-the-diver.fandom.com/wiki/Charms",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "19172",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

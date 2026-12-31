@@ -135,7 +135,7 @@ class StoryGameButtonTests(StoryGameButtonBase):
             for app_id, title in self._sql("SELECT app_id, canonical_title FROM games")
             if resolve_title_spoiler_profile(app_id or "", title) == "protect_progression"
         ]
-        self.assertEqual(len(story), 18)
+        self.assertEqual(len(story), 25)
         for game in story:
             with self.subTest(game=game[1]):
                 got = await self._buttons(game)

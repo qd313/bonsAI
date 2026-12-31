@@ -1,0 +1,1784 @@
+{
+ "wiki": "https://hollowknight.fandom.com",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 42,
+ "game": "Hollow Knight: Silksong",
+ "number_range": [
+  4900,
+  4999
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "scripts/kb/fetch_wiki_live_pages.py through the wiki's own API, saved under .scratch/p120/pages/silksong/",
+ "sections": [
+  {
+   "section_id": 4900,
+   "name": "Starting out in Hollow Knight: Silksong",
+   "kind": "starting_out",
+   "main_page": "Moss Grotto",
+   "main_revision": "120721",
+   "lines": [
+    {
+     "line": "Summary: Starting out in Hollow Knight: Silksong, you play Hornet in the kingdom of Pharloom. You begin at the very bottom, in the Moss Grotto, and you fight with her Needle.",
+     "drawn_from": [
+      {
+       "page": "Moss Grotto",
+       "revision": "120721",
+       "quoted": [
+        "The Moss Grotto is the very first area in Hollow Knight: Silksong.",
+        "very bottom of Pharloom"
+       ]
+      },
+      {
+       "page": "Needle",
+       "revision": "120649",
+       "quoted": [
+        "bladed weapon wielded by Hornet"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You have 5 masks at first, which are your health, and you can heal with Bind from the start. Each Needle hit on an enemy fills your silk spool, which powers Bind.",
+     "drawn_from": [
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Hornet starts the game with 5 Masks and can obtain more."
+       ]
+      },
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "It is given to Hornet at the start of the game."
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Hornet uses her Needle to gain Silk by striking enemies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The first boss is Moss Mother, in the Grotto. Above the Grotto is Bone Bottom, a small camp and your first hub, with a gate to the Marrow.",
+     "drawn_from": [
+      {
+       "page": "Moss Mother",
+       "revision": "121063",
+       "quoted": [
+        "being the first boss fought by Hornet"
+       ]
+      },
+      {
+       "page": "Bone Bottom",
+       "revision": "119272",
+       "quoted": [
+        "small pilgrim camp above the Moss Grotto",
+        "It is the first hub settlement",
+        "through the nearby gate to The Marrow"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Sit on benches. You can restore your health, refill your tool and change your equipment there, and a bench is where you come back after you die.",
+     "drawn_from": [
+      {
+       "page": "Bench (Silksong)",
+       "revision": "118716",
+       "quoted": [
+        "Respawn at the Bench after quitting the game or dying",
+        "Replenish all health",
+        "Refill her current equipped Tool by using Shell Shards",
+        "Equip tools"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4901,
+   "name": "Healing with Bind (how to heal)",
+   "kind": "mechanic",
+   "main_page": "Bind",
+   "main_revision": "119935",
+   "lines": [
+    {
+     "line": "Summary: Bind is how you heal. It spends 9 strands of silk and gives back 3 masks almost instantly, and you can do it on the ground or in the air.",
+     "drawn_from": [
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "Hornet can heal herself almost instantly by Binding.",
+        "can be performed in the air or on the ground",
+        "Healing requires 9 Strands of Silk and heals 3 Masks."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The spool glows brightly when you have enough silk to Bind. Fill it by hitting enemies with the Needle.",
+     "drawn_from": [
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "When Hornet has enough Silk to Bind, the Spool glows brightly."
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Enemies struck with the Needle cause Hornet to gain Silk"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some tools change it. With Multibinder you heal 4 masks instead of 3, but over a longer time. Warding Bell shields you from one hit while you heal.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Allows Hornet to heal for 4 masks instead of 3. Healing 2 masks at a time over a extended duration.",
+        "Prevents Hornet from taking damage from one hit while healing"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Crests change it too. With the Reaper Crest you heal as normal, and for about 10 seconds your hits then knock extra silk out of enemies. With the Beast Crest you go into a short fury and heal by hitting enemies, up to 3 masks.",
+     "drawn_from": [
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "she can now hit enemies to drop 1-3 silk orbs",
+        "This effect lasts approximately 10 seconds.",
+        "making her enter a fury state, allowing her to heal up to 3 masks from damaging enemies",
+        "we know it is very short"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Two Crests heal another way. With the Witch Crest, roots come out around you and drain health from enemies. With the Shaman Crest you slam to the ground first, so you cannot Bind in mid air.",
+     "drawn_from": [
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "The Witch Crest makes Hornet not able to heal normally, but instead unleash many tentacles around her, leeching health from enemies.",
+        "The Shaman Crest forces hornet to slam into the ground (disabling mid-air binding)"
+       ]
+      },
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "create surrounding roots that damage and leech health"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4902,
+   "name": "Silk and Silk Skills",
+   "kind": "mechanic",
+   "main_page": "Silk",
+   "main_revision": "120821",
+   "lines": [
+    {
+     "line": "Summary: Silk is the thread in the spool under your health. It pays for healing with Bind and for Silk Skills, which are special attacks.",
+     "drawn_from": [
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Silk is represented as a spool below the health indicator."
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Silk can be used to cast Silk Skills or to Bind"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A Needle hit on an enemy gives 1 strand. Silk Spindles give 3 strands per strike until they run out, and each web on the vines gives 3 too.",
+     "drawn_from": [
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "gain Silk at a rate of 1 strand per hit",
+        "granting 3 Strand of Silk each time they are struck",
+        "the Silk Spindle runs out",
+        "Each web gives 3 silk strands."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Tap the Silk and tool button to cast your Silk Skill. Each cast costs 4 strands. The skill icon glows white when you have enough. A skill goes in a Crest's Silk Skill slot.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "can be casted by tapping the Silk/Tool button"
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Casting Silk Skills cost 4 Silk each",
+        "the icon of the Silk Skill glows white"
+       ]
+      },
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "Hunter Crest - 1 silk skill"
+       ]
+      },
+      {
+       "page": "Eva",
+       "revision": "119932",
+       "quoted": [
+        "any slot you can fit a tool or a silk skill"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Silkspear is a forward stab with the needle that hits from a distance and clears silk walls that grow back. Other skills include Thread Storm, Sharpdart, Rune Rage and Cross Stitch, which parries and hits back.",
+     "drawn_from": [
+      {
+       "page": "Silkspear",
+       "revision": "120361",
+       "quoted": [
+        "A powerful forward stab",
+        "attacks from a distance",
+        "trapped behind regenerating walls of silk"
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Silk Skills, such as Silkspear, Thread Storm, Sharpdart and Rune Rage"
+       ]
+      },
+      {
+       "page": "Cross Stitch",
+       "revision": "120425",
+       "quoted": [
+        "allows you to parry enemy attacks and counter attack instantly"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When you die your spool breaks, and it can then hold only 9 strands.",
+     "drawn_from": [
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "When Hornet dies, her Spool becomes broken and can only hold 9 Strands of Silk."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4903,
+   "name": "Crests",
+   "kind": "mechanic",
+   "main_page": "Crests",
+   "main_revision": "120984",
+   "lines": [
+    {
+     "line": "Summary: A Crest changes how Hornet attacks and which tools she can equip. There are 7 Crests, and you can change Crests and tools when you sit on a bench.",
+     "drawn_from": [
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "There are 7 different crests, each of which entirely changes Hornet's moveset and which trinkets you can equip."
+       ]
+      },
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Crests and Tools can be changed when sitting on a Bench"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You start with the Hunter Crest, which has 1 Silk Skill slot. At the start it has one of each tool color open. Wanderer, from the Chapel of the Wanderer off the Moss Grotto, strikes in quick succession and has 3 yellow, 1 red and 2 blue slots.",
+     "drawn_from": [
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "The Hunter is the first crest obtained in Silksong",
+        "Hunter Crest - 1 silk skill, 2 yellow, 2 red, 2 blue",
+        "Chapel of the Wanderer (a sub area of Moss-Grotto)",
+        "allows you to hit enemies in quick succession",
+        "Wanderer Crest - 1 silk skill, 3 yellow, 1 red, 2 blue"
+       ]
+      },
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "being equipped at the start of the game with 1 of each tool type available"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Reaper, from the Chapel of the Reaper, swings slower and heavier, with slightly more reach than Hunter and more knockback. Beast, found at Hunter's March in its own chapel, slashes like claws at short range and has no blue slots.",
+     "drawn_from": [
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "obtainable from the Chapel of the Reaper",
+        "heavy slow attacks",
+        "slightly more range than the Hunter attacks and they have more knockback",
+        "The Beast Crest is Obtainable from the Chapel of the Beast in Hunter's March.",
+        "shorter-ranged slashes in the shape of claw marks",
+        "Beast Crest - 1 silk skill, 2 yellow, 2 red, 0 blue"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Memory Lockets found around Pharloom add slots. Eva, in Weavenest Atla in the Moss Grotto, upgrades your Crests once you have enough unlocked slots.",
+     "drawn_from": [
+      {
+       "page": "Crests",
+       "revision": "120984",
+       "quoted": [
+        "can be increased by using Memory Lockets found throughout Pharloom"
+       ]
+      },
+      {
+       "page": "Eva",
+       "revision": "119932",
+       "quoted": [
+        "found in Weavenest Atla at Moss Grotto",
+        "capable of upgrading Hornet's crest system when certain requirements are met",
+        "number of unlocked slots"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4904,
+   "name": "Benches, tool refills and Shell Shards",
+   "kind": "mechanic",
+   "main_page": "Shell Shards",
+   "main_revision": "119590",
+   "lines": [
+    {
+     "line": "Summary: Shell Shards are the material that repairs and crafts your tools. You use them while resting at a bench, which is also your checkpoint.",
+     "drawn_from": [
+      {
+       "page": "Shell Shards",
+       "revision": "119590",
+       "quoted": [
+        "Shell Shards are used to repair and craft the Tools",
+        "Tools can only be repaired when resting at a Bench"
+       ]
+      },
+      {
+       "page": "Bench (Silksong)",
+       "revision": "118716",
+       "quoted": [
+        "Benches are checkpoints throughout Pharloom"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Red tools run out of uses. Different tools cost different numbers of Shell Shards to refill.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Limited use consumable abilities that have a set amount of uses"
+       ]
+      },
+      {
+       "page": "Shell Shards",
+       "revision": "119590",
+       "quoted": [
+        "different Tools require a different number of Shell Shards to be repaired"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Get Shell Shards by defeating enemies, smashing Shell Shard deposits and breaking down Shard Bundles.",
+     "drawn_from": [
+      {
+       "page": "Shell Shards",
+       "revision": "119590",
+       "quoted": [
+        "Defeating enemies",
+        "Destroying Shell Shard deposits",
+        "Breaking down Shard Bundles"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Tool Pouch upgrades give your red tools more uses, and the Crafting Kit raises their damage. To get the Crafting Kit, finish the Crawbug Clearing wish for Creige at the Halfway Home. It asks you to hunt Crawbugs in Greymoor.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "ALL TOOL USES CAN BE INCREASED BY TOOL POUCH UPGRADES"
+       ]
+      },
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Crawbug Clearing",
+        "Creige of the Halfway Home",
+        "Hunt Crawbugs in Greymoor and collect their Ragpelt",
+        "Crafting Kit"
+       ]
+      },
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "upgrade her Tool Pouch & Crafting Kit in order to increase the amount held and damage of Tools"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4905,
+   "name": "Rosaries (money)",
+   "kind": "mechanic",
+   "main_page": "Rosaries",
+   "main_revision": "120784",
+   "lines": [
+    {
+     "line": "Summary: Rosaries are the money of Pharloom. You get them from enemies, rosary caches, characters and wish rewards.",
+     "drawn_from": [
+      {
+       "page": "Rosaries",
+       "revision": "120784",
+       "quoted": [
+        "Rosaries are the currency of Pharloom",
+        "Defeating enemies",
+        "Rosary Caches",
+        "NPC rewards",
+        "Quest rewards at wish wells"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Spend them at vendors. Toll machines also take them to open up certain benches, doors and Bell Beast stations.",
+     "drawn_from": [
+      {
+       "page": "Rosaries",
+       "revision": "120784",
+       "quoted": [
+        "to buy items from the in-game NPC vendors, or can be spent on the Toll machines to unlock some Benches, Bell Beast stations or Doors"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Put Rosaries on a string so you do not lose them when you die. Strung Rosaries cannot be spent until you break the string.",
+     "drawn_from": [
+      {
+       "page": "Rosaries",
+       "revision": "120784",
+       "quoted": [
+        "Rosaries can be attached to strings, preventing them from being lost upon death. Strung Rosaries cannot be spent until the Rosary String is broken."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A vendor or a toll machine will string them for a payment. You can also find strings lying around or earn them from quests.",
+     "drawn_from": [
+      {
+       "page": "Rosaries",
+       "revision": "120784",
+       "quoted": [
+        "Paying a vendor to put Rosary Beads onto a string",
+        "Paying a Toll machine to put Rosary Beads on a string",
+        "Collecting the ones scattered across the map",
+        "Completing specific quests"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4906,
+   "name": "Cling Grip (wall jump) and Drifter's Cloak (float)",
+   "kind": "item",
+   "main_page": "Cling Grip",
+   "main_revision": "120458",
+   "lines": [
+    {
+     "line": "Summary: Cling Grip is the wall jump, and the Drifter's Cloak lets Hornet float. With Cling Grip she can grab walls and jump off them.",
+     "drawn_from": [
+      {
+       "page": "Cling Grip",
+       "revision": "120458",
+       "quoted": [
+        "Cling Grip is a Weaver Talent"
+       ]
+      },
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "allow wall grab and jump"
+       ]
+      },
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "you can float above the saws instead of jumping"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: You get Cling Grip by defeating Sister Splinter in Shellwood. For the Drifter's Cloak, finish the Flexile Spines wish. It asks you to hunt Hokers in Far Fields and hand in 25 Spine Cores.",
+     "drawn_from": [
+      {
+       "page": "Cling Grip",
+       "revision": "120458",
+       "quoted": [
+        "obtained after killing Sister Splinter in Shellwood"
+       ]
+      },
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Flexile Spines",
+        "Hunt Hokers in Far Fields and collect 25 Spine Cores",
+        "Drifter's cloak"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: While you cling, press dash to climb a short way, and jump if you reach an edge. The Ascendant's Grip tool lets you cling to a wall for as long as you like.",
+     "drawn_from": [
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Pressing dash prompt allows you to climb a short distance and then jump if you reach edge."
+       ]
+      },
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Allows Hornet to cling to walls indefinitely."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Scuttlebrace tool is another way up. Hold down and press dash to scuttle backward, up walls in your way.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "When the player holds the down key and their dash key, they will scuttle backwards and scale walls in their way"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4908,
+   "name": "Needolin",
+   "kind": "item",
+   "main_page": "Needolin",
+   "main_revision": "120741",
+   "lines": [
+    {
+     "line": "Summary: The Needolin is the ability that lets Hornet play music, using up silk as she does. Hold its button to play until you let go or run out of silk.",
+     "drawn_from": [
+      {
+       "page": "Needolin",
+       "revision": "120741",
+       "quoted": [
+        "Using it plays music while slowly draining the Silk Spool.",
+        "Music will continue until you let go or all of your Silk is expended."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Play it near a Weavenest Door to get in. Characters nearby start singing and reveal hidden lines. In a fight it calms enemies.",
+     "drawn_from": [
+      {
+       "page": "Needolin",
+       "revision": "120741",
+       "quoted": [
+        "Using it near a Weavenest Door allows you to enter.",
+        "Near NPCs, they will start singing along and reveal hidden dialogue",
+        "the Needolin will pacify enemies"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can only use it on the ground, and getting attacked stops it. It drains silk while you play, so check you have enough left to heal.",
+     "drawn_from": [
+      {
+       "page": "Needolin",
+       "revision": "120741",
+       "quoted": [
+        "Needolin can only be used on the ground. Getting attacked cancels the ability.",
+        "slowly draining the Silk Spool"
+       ]
+      },
+      {
+       "page": "Bind",
+       "revision": "119935",
+       "quoted": [
+        "Healing requires 9 Strands of Silk"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4909,
+   "name": "Needle upgrades",
+   "kind": "item",
+   "main_page": "Needle",
+   "main_revision": "120649",
+   "lines": [
+    {
+     "line": "Summary: The Needle is Hornet's weapon, and Pinmaster Plinney can upgrade it up to four times so it hits harder.",
+     "drawn_from": [
+      {
+       "page": "Needle",
+       "revision": "120649",
+       "quoted": [
+        "bladed weapon wielded by Hornet",
+        "The Needle can be upgraded by Pinmaster Plinney up to four times."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Find Plinney in upper Bellhart after you defeat Widow.",
+     "drawn_from": [
+      {
+       "page": "Pinmaster Plinney",
+       "revision": "119516",
+       "quoted": [
+        "An NPC in upper Bellhart village after you defeat the Widow."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Damage starts at 5 and each upgrade adds 4, up to 21. The first upgrade is free. The later three need Pale Oil, and the last two also cost 450 and then 680.",
+     "drawn_from": [
+      {
+       "page": "Needle",
+       "revision": "120649",
+       "quoted": [
+        "Each upgrade adds four additional damage.",
+        "Default weapon",
+        "Free",
+        "1 Pale Oil",
+        "450 + 1 Pale Oil",
+        "680 + 1 Pale Oil"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Keep hitting enemies with it, since that fills the silk you need to heal and cast skills.",
+     "drawn_from": [
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "Hornet uses her Needle to gain Silk by striking enemies",
+        "Silk can be used to cast Silk Skills or to Bind"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4910,
+   "name": "Red tools: pins, traps and bombs",
+   "kind": "item",
+   "main_page": "Category:Tools",
+   "main_revision": "120661",
+   "lines": [
+    {
+     "line": "Summary: Red tools are items with a limited number of uses, such as throwing pins, traps and bombs. Most are refilled at a bench with Shell Shards.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Limited use consumable abilities that have a set amount of uses"
+       ]
+      },
+      {
+       "page": "Shell Shards",
+       "revision": "119590",
+       "quoted": [
+        "Tools can only be repaired when resting at a Bench"
+       ]
+      },
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Some special tools like Flea Brew require heading to specific areas in order to refill the canister."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Straight Pin throws one pin and Threefold Pin throws three in a spread. Longpin is a heavy throw that arcs downward.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Throws a single pin in a straight line",
+        "Throws out 3 projectiles in a spread pattern.",
+        "Heavy throwable that arcs downward"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Sting Shard hangs a trap in mid air, and you can bounce off it with the Needle to reach platforms. Tacks scatter on the ground and can hurt an enemy more than once.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "suspends itself mid-air. It can be utilised to Needle-bounce and reach platforms.",
+        "fall to the ground and damage any enemy that steps onto them. Can deal damage multiple times."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Pimpillo explodes on impact or when its fuse sets it off. Stand clear, because the blast can hurt you too.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Explodes on impact or when ignited by its fuse. Dangerous to friends and foes alike."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Tacks are the reward for the Roach Guts wish from Crull and Benjin in Sinner's Road.",
+     "drawn_from": [
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Roach Guts",
+        "to give to Crull and Benjin in Sinner's Road",
+        "Tacks"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4911,
+   "name": "Blue tools: Warding Bell, Fractured Mask and more",
+   "kind": "item",
+   "main_page": "Category:Tools",
+   "main_revision": "120661",
+   "lines": [
+    {
+     "line": "Summary: Blue tools improve things you already do, such as healing with Bind, gaining silk or using red tools.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Tools that apply buffs or effects to previously existing abilities like Silk Skills, Binding, or Red Tools.",
+        "help with Silk obtainment"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Warding Bell blocks one hit while you heal and hurts enemies close by. Fractured Mask saves you once from a deadly hit, then breaks, and resting at a bench repairs it.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Prevents Hornet from taking damage from one hit while healing and also damages enemies that come near her.",
+        "Protects the wearer from lethal damage once before breaking"
+       ]
+      },
+      {
+       "page": "Shell Shards",
+       "revision": "119590",
+       "quoted": [
+        "Tools can only be repaired when resting at a Bench"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Multibinder heals 4 masks instead of 3. Quick Sling doubles the number of tools you throw. Claw Mirror damages enemies around you when you Bind.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Allows Hornet to heal for 4 masks instead of 3.",
+        "Doubles the number of tools thrown.",
+        "Damages surrounding enemies when binding."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Druid's Eye gives you silk when you take damage. Get it from the Moss Druid for the Mossberry Brew wish.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Generates half a segment of silk when you take damage."
+       ]
+      },
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Mossberry Brew",
+        "Moss Druid",
+        "Druid's eye"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Pollip Pouch adds poison to your equipped tools. To get it, gather Pollip Hearts for Greyroot. They come from the purple flowers in Shellwood.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Applies a damage over time effect onto equipped tools."
+       ]
+      },
+      {
+       "page": "Shellwood",
+       "revision": "120368",
+       "quoted": [
+        "pollip pouch (obtained from greyroot via the pollip hearts quest)"
+       ]
+      },
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Collect Pollip Hearts from the purple flowers of Shellwood."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4912,
+   "name": "Yellow tools: Compass, Magnetite Brooch and more",
+   "kind": "item",
+   "main_page": "Category:Tools",
+   "main_revision": "120661",
+   "lines": [
+    {
+     "line": "Summary: Yellow tools are tools you equip for small bonuses that work on their own.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Tools equipped to apply small, passive buffs to the player."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Compass shows your spot on the map. Magnetite Brooch pulls rosaries toward you. Shard Pendant makes enemies drop more Shell Shards.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Shows the player's location on the map",
+        "Pulls rosaries toward the player",
+        "Increases the amount of shell shards dropped by enemies."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Weighted Belt reduces how far you are knocked back, both when you strike and when you are hit. Silkspeed Anklets speed up your sprint but slowly use silk.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Reduces knockback from needle hits and from taking damage",
+        "Increases the players run speed when they hold the dash key, after a small while it will drain a segment of silk"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Be careful with Barbed Bracelet. It doubles the damage you take, in return for a stronger Needle.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Increases damage received by 2x and Increases needle damage dealt by 1.25x"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Scuttlebrace lets you hold down and dash to scuttle backward and up walls in the way.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "When the player holds the down key and their dash key, they will scuttle backwards and scale walls in their way"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4913,
+   "name": "Maps and the mapmaker Shakra",
+   "kind": "item",
+   "main_page": "Shakra",
+   "main_revision": "120539",
+   "lines": [
+    {
+     "line": "Summary: Shakra is your source of maps in Pharloom. She provides charts, compasses and other tools.",
+     "drawn_from": [
+      {
+       "page": "Shakra",
+       "revision": "120539",
+       "quoted": [
+        "she was directly confirmed to be the source of mapping tools for Hornet, who will provide charts, compasses, and various other tools"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Watch for golden rings scattered around. They show that she is near.",
+     "drawn_from": [
+      {
+       "page": "Shakra",
+       "revision": "120539",
+       "quoted": [
+        "scattered golden rings signal her presence"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If you cannot find her, go to her camp in Bellhart. Above the bell station and to its right is a platform with a ring. Strike it to call her.",
+     "drawn_from": [
+      {
+       "page": "Shakra",
+       "revision": "120539",
+       "quoted": [
+        "she can be called by striking the ring on the platform to the right and above the bell station in Bellhart",
+        "Shakra refers to this area as her camp"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Equip the Compass, a yellow tool, to see where you are on the map.",
+     "drawn_from": [
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "Shows the player's location on the map"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4914,
+   "name": "More masks and silk (health upgrades)",
+   "kind": "item",
+   "main_page": "Hornet (Silksong)",
+   "main_revision": "120991",
+   "lines": [
+    {
+     "line": "Summary: Masks are your health and your spool holds your silk. You start with 5 masks and can get more, and Spool Fragments make the spool longer.",
+     "drawn_from": [
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Hornet starts the game with 5 Masks and can obtain more."
+       ]
+      },
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "by collecting Spool Fragments"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Hidden Hunter wish rewards a Mask Shard. In it you hunt down the thief who took a keepsake from Gilly. Look by the Bellshrine that sits between the Deep Docks and the Far Fields. The Deep Docks also hold mask pieces.",
+     "drawn_from": [
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "The Hidden Hunter",
+        "Track the one who stole Gilly's keepsake near the Bellshrine between Deep Docks and Far Fields",
+        "Mask Shard"
+       ]
+      },
+      {
+       "page": "Deep Docks",
+       "revision": "120592",
+       "quoted": [
+        "2 Mask Pieces"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Two Spool Fragments make one Silk Spool, which holds 1 more strand. You can complete 9 Silk Spools, and the Balm for the Wounded wish rewards a fragment.",
+     "drawn_from": [
+      {
+       "page": "Silk",
+       "revision": "120821",
+       "quoted": [
+        "2 Spool Fragments are required to make one Silk Spool. Each Spool holds 1 strand of Silk.",
+        "Hornet can collect 9 Silk Spools throughout the game"
+       ]
+      },
+      {
+       "page": "Quests",
+       "revision": "121000",
+       "quoted": [
+        "Balm for the Wounded",
+        "Spool Fragment"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Lifeblood masks are extra health that does not last. The Plasmium Phial tool gives one, and up to 3 stack.",
+     "drawn_from": [
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Lifeblood Masks, granted by Lifeblood needles or Lifeblood cocoon, are temporary masks."
+       ]
+      },
+      {
+       "page": "Category:Tools",
+       "revision": "120661",
+       "quoted": [
+        "grants a lifeblood mask, up to 3 can be stacked at once"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4915,
+   "name": "Moss Mother",
+   "kind": "boss",
+   "main_page": "Moss Mother",
+   "main_revision": "121063",
+   "lines": [
+    {
+     "line": "Summary: Moss Mother is the first boss, in the Old Church in the Moss Grotto. She bursts out of a cocoon and then flies around a small arena.",
+     "drawn_from": [
+      {
+       "page": "Moss Mother",
+       "revision": "121063",
+       "quoted": [
+        "being the first boss fought by Hornet",
+        "Old Church, a sub-area of the Moss Grotto",
+        "explodes out of a plant-like cocoon",
+        "Moss Mother hovers and glides around the small arena."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Swoop: she dives with her stinger toward you, then slides across about half the floor. Headbutt: she rams the ceiling, and either 3 stalactites or 1 to 2 small spiny moss grubs fall.",
+     "drawn_from": [
+      {
+       "page": "Moss Mother",
+       "revision": "121063",
+       "quoted": [
+        "flies down in a small dive with her stinger pointed in Hornet's direction",
+        "slides her body across roughly half of the arena",
+        "slams her head into the ceiling of the arena causing either 3 stalactites or 1-2 small spiny"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Slash down on her halfway through the swoop. A small puff of dust shows where something will fall, about half a second before it does.",
+     "drawn_from": [
+      {
+       "page": "Moss Mother",
+       "revision": "121063",
+       "quoted": [
+        "it helps to down slash on her midway through the swoop",
+        "indicated by a small puff of dust that lasts half a second before the object falls"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The falling things do not always drop together, so keep watching. She always tries to drift back to the middle of the room before attacking.",
+     "drawn_from": [
+      {
+       "page": "Moss Mother",
+       "revision": "121063",
+       "quoted": [
+        "The objects may not all fall at once, but can be staggered",
+        "She always tries to return to the middle of the room"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4916,
+   "name": "Bell Beast",
+   "kind": "boss",
+   "main_page": "Bell Beast",
+   "main_revision": "120775",
+   "lines": [
+    {
+     "line": "Summary: Bell Beast is a boss in the Marrow. She is trapped in silk that only Silkspear can clear, and she attacks once you free her.",
+     "drawn_from": [
+      {
+       "page": "Bell Beast",
+       "revision": "120775",
+       "quoted": [
+        "She is initially found in the Marrow, where she is trapped in Silk which can only be cleared by a Silkspear attack. Once the Bell Beast is freed, she attacks Hornet."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Charge: she digs without a growl, then rushes you. Launch: she growls, then leaps in an arc to the other side. Throw: she digs quietly in a smaller patch and throws a bell to each side, which bounces once and rolls off.",
+     "drawn_from": [
+      {
+       "page": "Bell Beast",
+       "revision": "120775",
+       "quoted": [
+        "without making any growling noises, before surfacing and rushing at Hornet",
+        "growls before jumping up in the air and arching to land on the other side of the arena",
+        "silently digs in the ground, with a smaller width",
+        "launching a bell on both sides of herself",
+        "bounces once before rolling to either edge"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: After about 15 hits she screams, and bells also start to drop from the ceiling.",
+     "drawn_from": [
+      {
+       "page": "Bell Beast",
+       "revision": "120775",
+       "quoted": [
+        "She enters Phase 2 at 15 hits",
+        "after a scream",
+        "fall from the roof"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: All her attacks do double damage, falling bells too. Listen for the growl to tell the leap from the charge, and watch for dust that warns of a ceiling bell.",
+     "drawn_from": [
+      {
+       "page": "Bell Beast",
+       "revision": "120775",
+       "quoted": [
+        "Bell Beast does double damage with all attacks, including falling bells.",
+        "telegraphed by dust falling from the ceiling"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: She always opens with a charge from the right. She goes down after about 30 hits, and one Silkspear counts as 3. Beating her opens travel between bell stations.",
+     "drawn_from": [
+      {
+       "page": "Bell Beast",
+       "revision": "120775",
+       "quoted": [
+        "Bell Beast will always start the battle with a Charge attack starting from the right side of the arena.",
+        "The fight ends at around 30 hits.",
+        "Silk Spear does 3 hits",
+        "she can be used to travel between the different bell stations"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4917,
+   "name": "Lace",
+   "kind": "boss",
+   "main_page": "Lace",
+   "main_revision": "120910",
+   "lines": [
+    {
+     "line": "Summary: Lace is a fencer who fights with a pin. You fight her in the Deep Docks, where she lunges, slashes and counters.",
+     "drawn_from": [
+      {
+       "page": "Lace",
+       "revision": "120910",
+       "quoted": [
+        "her movements in her fight resemble that of a fencer's",
+        "Lace holds her pin up",
+        "Lace's first encounter is within the Deep Docks.",
+        "Lunge: Lace dashes forwards",
+        "Parry & Riposte"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Lunge: a dash covering about half the platform. Double Cut: two big overhead slashes that carry her forward. Balestra: she leaps, slashes a full circle, then jabs down at an angle and may change aim to follow you.",
+     "drawn_from": [
+      {
+       "page": "Lace",
+       "revision": "120910",
+       "quoted": [
+        "covering roughly 50% of it",
+        "making large arcs over her head with her pin. Each slash moves her forwards",
+        "slashes a full circle around her body",
+        "Lace can change the direction of her jab depending on Hornet"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: After she staggers she also does Whirlwind. A white circle appears in the air, she slashes 4 times inside it, then slams down.",
+     "drawn_from": [
+      {
+       "page": "Lace",
+       "revision": "120910",
+       "quoted": [
+        "This attack is only used when Lace reaches phase 2(marked by Lace staggering).",
+        "a white circle is highlighted mid-air somewhere in the arena",
+        "a flurry of 4 slashes within the highlighted region",
+        "Lace slams down from that position"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not hit her while she holds her pin up. She blocks for about half a second, and a hit then makes her answer with a flurry that can cost 2 masks.",
+     "drawn_from": [
+      {
+       "page": "Lace",
+       "revision": "120910",
+       "quoted": [
+        "She holds this position for about half a second, and if she is struck in that time, she retaliates",
+        "she initially takes one Mask of damage",
+        "dealing an additional Mask of damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Stay out of the white circle. The small flourish at the end of an attack can also hurt you, and it knocks away thrown tools.",
+     "drawn_from": [
+      {
+       "page": "Lace",
+       "revision": "120910",
+       "quoted": [
+        "Doing this deals damage to Hornet if she is caught in it, and deflects projectiles that are thrown at her.",
+        "If Hornet is caught in this attack"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4918,
+   "name": "Fourth Chorus",
+   "kind": "boss",
+   "main_page": "Fourth Chorus",
+   "main_revision": "119940",
+   "lines": [
+    {
+     "line": "Summary: Fourth Chorus is a metal machine boss in the Deep Docks, fought over lava. It appears after you finish the Flexile Spines wish and get the Drifter's Cloak.",
+     "drawn_from": [
+      {
+       "page": "Fourth Chorus",
+       "revision": "119940",
+       "quoted": [
+        "It appears in Deep Docks after completing the Flexile Spines Quest",
+        "receiving the Drifters Cloak",
+        "It's described as a metal automation",
+        "Falling into the lava"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Only hits on its head hurt it.",
+     "drawn_from": [
+      {
+       "page": "Fourth Chorus",
+       "revision": "119940",
+       "quoted": [
+        "The boss only takes damage from hits on its head"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: It slams a top hand down, which removes that bit of platform for a while, or swipes a lower hand across the screen. After a stagger, lava balls also rain from the ceiling. After 3 staggers, updrafts appear on both sides of a smaller platform.",
+     "drawn_from": [
+      {
+       "page": "Fourth Chorus",
+       "revision": "119940",
+       "quoted": [
+        "slams down vertically with one of its two top hands, or swipes horizontally across the screen with one of its bottom two hands",
+        "temporarily destroys the platform underneath it",
+        "causes lava balls to rain down from the ceiling",
+        "which comes after 3 staggers, upward drafts will appear to the left and right of the battle platform, which is now slightly smaller"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Falling in the lava costs 2 masks and a lava ball costs 1.",
+     "drawn_from": [
+      {
+       "page": "Fourth Chorus",
+       "revision": "119940",
+       "quoted": [
+        "Falling into the lava there deals two masks of damage.",
+        "Coming into contact with one does one mask of damage."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In the last stage you can ride an updraft up and hit the magma blocks in the ceiling, one on each side. A boulder then falls and crushes its head. You can also just keep hitting the head.",
+     "drawn_from": [
+      {
+       "page": "Fourth Chorus",
+       "revision": "119940",
+       "quoted": [
+        "by riding them to the top and hitting the magma blocks (one on each side) in the ceiling. This causes a Boulder to fall and crush",
+        "While it's possible to beat Fourth Chorus by attacking its head until it falls"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4919,
+   "name": "Moorwing",
+   "kind": "boss",
+   "main_page": "Moorwing",
+   "main_revision": "120475",
+   "lines": [
+    {
+     "line": "Summary: Moorwing is a flying boss in Greymoor, to the left of the Bellway station.",
+     "drawn_from": [
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "can be found in the Greymoor area left of the Bellway station",
+        "Moorwing has brownish wings"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 1: a side dive, many quick downward slashes and a bone saw thrown along the ground. Phase 2: it can also throw two saws along the ground at once, or two in a circle downward that make you jump twice.",
+     "drawn_from": [
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "those being a side dive, many quick slashes downwards and throwing a bone saw along the ground",
+        "throwing two bone saws in a circle downwards making you have to jump twice",
+        "but with two saws instead of just one"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Do not be under it when it falls, or you lose 2 masks. Its attacks start out a bit sideways, so dash out of the way. In phase 1 you can stay under it and strike up. You can also pogo on top of it.",
+     "drawn_from": [
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "make sure you're not beneath it, or you will be dealt 2 masks of damage",
+        "attacks will start slightly in a horizontal direction, allowing you to dash out of the way",
+        "During the first phase, you can stay under it and attack upwards",
+        "you can pogo on top of the boss"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With the Drifter's Cloak, float over the saws instead of jumping. Staying below it while it throws the circular saws means you only jump once.",
+     "drawn_from": [
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "If you have the drifter's cloak, you can float above the saws instead of jumping",
+        "Remaining below the Moorwing while the circular saws are being thrown will also allow you to only jump once"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Heal during the multi-slash or right after you dodge the dive. Keep it mid-arena, since objects get in your way too far right. You can ask Zaza and its rider to help you fight it.",
+     "drawn_from": [
+      {
+       "page": "Moorwing",
+       "revision": "120475",
+       "quoted": [
+        "The best time to heal is generally while the Moorwing is making a multi-slash, or immediately after you avoid the side dive.",
+        "too far right will put objects in the way of combat",
+        "You can fight Moorwing with Garmond and Zaza by requesting them to aid you"
+       ]
+      },
+      {
+       "page": "Hornet (Silksong)",
+       "revision": "120991",
+       "quoted": [
+        "Garmond appears to be the rider, while Zaza appears to be mount."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4920,
+   "name": "Sister Splinter",
+   "kind": "boss",
+   "main_page": "Sister Splinter",
+   "main_revision": "120797",
+   "lines": [
+    {
+     "line": "Summary: Sister Splinter is a boss in Shellwood. Beating her gives you Cling Grip, the wall jump.",
+     "drawn_from": [
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "appearing in Shellwood",
+        "The reward for beating her is Cling Grip"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 1: claw slams on the ground, and sharp vines that shrink your space. Phase 2: she also summons Splinterbarks. Phase 3: vine bars split the arena into tiny parts.",
+     "drawn_from": [
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "alternating claw ground pounds",
+        "summon sharp vines which will impede your movements by limiting the arena size",
+        "will summon Splinterbarks",
+        "Which will separate the arena into tiny parts"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Three normal hits or one Silkspear break a vine. Break the vine bars fast. You can stop her for a moment by knocking her off the ceiling, but do not stand under her, or you lose 2 masks.",
+     "drawn_from": [
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "hitting them three times with a normal attack or once with a silk spear",
+        "make sure to break them quickly",
+        "You can temporarily stop her by knocking her off the ceiling",
+        "if she lands on you, you will take 2 masks of damage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Slash upward and keep the Splinterbarks above you. Her attacks can destroy her own Splinterbarks and vines, so lure her into doing it. Dust at the top shows where bars will come.",
+     "drawn_from": [
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "slash up and try to keep them above you",
+        "Sister Splinter can instantly kill her minions and break her vines, which is very useful if you bait her into it.",
+        "by looking at the dust on the top of the fight"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can get a few hits in before the fight starts by jumping up and striking her.",
+     "drawn_from": [
+      {
+       "page": "Sister Splinter",
+       "revision": "120797",
+       "quoted": [
+        "You may deal a few hits of damage to the boss by jumping into the air and smacking her before the battle begins."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4921,
+   "name": "Widow",
+   "kind": "boss",
+   "main_page": "Widow",
+   "main_revision": "120798",
+   "lines": [
+    {
+     "line": "Summary: Widow is a boss in Bellhart who attacks with bells and slashes.",
+     "drawn_from": [
+      {
+       "page": "Widow",
+       "revision": "120798",
+       "quoted": [
+        "Widow is a boss in Hollow Knight: Silksong located in Bellhart.",
+        "Launches bells"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 1: she fires bells straight or at an angle, slashes diagonally down from the air and then at you, and runs along the floor before calling bells up from the ground.",
+     "drawn_from": [
+      {
+       "page": "Widow",
+       "revision": "120798",
+       "quoted": [
+        "Launches bells with either a straight or diagonal trajectory.",
+        "Appears in the air then slashes downwards diagonally and slashes towards you",
+        "Runs across the floor and after 3 seconds summons bells from the ground"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 2: she comes back faster. Her slashes start on the floor.",
+     "drawn_from": [
+      {
+       "page": "Widow",
+       "revision": "120798",
+       "quoted": [
+        "she comes back faster",
+        "Her slash attacks starts on the floor"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Her air slash and the bells from the ground cost 2 masks each. When she scuttles in the air a slash is coming, so climb a wall or pogo on her as she lands.",
+     "drawn_from": [
+      {
+       "page": "Widow",
+       "revision": "120798",
+       "quoted": [
+        "slashes towards you dealing two masks of damage",
+        "summons bells from the ground dealing two masks of damage",
+        "When she scuttles in the air she is going to do her slash attack so wall climb or pogo when she lands"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 4922,
+   "name": "Last Judge",
+   "kind": "boss",
+   "main_page": "Last Judge",
+   "main_revision": "120603",
+   "lines": [
+    {
+     "line": "Summary: Last Judge is a boss in the Blasted Steps who fights with a bell swung like a flail. You reach it after you find and activate all five grand bells of Pharloom.",
+     "drawn_from": [
+      {
+       "page": "Last Judge",
+       "revision": "120603",
+       "quoted": [
+        "found in the Blasted Steps",
+        "requires finding and activating all five grand bells throughout Pharloom",
+        "Last Judge spins her bell",
+        "During the flail attack"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 1: spins the bell around, throws it forward and reels it back, jumps over you, or slams it down on you.",
+     "drawn_from": [
+      {
+       "page": "Last Judge",
+       "revision": "120603",
+       "quoted": [
+        "spins her bell in a circle",
+        "tosses her bell forward in the air, before reeling it back in across the ground",
+        "will jump above Hornet and slam her bell into the ground",
+        "will jump over Hornet"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 2 sets the bell on fire: rings of sparks ignite, the thrown bell explodes, slams set the whole floor alight and a dash leaves pillars of fire.",
+     "drawn_from": [
+      {
+       "page": "Last Judge",
+       "revision": "120603",
+       "quoted": [
+        "ignite her bell with fire",
+        "choreographed rings of sparks",
+        "it will shortly explode within a small radius",
+        "the floor of the entire arena will shortly catch on fire",
+        "spawning pillars of fire"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Phases: Phase 3 is the same but much faster. It opens with a spin of about 8 seconds that ends with the Judge stumbling to its knees.",
+     "drawn_from": [
+      {
+       "page": "Last Judge",
+       "revision": "120603",
+       "quoted": [
+        "but much much faster",
+        "lasts roughly 8 seconds before shortly stumbling to her knees"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Be off the floor when a flaming slam lands. Do not relax when its health runs out. Smoke and a huge cloud of sparks follow and explode about 10 times, and dying there means fighting it again.",
+     "drawn_from": [
+      {
+       "page": "Last Judge",
+       "revision": "120603",
+       "quoted": [
+        "the floor of the entire arena will shortly catch on fire",
+        "gigantic cloud of sparks",
+        "explode roughly 10 times. If you are caught in the blast and die, you will have to fight Last Judge again."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,303 @@
+{
+ "games": [
+  {
+   "game_id": 40,
+   "app_id": "413150",
+   "igdb_id": null,
+   "canonical_title": "Stardew Valley",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "simulation",
+    "life"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "stardew valley",
+   "game_id": 40
+  },
+  {
+   "alias": "stardew",
+   "game_id": 40
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 4700,
+   "game_id": 40,
+   "section_type": "starting_out",
+   "name": "Starting out in Stardew Valley",
+   "card": "Summary: Starting out on your farm, you have five tools: axe, hoe, watering can, pickaxe and scythe. Till soil, plant seeds and water them every day, then sell the harvest for gold.\nTips: Parsnips are a quick first crop at 4 days. Talk to every villager you meet. On day 2 accept Willy's invite to get a fishing pole. The Mines open from day 5. The mayor opens the Community Center early in the first year. The scythe clears grass and weeds and uses no energy. A season lasts 28 days.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Farming",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60890",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4701,
+   "game_id": 40,
+   "section_type": "mechanic",
+   "name": "Making money early",
+   "card": "Summary: To make money early, grow crops, gather wild plants and fish, then put what you do not need in the Shipping Bin on your farm to sell it.\nTips: In spring, Potatoes are a strong first pick (50g seed, sells for 80g). Cauliflower is a good mid-season crop. Strawberry seeds come from the Egg Festival and the plants keep producing. From year 2 they pay best if you have seeds ready to plant on the first day of spring. In summer, Blueberries pay the most. In fall, Cranberries need little work for a big payoff. Wild Horseradish, Leeks and Dandelions can be picked up in spring for free.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Farming",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60890",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4702,
+   "game_id": 40,
+   "section_type": "mechanic",
+   "name": "How fishing works",
+   "card": "Summary: To fish, stand by water with a rod, hold the button to set how far you cast, and let go. When an exclamation point appears, press to hook the fish.\nTips: Hold to raise the green bar and let go to let it drop. Keep the fish inside the bar until the catch meter is full. A higher Fishing level makes the bar wider. If a chest shows up, hold the bar over it too, but you only get it if you also land the fish. Keep one inventory slot free. Seaweed and algae can be eaten for energy so you can keep fishing.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Fishing",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60944",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4703,
+   "game_id": 40,
+   "section_type": "mechanic",
+   "name": "Friendship, hearts and dating",
+   "card": "Summary: Friendship with villagers is counted in hearts, 250 points each. Talk to people once a day and give gifts they like to raise it.\nTips: Item delivery quests from the board outside Pierre's store give a big boost. Skipping a day of talking slowly lowers friendship. To date someone you can marry, give a bouquet at 8 hearts (sold at Pierre's). At 10 hearts, give a Mermaid's Pendant to propose. Do not dig through trash cans when villagers are close, or you lose friendship. Linus is the exception and gains it. Do not hit villagers with the slingshot.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Friendship",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60729",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4704,
+   "game_id": 40,
+   "section_type": "mechanic",
+   "name": "Gifts: what to give villagers",
+   "card": "Summary: Each villager takes one gift a day and two a week. A birthday gift is always allowed and counts 8 times as much, good or bad. Your spouse can take one every day.\nTips: Nearly everyone loves a Pearl or Golden Pumpkin. Most also love a Prismatic Shard, but do not give one to Haley. Most love a Rabbit's Foot, but do not give one to Penny. Most cooked dishes, flowers, gems, vegetables, tree fruit and artisan goods are liked, with some exceptions. Higher quality liked and loved gifts give more. Do not give trash, bait, ore, Sap or Hay. Most people also dislike fish, seeds and resources like stone. Open a villager on the Social Tab to see what you have learned about their taste.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Gifts",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60111",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4705,
+   "game_id": 40,
+   "section_type": "mechanic",
+   "name": "The day clock, seasons and passing out",
+   "card": "Summary: A day runs from 6am to 2am. You get tired at midnight, and if you are still out at 2am you pass out and can lose up to 1,000g.\nTips: Get to bed before 2am. Each season is 28 days. On the first day of a new season, leftover crops die, except ones that grow across two or more seasons, such as Corn and Wheat from summer into fall. Do not plant late in a season unless there is time to harvest. In winter you cannot plant normal crops outside, but Winter Seeds grow. The repaired Greenhouse grows crops all year.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Time",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61421",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4706,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Community Center: how it works",
+   "card": "Summary: The Community Center is where you donate items in sets called bundles. Each bundle pays a small reward, and finishing a whole room unlocks something big.\nTips: Once the mayor unlocks it, go in. A letter from the Wizard comes the next day, so visit his tower. Then start in the Crafts Room. More rooms open as you finish bundles. Rewards: Crafts Room opens the Quarry, Pantry fixes your Greenhouse, Fish Tank clears a boulder and gets you a Copper Pan, Boiler Room repairs the minecarts, Vault repairs the bus, Bulletin Board raises friendship with villagers you have met and cannot marry. There is also a remixed set of bundles, so yours may ask for other items. The Joja form is the paid alternative.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Community_Center",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61161",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4707,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Crafts Room bundles",
+   "card": "Summary: The Crafts Room is the first Community Center room. Its standard bundles are mostly wild finds, and finishing them repairs the bridge to the Quarry.\nTips: Spring needs Wild Horseradish, Daffodil, Leek and Dandelion. Summer needs Grape, Spice Berry and Sweet Pea. Fall needs Common Mushroom, Wild Plum, Hazelnut and Blackberry. Winter needs Winter Root, Crystal Fruit, Snow Yam and Crocus. Construction needs 99 Wood twice, 99 Stone and 10 Hardwood. Exotic Forage takes any 5 of Coconut, Cactus Fruit, Cave Carrot, Red Mushroom, Purple Mushroom, Maple Syrup, Oak Resin, Pine Tar and Morel.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Bundles",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59692",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4708,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Pantry bundles (to repair the Greenhouse)",
+   "card": "Summary: The Pantry opens after your first Community Center bundle. Finishing its standard bundles repairs the Greenhouse on your farm, so you can grow crops all year.\nTips: Spring crops: Parsnip, Green Bean, Cauliflower, Potato. Summer crops: Tomato, Hot Pepper, Blueberry, Melon. Fall crops: Corn, Eggplant, Pumpkin, Yam. Quality crops: 5 each of any 3 of Parsnip, Melon, Pumpkin, Corn, and check the screen for the quality asked. Animal: any 5 of Large Milk, two Large Eggs, Large Goat Milk, Wool, Duck Egg. Artisan: any 6 of Truffle Oil, Cloth, Goat Cheese, Cheese, Honey, Jelly, Apple, Apricot, Orange, Peach, Pomegranate, Cherry. Seasonal crops only grow in their season, so plant some in time.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Bundles",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59692",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4709,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Fish Tank bundles",
+   "card": "Summary: The Fish Tank opens after your first Community Center bundle. Finishing its standard bundles removes the boulder on the stream just west of the Mines, and Willy gives you a Copper Pan.\nTips: River: Sunfish, Catfish, Shad, Tiger Trout. Lake: Largemouth Bass, Carp, Bullhead, Sturgeon. Ocean: Sardine, Tuna, Red Snapper, Tilapia. Night: Walleye, Bream, Eel. Specialty: Pufferfish, Ghostfish, Sandfish, Woodskip. Crab Pot: any 5 of Lobster, Crayfish, Crab, Cockle, Mussel, Shrimp, Snail, Periwinkle, Oyster, Clam.\nTips: Catfish bite on rainy days in spring or fall. Shad bite in the river when it rains, but not in winter. Eel bite in the ocean on rainy spring or fall days from 4pm. Pufferfish need a sunny summer day, noon to 4pm, in the ocean.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Bundles",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59692",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4710,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Boiler Room bundles (minecarts)",
+   "card": "Summary: The Boiler Room opens after two Community Center bundles. Finishing its standard bundles repairs the minecarts, a fast way to reach the Mines, the Quarry, the bus stop and the Blacksmith area.\nTips: Blacksmith's needs a Copper Bar, an Iron Bar and a Gold Bar. Geologist's needs Quartz, Earth Crystal, Frozen Tear and Fire Quartz. Adventurer's takes any 2 of 99 Slime, 10 Bat Wing, Solar Essence and Void Essence. You smelt the bars in a Furnace.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Bundles",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59692",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4711,
+   "game_id": 40,
+   "section_type": "quest",
+   "name": "Fixing the bus to reach Calico Desert",
+   "card": "Summary: To get to Calico Desert, repair the bus by finishing the four Vault bundles in the Community Center: 2,500g, 5,000g, 10,000g and 25,000g, or 42,500g in total.\nTips: The Vault opens after four bundles. The bus is fixed overnight. A ticket costs 500g and Pam drives from 9am to 5pm, but you may stay in the desert later. If you took the Joja route, the bus repair costs 40,000g instead. The desert has the Oasis shop, a trader who barters, and the Skull Cavern.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Calico_Desert",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60804",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4712,
+   "game_id": 40,
+   "section_type": "area",
+   "name": "The Mines",
+   "card": "Summary: The Mines in the mountain have 120 floors of rock, ore and monsters. Find the ladder down by breaking rocks or killing monsters.\nTips: The elevator stops every 5 floors. A skull for a floor number means you must kill all monsters before you can go down, or use a Staircase. Chests hold rewards, such as boots on floor 10, a sword on 20, a slingshot on 40 and a Stardrop on 100. Iron starts past floor 40 and gold appears past 80. If your health runs out you lose gold and maybe items, which Marlon at the Adventurer's Guild can return. Check your luck on the TV, since good luck helps ladders appear.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/The_Mines",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60932",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4713,
+   "game_id": 40,
+   "section_type": "area",
+   "name": "Skull Cavern",
+   "card": "Summary: To get into Skull Cavern you need the Skull Key, found in a chest on floor 120 of the Mines. The entrance is in the northwest corner of Calico Desert, which you reach once the bus is repaired.\nTips: There is no elevator, so every trip starts at floor 1, and there is no bottom. Monsters hit much harder here, and the loot gets better the deeper you go. Bring lots of healing food. Mega Bombs clear rock faster than the pickaxe. Jumping down holes is quicker but hurts you. Leave before night or when food runs low. Do not faint down there, or you lose 1,000g and several items.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Skull_Cavern",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61193",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4714,
+   "game_id": 40,
+   "section_type": "enemy",
+   "name": "Slimes",
+   "card": "Summary: Slimes are the monster with the most kinds. They bounce toward you and come in several colors, from weak green ones to much tougher blue, red and purple ones.\nTips: Star versions have far more health. Purple slimes can poison you, and big slimes can split into smaller ones. They drop Slime and Sap. Kill 1,000 slimes for the Slime Charmer Ring from the Adventurer's Guild, which stops slime damage.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Slimes",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59421",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4715,
+   "game_id": 40,
+   "section_type": "enemy",
+   "name": "Rock Crabs and Lava Crabs",
+   "card": "Summary: Rock Crabs and Lava Crabs are monsters in the Mines that look like rocks. They cannot be hurt while hiding still.\nWeak points: Explosives blast the rock off a Rock Crab. For a Lava Crab, a bomb or enough pickaxe hits knock the shell off, and then it runs away.\nTips: Rock Crabs ram you if you get close. Lava Crabs live deep, around floors 80 to 119. To test a suspicious rock down there, hit it with your weapon. A Lava Crab knocks and shows zero damage. Hit it with the pickaxe to make it move, then attack it.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Lava_Crab",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61123",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4716,
+   "game_id": 40,
+   "section_type": "enemy",
+   "name": "Bats",
+   "card": "Summary: Bats fly at you in the Mines and drop Bat Wings. Plain bats are on floors 31 to 39, Frost Bats on 41 to 79, and Lava Bats on 81 to 119.\nTips: Some floors fill with mist and bats attack in waves, more often on bad luck days, so be ready to fight several. Iridium Bats in Skull Cavern, from floor 51, are far tougher. Killing 200 bats unlocks the Vampire Ring, which heals you a little for each monster you kill.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Bats",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "50449",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4717,
+   "game_id": 40,
+   "section_type": "enemy",
+   "name": "Mummies, Serpents and Armored Bugs",
+   "card": "Summary: Mummies, Serpents and Armored Bugs are Skull Cavern monsters that need special handling.\nWeak points: Wear a Mummy's health down, then finish it with a bomb. A weapon with the Crusader enchantment also stops it coming back. A weapon with big damage or knockback works well on Serpents.\nTips: A downed Mummy gets back up after a few seconds unless a blast finishes it. Serpents are very fast and fly through obstacles, so rocks will not protect you. Do not waste time on Armored Bugs: no weapon kills them without the Bug Killer enchantment.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Skull_Cavern",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61193",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4719,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Tool upgrades at the Blacksmith",
+   "card": "Summary: Clint the Blacksmith upgrades your Pickaxe, Watering Can, Axe and Hoe to Copper, Steel, Gold and then Iridium.\nUses: Copper costs 2,000g and 5 Copper Bars, Steel 5,000g and 5 Iron Bars, Gold 10,000g and 5 Gold Bars. Iridium takes 5 Iridium Bars and costs the most. Visit Clint from 9am to 4pm, east of town across the river. A better can waters 3 tiles in a line, then 5, then a 3x3 square, then 6x3. A Copper Axe cuts tree stumps and a Steel Axe cuts old logs. A Steel Pickaxe breaks farm boulders and the wall in front of the Dwarf in the Mines. A Gold Pickaxe breaks meteorites.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Tools",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61397",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4720,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Scarecrow and Sprinklers",
+   "card": "Summary: A Scarecrow keeps crows off your crops, and Sprinklers water crops for you.\nUses: Craft a Scarecrow from Farming level 1 with 50 Wood, 1 Coal and 20 Fiber. It covers 8 tiles in each direction, and the Deluxe Scarecrow covers 16. Craft a basic Sprinkler from Farming level 2 with 1 Copper Bar and 1 Iron Bar. The Summer Crops bundle gives a Quality Sprinkler.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Scarecrow",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "54716",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4721,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Furnace and metal bars",
+   "card": "Summary: A Furnace smelts ore into the metal bars you need for tool upgrades and crafting.\nUses: Once you pick up ore, Clint brings the Furnace recipe the next morning. Craft it with 25 Stone and 20 Copper Ore. Each bar takes 5 ore and 1 coal. Copper takes 1 hour, Iron 2 hours and Gold 5 hours. Get ore by breaking ore rocks with the pickaxe in the Mines, with Iron past floor 40. Clint also sells ore. Dust Sprites, on floors 41 to 79, often drop coal.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Furnace",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61254",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4722,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Fishing rods, bait and tackle",
+   "card": "Summary: Better fishing rods from Willy's Fish Shop let you add bait and then tackle.\nUses: The Bamboo Pole comes first. The Fiberglass Rod (1,800g) takes bait, and the Iridium Rod (7,500g) takes tackle too. Both unlock with Fishing levels. Bait halves the wait for a bite, costs 5g, or is crafted from Bug Meat from Fishing level 2. Trap Bobber makes the fish slip away more slowly. Cork Bobber makes your bar a bit bigger. Lead Bobber stops the bar bouncing at the bottom. Barbed Hook helps most with slow fish.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Fishing_Rod",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "59430",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4723,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Preserves Jar and Keg",
+   "card": "Summary: The Preserves Jar and Keg turn crops into goods that sell for more.\nUses: The Preserves Jar (Farming level 4) takes 50 Wood, 40 Stone and 8 Coal. It makes jelly from fruit or pickles from vegetables, worth twice the raw price plus 50g. The Keg (Farming level 8) takes 30 Wood, 1 Copper Bar, 1 Iron Bar and 1 Oak Resin. It makes juice worth 2 times a vegetable in about 4 days, or wine worth 3 times a fruit in about 7 days.\nTips: Crop quality does not change what a jar pays, so put your plain crops in the jar.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Preserves_Jar",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60972",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4724,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Weapons and the Adventurer's Guild",
+   "card": "Summary: Buy better weapons at the Adventurer's Guild next to the Mines. The deeper you have been, the more it sells.\nUses: Marlon gives you the Rusty Sword at the Mines entrance. Wooden Blade (250g) is sold as soon as the guild opens to you. Silver Saber (750g) unlocks at floor 20, Cutlass (1,500g) at floor 25, Claymore (2,000g) at floor 45, Templar's Blade (4,000g) at floor 55 and Bone Sword (6,000g) at floor 75. Mine chests give free ones too, such as a Crystal Dagger on floor 60. The guild opens in the afternoon and closes at 10pm.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Adventurer%27s_Guild",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "60846",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4725,
+   "game_id": 40,
+   "section_type": "item",
+   "name": "Galaxy Sword",
+   "card": "Summary: The Galaxy Sword is a sword that you get with a Prismatic Shard in Calico Desert.\nUses: Hold the Prismatic Shard and walk into the middle tile between the three pillars. The shard is used up and you get the sword. It does 60 to 80 damage. This works only once. If you lose or sell the sword, Marlon sells another for 50,000g. Getting it also adds the Galaxy Hammer and Galaxy Dagger to the guild shop.",
+   "source_url": "https://stardewvalley.fandom.com/wiki/Galaxy_Sword",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "61320",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

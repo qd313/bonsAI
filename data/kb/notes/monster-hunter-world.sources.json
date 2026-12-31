@@ -1,0 +1,2174 @@
+{
+ "wiki": "https://monsterhunter.fandom.com",
+ "licence_printed_by_fetcher": "CC-BY-SA https://www.fandom.com/licensing",
+ "licence_stored": "CC-BY-SA-3.0",
+ "game_id": 46,
+ "game": "Monster Hunter: World",
+ "number_range": [
+  5300,
+  5399
+ ],
+ "read_on": "2026-12-31",
+ "how_read": "The wiki's own API. Current pages with scripts/kb/fetch_wiki_live_pages.py. Monster pages also as they stood in 2020 (files ending --old), read by revision id, because the current pages mix in later games.",
+ "sections": [
+  {
+   "section_id": 5300,
+   "name": "Starting out in Monster Hunter: World",
+   "kind": "starting_out",
+   "main_page": "Monster Hunter: World",
+   "main_revision": "909016",
+   "lines": [
+    {
+     "line": "Summary: Starting out in Monster Hunter: World means being a Hunter of the Fifth Fleet, based in Astera. You make your own Hunter and a Palico partner. You take quests to slay or capture monsters, then craft weapons and armor from their parts.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "players create their own hunter and Palico sidekick",
+        "As part of the Fifth Fleet",
+        "from their central command base of Astera",
+        "quests to hunt monsters and either capture or slay them",
+        "earn monster materials which can be used to craft equipment and weapons"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Gather traces such as footprints, drool and mucus, and your Scoutflies will lead you to the monster.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "By gathering monster samples on the field, such as drool, mucus, or footprints, Scoutflies hone in"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Add a piece of gear to the Wishlist to be told when you have all the materials for it.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "register equipment pieces they wish to craft by using the Wishlist",
+        "hunters will receive a notification when all the required materials have been obtained"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Whetstone never runs out. Sharpen when your melee weapon starts to bounce off.",
+     "world_basis": "The Sharpness page ties the free Whetstone to the Fifth Generation, which includes World.",
+     "drawn_from": [
+      {
+       "page": "Sharpness",
+       "revision": "897697",
+       "quoted": [
+        "In the Fifth Generation, the Whetstone is a default item that can be reused infinitely.",
+        "lower levels will cause the weapon to bounce"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When a quest is done you can stay and keep exploring in Expedition Mode.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "choose to continue exploring the area via Expedition Mode"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5301,
+   "name": "Choosing a weapon type",
+   "kind": "mechanic",
+   "main_page": "MHW: Weapons",
+   "main_revision": "790384",
+   "lines": [
+    {
+     "line": "Summary: There are 14 weapon types to choose from. Eleven are melee: Great Sword, Long Sword, Sword and Shield, Dual Blades, Hammer, Hunting Horn, Lance, Gunlance, Switch Axe, Charge Blade and Insect Glaive. Three are ranged: Bow, Light Bowgun and Heavy Bowgun.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Weapons",
+       "revision": "790384",
+       "quoted": [
+        "A total of 14 Weapons are in the game; 11 Blademaster Weapons and 3 Gunner Weapons.",
+        "Great Sword, Long Sword, Sword and Shield, Dual Blades, Hammer, Hunting Horn, Lance, Gunlance, Switch Axe, Charge Blade, Insect Glaive, Light Bowgun, Heavy Bowgun, and Bow."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Any armor goes with any weapon.",
+     "world_basis": "The sentences follow directly on the one that names Monster Hunter World.",
+     "drawn_from": [
+      {
+       "page": "Weapon Types",
+       "revision": "903958",
+       "quoted": [
+        "Monster Hunter World removed class restrictions on armor altogether"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Cutting damage can sever the tail of some monsters. Repeated blunt hits to the head can stun and tire out most of them.",
+     "world_basis": "The page states this for all games. The World Slinger page confirms both (cutting pods cut tails, exhaust ammo to the head does KO damage).",
+     "drawn_from": [
+      {
+       "page": "Weapon Types",
+       "revision": "903958",
+       "quoted": [
+        "Cutting damage is notably useful for slicing off the tails of certain monsters",
+        "impact damage can both stun and exhaust most monsters over time with repeated strikes to the head"
+       ]
+      },
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "capable of cutting monsters' tail",
+        "will also inflict a corresponding amount of KO damage to monsters if they strike the head"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Each weapon has its own moves and its own upgrade path, and upgrades call for certain monster parts.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "Each weapon has its own distinctive moves",
+        "Each weapon has its own path of upgrades dependent on specific monster parts."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5302,
+   "name": "Sharpness, bouncing and affinity",
+   "kind": "mechanic",
+   "main_page": "Sharpness",
+   "main_revision": "897697",
+   "lines": [
+    {
+     "line": "Summary: Sharpness matters for melee weapons. Its color sets how much damage you do and what you can cut into, and it drops as you land hits. Affinity is your chance to hit harder or weaker.",
+     "world_basis": "The page lists World in its sharpness table and Fifth Generation section. Affinity exists in World (MHW skill list: Critical Eye).",
+     "drawn_from": [
+      {
+       "page": "Sharpness",
+       "revision": "897697",
+       "quoted": [
+        "The sharpness level dictates the percentage of damage a melee weapon deals with each strike. It also reflects what the weapon can penetrate.",
+        "With each successful hit, the weapon's sharpness is reduced"
+       ]
+      },
+      {
+       "page": "Weapon Mechanics",
+       "revision": "897471",
+       "quoted": [
+        "Affinity is a hunter's chance to deal either more or less damage with a weapon attack."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If your weapon bounces, sharpen it or hit another part. Green or better usually gets through. What you need differs from part to part, and rage can change it too.",
+     "world_basis": "The same paragraph names MHW. A general rule of sharpness, used for World.",
+     "drawn_from": [
+      {
+       "page": "Sharpness",
+       "revision": "897697",
+       "quoted": [
+        "Using a level of sharpness (usually Green) or higher will allow successful attacks",
+        "different parts of a monster may need higher or lower sharpness",
+        "Monster statuses may also change sharpness requirements, such as Rage"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Whetstone can be used forever. Let the whole sharpening move finish or it does not count. Whetfish Fins sharpen faster but do not last forever.",
+     "world_basis": "The row or sentence on the page lists MHW among the games, or names World.",
+     "drawn_from": [
+      {
+       "page": "Sharpness",
+       "revision": "897697",
+       "quoted": [
+        "The animation for sharpening must finish for the item to be successful",
+        "In the Fifth Generation, the Whetstone is a default item that can be reused infinitely.",
+        "Sharpening a weapon with a fin is faster than using a Whetstone, but the fins cannot be reused infinitely."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Speed Sharpening skill makes sharpening quicker, Handicraft makes the sharpness gauge longer, and Mind's Eye/Ballistics stops bouncing.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Skill List",
+       "revision": "796303",
+       "quoted": [
+        "Speeds up weapon sharpening when using a whetstone.",
+        "Extends the weapon sharpness gauge."
+       ]
+      },
+      {
+       "page": "Sharpness",
+       "revision": "897697",
+       "quoted": [
+        "a side effect negated by ESP (Mind's Eye/Ballistics in MHW)"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Positive affinity is a chance of a stronger hit, negative affinity a chance of a weaker one. The Critical Eye skill raises it.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Weapon Mechanics",
+       "revision": "897471",
+       "quoted": [
+        "A positive affinity means attacks have that percentage chance to use 125% attack power, while a negative affinity is the chance to use 75% attack power."
+       ]
+      },
+      {
+       "page": "MHW: Skill List",
+       "revision": "796303",
+       "quoted": [
+        "Increases affinity. || 1 || Affinity +3%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5303,
+   "name": "Status ailments, blights and cures",
+   "kind": "mechanic",
+   "main_page": "Status Effects",
+   "main_revision": "918469",
+   "lines": [
+    {
+     "line": "Summary: Poison, paralysis, sleep, stun, bleed and other status ailments each call for a different answer.",
+     "world_basis": "Rows marked for every game or listing MHW.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "Poison 毒",
+        "Bleeding 裂傷",
+        "Effluvium 瘴気侵蝕状態"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Poison drains your health. Drink an Antidote, which you make from Antidote Herb or buy from Provisions.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so). The poison row is marked Every Game.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "causes a gradual loss of health over a period of time",
+        "Cures Poison"
+       ]
+      },
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Combine Antidote Herb",
+        "Buy from Provisions"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With paralysis you wait it out. Sleep and stun end if something hits you, and you can shorten a stun by tilting the stick and mashing buttons.",
+     "world_basis": "Each of these rows is marked Every Game.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "It takes some time, but the Paralysis will cease by itself.",
+        "An attack by any source will wake you up instantly.",
+        "An attack by any source will end the effect.",
+        "Tilt the Stick and mash buttons"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Bleeding hurts you when you run, roll or attack. Walking is safe, and crouching stops the bleeding after a while.",
+     "world_basis": "The row or sentence on the page lists MHW among the games, or names World.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "Running, rolling, and attacking will all cause the affected Hunter to take damage due to bleeding.",
+        "Hunters won't take damage when walking.",
+        "Crouch down to heal Bleed Status after a while."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With Blastblight, roll a few times right away, because a hit or a long wait sets it off. Effluvium lowers your maximum health, and a Nullberry cures it.",
+     "world_basis": "The row or sentence on the page lists MHW among the games, or names World.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "suffer a damaging explosion if struck by a monster",
+        "or if the status isn't rid of quickly by rolling a few times",
+        "The Hunter's maximum health bar is lowered.",
+        "Cures Effluvium"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Cleanser Booster tool removes status ailments and elemental blights.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Places a smoker that removes any abnormal status effects and elemental blights."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5304,
+   "name": "Mounting and the Clutch Claw",
+   "kind": "mechanic",
+   "main_page": "Slinger",
+   "main_revision": "898591",
+   "lines": [
+    {
+     "line": "Summary: Mounting lets you move around on a monster's body and hit chosen parts. The Clutch Claw, added in Iceborne, is another way to latch on.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "Players can mount the monsters with the dynamic riding mechanic, allowing them to travel along the monster’s body and deliver locational damage."
+       ]
+      },
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "A new grappling projectile specifically made to help hunters latch on large monster's body."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Glider Mantle, the Master Mounter skill and the Felyne Rider meal skill make mounting easier.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Also makes it easier to mount monsters."
+       ]
+      },
+      {
+       "page": "MHW: Skill List",
+       "revision": "796303",
+       "quoted": [
+        "Makes it easier to mount monsters and down mounted monsters."
+       ]
+      },
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "Felyne Rider || Makes it easier to mount monsters."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: For the Clutch Claw, sheathe your weapon and press Aim and Interact. Your stamina drains while you hang on, and attacks still hurt you.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "With weapon sheathed, Clutch Claw can be fired by pressing the Aim and Interact button",
+        "the hunters' Stamina will constantly drain while latched",
+        "players will receive damage as normal"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Strike one spot with your weapon enough times while latched to soften it for a while.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "doing this enough times to a single body part can temporarily soften it"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: While latched on, a Flinch Shot fires all your Slinger ammo at once. Aimed at the head, it sends the monster the way it is facing, and crashing into a wall hurts it badly. It does not work on an enraged monster.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "this move will unload all available Slinger ammo in one shot",
+        "When done to the monsters' head",
+        "it will throw the monster into the direction its facing",
+        "receive a huge sum of damage",
+        "Enraged monsters cannot be thrown by Flinch Shots."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5305,
+   "name": "Canteen meals",
+   "kind": "mechanic",
+   "main_page": "MHWI: Canteen",
+   "main_revision": "878164",
+   "lines": [
+    {
+     "line": "Summary: The Canteen in Astera and at Base Camps serves meals that give you boosts. Pay with zenny, Research Points or a voucher.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "The Canteen can be found in Astera",
+        "and any Base Camp",
+        "must pay for their food with zenny or Research Points or redeem a Voucher"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Meat raises attack, fish raises defense and vegetables raise elemental resistance. Drinks add no stat.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "meat increases attack, fish increases defense, vegetables increases elemental resistance, and drinks have no additional effect"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Fresh ingredients add health and make Food Skills more likely. Most Food Skills last until you faint.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "Ingredients marked as Fresh will grant health bonuses and increase the likelihood of activating Food Skills.",
+        "With some exceptions, these effects last until the player faints."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Pick the Chef's Choice Platter when health is what you want.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "Chef's Choice Platter: A meal that focuses on health."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Quests and deliveries add to the menu. After eating, you must wait 10 minutes or for the ingredients to refill.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Canteen",
+       "revision": "878164",
+       "quoted": [
+        "completing Quests, deliveries, and gathering special account items will expand the menu",
+        "hunters cannot eat again until 10 minutes have passed or ingredients have been replenished"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5306,
+   "name": "Mantles and boosters",
+   "kind": "item",
+   "main_page": "MHW: Specialized Tools",
+   "main_revision": "842619",
+   "lines": [
+    {
+     "line": "Summary: Mantles and boosters are Specialized Tools. Equip one, then use it like an item. They never run out, but each has a cooldown.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Specialized tools must be equipped and then used as items in order to have any effect. They can be used an unlimited number of times, but have a cooldown time after each use."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Ghillie Mantle hides you until you attack or get hurt. The Glider Mantle gives longer jumps and easier mounting.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Specialized Tools",
+       "revision": "820428",
+       "quoted": [
+        "Conceals you from enemy view temporarily. The effect expires if you perform an attack or take damage.",
+        "Increases jump airtime and grants the power to ride strong winds. Also makes it easier to mount monsters."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Rocksteady Mantle stops flinching from most hits and guards against roars, wind and tremors. Big knockdowns still get through. The Temporal Mantle dodges powerful attacks for you.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Eliminates damage reactions, prevents wind effects, protects your hearing, and grants tremor",
+        "Rocksteady Mantle cannot ignore reactions from attacks that knock the hunter flat to the ground",
+        "Nullifies damage from powerful attacks by automatically evading."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: The Fireproof, Waterproof, Thunderproof, Iceproof and Dragonproof Mantles reduce damage from that element and stop its blight.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Reduces fire damage, nullifies fireblight",
+        "Reduces water damage, nullifies waterblight",
+        "Reduces thunder damage and nullifies thunderblight",
+        "Reduces ice damage and nullifies iceblight.",
+        "Reduces dragon damage, nullifies dragonblight"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Tool Specialist skill shortens cooldowns. You carry one tool at first, and two after the High Rank story.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Specialized Tools",
+       "revision": "820428",
+       "quoted": [
+        "The \"Tool Specialist\" Armor Skill and \"Felyne Tailor\" Food Skill decrease the cooldown time.",
+        "You start by only being able to carry one specialized tool, but after completing the High Rank storyline you can carry two."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5307,
+   "name": "Flash, Screamer and Dung Pods",
+   "kind": "item",
+   "main_page": "Slinger",
+   "main_revision": "898591",
+   "lines": [
+    {
+     "line": "Summary: Flash Pods, Screamer Pods and Dung Pods are Slinger ammo that does no damage but controls monsters. Item Boxes supply them, or you can craft them.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "Non-damaging. Creates a bright flash",
+        "Crafted from Flashbugs or supplied from Item Boxes",
+        "Crafted from Screamer Sacs or supplied from Item Boxes",
+        "Crafted from Dung or supplied from Item Boxes"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: A Flash Pod, made from Flashbugs, briefly blinds nearby monsters and knocks flying ones out of the air.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "briefly blinding nearby monsters and knocking airborne monsters out of the sky",
+        "Crafted from Flashbugs"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: A Screamer Pod forces burrowed monsters up. You make it from a Screamer Sac, carved from Noios.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "causing burrowing monsters to resurface in pain and confusion",
+        "Crafted from Screamer Sacs"
+       ]
+      },
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Screamer Sac 鳴き袋",
+        "Carve Noios"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: A Dung Pod, made from Dung, drives off a monster it hits. It can take a moment and does not always work.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "Releases a vile stench on impact with a monster, causing them to flee the area. The effect is not always immediate or guaranteed to work",
+        "Crafted from Dung"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Slinger holds one kind of ammo at a time. In the base game only Sword and Shield can fire it with the weapon out. Iceborne lets every weapon do it.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "The Slinger can only load one type of ammo at a time.",
+        "unlike the base game where this feature is exclusive to Sword and Shield, all weapons are capable of this feature"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5308,
+   "name": "Traps and Tranq Bombs",
+   "kind": "item",
+   "main_page": "MHW: Item List",
+   "main_revision": "784117",
+   "lines": [
+    {
+     "line": "Summary: Shock Traps, Pitfall Traps and Tranq Bombs are the items for trapping and capturing monsters.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Tranq Bomb 捕獲用麻酔玉",
+        "Pitfall Trap 落とし穴",
+        "Shock Trap シビレ罠"
+       ]
+      },
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "either capture or slay them"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: For a Shock Trap, combine a Trap Tool with a Thunderbug. For a Pitfall Trap, combine a Trap Tool with a Net. Provisions sells the Trap Tool.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Combine Trap Tool and Thunderbug",
+        "Combine Net and Trap Tool",
+        "Trap Tool トラップツール || 3 || x2 || 20z || Buy from Provisions"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Make Tranq Bombs from Sleep Herb and Parashroom. Bowguns can fire Tranq Ammo, made from a Tranq Bomb and Normal Ammo 1.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Combine Sleep Herb and Parashroom",
+        "Combine Tranq Bomb and Normal Ammo 1"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can carry one of each trap and eight Tranq Bombs.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Pitfall Trap 落とし穴 || 3 || x1",
+        "Shock Trap シビレ罠 || 3 || x1",
+        "Tranq Bomb 捕獲用麻酔玉 || 4 || x8"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Traps do not work on Elder Dragons, so do not rely on them there.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "As with other traps, this is ineffective against elder dragons."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Capture Master set bonus gives a high chance of better capture rewards, but not if you join the quest partway.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Capture Master (Skill Tree)",
+       "revision": "829001",
+       "quoted": [
+        "High chance of increased capture rewards. (No effect when joining mid-quest.)",
+        "Set Bonus"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5309,
+   "name": "Palico gadgets",
+   "kind": "item",
+   "main_page": "MHWI: Palico Gadgets",
+   "main_revision": "847230",
+   "lines": [
+    {
+     "line": "Summary: Palico gadgets are tools your Palico uses on hunts and expeditions. A gadget gets better as its proficiency rises.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "Palico Gadgets are pieces of equipment that the Palico uses when on a hunt or expedition",
+        "The amount restored increases with Proficiency."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Vigorwasp Spray is the starting gadget and heals you. With the Flashfly Cage, from the Bugtrappers in the Ancient Forest, your Palico sets down a cage you can use to flash and blind a monster.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Palico Gadgets",
+       "revision": "798468",
+       "quoted": [
+        "Vigorwasp Spray || Starter",
+        "Bugtrapper (Ancient Forest)"
+       ]
+      },
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "temporarily blinding the monster"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Shieldspire, from the Protectors in the Wildspire Waste, draws a monster's attention. Coral Orchestra, from the Troupers in the Coral Highlands, plays boosting songs.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Palico Gadgets",
+       "revision": "798468",
+       "quoted": [
+        "Protector (Wildspire Waste)",
+        "Troupers (Coral Highlands)"
+       ]
+      },
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "draw the monster's attention away from the Hunter",
+        "Its melodies boost attack, defense, or status resistances."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Plunderblade, from the Plunderers in the Rotten Vale, steals materials from monsters. Meowlotov Cocktail, from the Gajalakas, throws bombs.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Palico Gadgets",
+       "revision": "798468",
+       "quoted": [
+        "Plunderers (Rotten Vale)",
+        "Gajalaka (Elder Recess)"
+       ]
+      },
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "snatches items from monsters when attacking",
+        "Throws a Gajalaka-style bomb that deals damage."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In Iceborne, Vigorwasp Spray at proficiency 11 or higher also revives you once per quest or expedition when your health runs out.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHWI: Palico Gadgets",
+       "revision": "847230",
+       "quoted": [
+        "Proficiency level 11 - 15 Once per quest or expedition, the Palico will automatically revive the Hunter when their health reaches zero"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5310,
+   "name": "Potions and healing",
+   "kind": "item",
+   "main_page": "MHW: Item List",
+   "main_revision": "784117",
+   "lines": [
+    {
+     "line": "Summary: You get health back with a Potion, a Mega Potion, Vigorwasps or the Health Booster.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "the Vigorwasps that can be used to recover health"
+       ]
+      },
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Places a smoker that gradually restores your health."
+       ]
+      },
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Potion 回復薬",
+        "Mega Potion 回復薬グレート"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Make a Potion from Herb or buy it from Provisions. Combine a Potion with Honey for a Mega Potion. You can carry ten of each.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Potion 回復薬 || 1 || x10 || 8z || Combine Herb Buy from Provisions",
+        "Mega Potion 回復薬グレート || 2 || x10",
+        "Combine Potion and Honey"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Vigorwasps in the field heal you. The Health Booster is a smoker that slowly restores health, and your Palico's Vigorwasp Spray heals too.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "the Vigorwasps that can be used to recover health"
+       ]
+      },
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Places a smoker that gradually restores your health."
+       ]
+      },
+      {
+       "page": "MHW: Palico Gadgets",
+       "revision": "798468",
+       "quoted": [
+        "A gadget that uses Vigorwasp honey to recover the hunter's health."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Health Boost skill raises your maximum health, and Recovery Up makes healing restore more.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Skill List",
+       "revision": "796303",
+       "quoted": [
+        "Increases health. || 1 || Health +15",
+        "Increases the amount recovered when restoring health."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If Effluvium has shrunk your health bar, a Nullberry cures it.",
+     "world_basis": "The row or sentence on the page lists MHW among the games, or names World.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "The Hunter's maximum health bar is lowered.",
+        "Cures Effluvium"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5311,
+   "name": "Scoutflies and tracking",
+   "kind": "item",
+   "main_page": "Monster Hunter: World",
+   "main_revision": "909016",
+   "lines": [
+    {
+     "line": "Summary: Scoutflies are your guides for tracking monsters. Gather traces like footprints, drool and mucus, and they home in on where the monster is.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "New guides known as Scoutflies are used to track monsters.",
+        "By gathering monster samples on the field, such as drool, mucus, or footprints, Scoutflies hone in"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: They can also lead you to places you pick on the map, such as certain flowers or creatures.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "Scoutflies can also be used to guide players to selected areas on the map, such as specific flowers or fauna."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Scenthound skill makes the Scoutfly gauge fill faster when you find a monster's tracks or other traces.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Skill List",
+       "revision": "796303",
+       "quoted": [
+        "Increases your scoutflies' gauge fill rate when you find tracks and other traces left by monsters."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5312,
+   "name": "Charms, decorations and armor skills",
+   "kind": "item",
+   "main_page": "MHW: Charm List",
+   "main_revision": "810872",
+   "lines": [
+    {
+     "line": "Summary: Armor skills can come from armor, charms and decorations. Decorations are jewels that go into empty slots on armor and weapons.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so). The slot sentence is a general rule, and the World charm list confirms decorations.",
+     "drawn_from": [
+      {
+       "page": "MHW: Charm List",
+       "revision": "810872",
+       "quoted": [
+        "These pieces of gear grant Armor Skill Points when equipped.",
+        "Using Decorations and Charms, you can customize a set"
+       ]
+      },
+      {
+       "page": "Weapon Mechanics",
+       "revision": "897471",
+       "quoted": [
+        "Like armor pieces, weapons may or may not have empty slots where decoration jewels can be placed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Charms are crafted at the Smithy. You can upgrade many of them with monster materials.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Charm List",
+       "revision": "810872",
+       "quoted": [
+        "Charms are special items that can be crafted from the Smithy.",
+        "Charms can be upgraded using monster materials",
+        "Some Charms cannot be upgraded"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Use charms and decorations to add a new skill or to raise one you already have.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Charm List",
+       "revision": "810872",
+       "quoted": [
+        "you can customize a set with a whole new skill, improve a skill it already has"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Some armor sets give a special skill only when you wear enough pieces of the set.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "Monster Hunter: World",
+       "revision": "909016",
+       "quoted": [
+        "Some armor sets possess a unique skill that can only be obtained by wearing enough pieces of the equipment set."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Poison Charm I, for poison resistance, is made with Pukei-Pukei parts.",
+     "world_basis": "The page is a World or Iceborne page (its title or text says so).",
+     "drawn_from": [
+      {
+       "page": "MHW: Charm List",
+       "revision": "810872",
+       "quoted": [
+        "Poison Charm I || Poison Resistance || Pukei-Pukei Sac x1, Pukei-Pukei Tail x2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5313,
+   "name": "Long Sword moves",
+   "kind": "item",
+   "main_page": "Long Sword",
+   "main_revision": "906062",
+   "lines": [
+    {
+     "line": "Summary: The Long Sword is a melee weapon built around its Spirit Gauge. Hits fill the gauge, and it drains when you stop attacking.",
+     "world_basis": "A rule of the weapon in all games. The World section of the Long Sword page uses the same Spirit Gauge.",
+     "drawn_from": [
+      {
+       "page": "Weapon Types",
+       "revision": "903958",
+       "quoted": [
+        "Longsword users have a gauge that fills up with repeated attacks on monsters (although it does drain quickly when not attacking)."
+       ]
+      },
+      {
+       "page": "Long Sword",
+       "revision": "906062",
+       "quoted": [
+        "two new moves that utilizes the Spirit Gauge"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Foresight Slash is a short stance, then a side slash, with a moment where attacks cannot hurt you. Without spending Spirit Gauge you lose that safety.",
+     "world_basis": "From the Fifth Generation part of the page, which describes the World moves.",
+     "drawn_from": [
+      {
+       "page": "Long Sword",
+       "revision": "906062",
+       "quoted": [
+        "Foresight Slash will have players enter a brief stance before launching a horizontal slash. The move gives a window of invulnerability during the stance.",
+        "This move can be executed without Spirit Gauge cost, doing so however, removes the invulnerability effects."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Uses: Spirit Thrust is a stab. If it lands, you leap and slash downward for several hits. It uses some Spirit Gauge, and landing it takes one Spirit level.",
+     "world_basis": "From the Fifth Generation part of the page, which describes the World moves.",
+     "drawn_from": [
+      {
+       "page": "Long Sword",
+       "revision": "906062",
+       "quoted": [
+        "Spirit Thrust have hunters thrust forward with the blade. If the thrust hits a valid target, the hunter will leap into the air and execute a downward slash that does multiple hits",
+        "Executing the move cost portion of the spirit gauge and a successful hit will reduce the spirit bar by 1 level."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Iceborne adds Special Sheathe, done with the Spirit and Evade buttons. From it, the attack button does the Iai Slash. If it hits, your Spirit Gauge refills by itself for a short time.",
+     "world_basis": "From the Iceborne part of the page.",
+     "drawn_from": [
+      {
+       "page": "Long Sword",
+       "revision": "906062",
+       "quoted": [
+        "Players can now enter the Special Sheathe stance",
+        "Spirit button + Evade button",
+        "Pressing the primary attack button during the stance will execute the Iai Slash",
+        "Successful hits will buff",
+        "regenerating Spirit Gauge for a brief moment"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: With enough Spirit Gauge and Spirit level, the special attack button does the Iai Spirit Slash from that stance. It is the hardest single hit the weapon has, and it costs one Spirit level.",
+     "world_basis": "From the Iceborne part of the page.",
+     "drawn_from": [
+      {
+       "page": "Long Sword",
+       "revision": "906062",
+       "quoted": [
+        "Pressing the special attack button with sufficient Spirit Gauge and Spirit Bar level",
+        "execute the Iai Spirit Slash",
+        "the single most powerful hit in the weapon's moveset",
+        "Executing this move also reduces the Spirit Bar by 1 level."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5314,
+   "name": "Pukei-Pukei",
+   "kind": "boss",
+   "main_page": "Pukei-Pukei",
+   "main_revision": "828404",
+   "lines": [
+    {
+     "line": "Summary: Pukei-Pukei is a green Bird Wyvern that spits poison. It lives in the Ancient Forest and Wildspire Waste.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Pukei-Pukei",
+       "revision": "828404",
+       "quoted": [
+        "Pukei-Pukei can be found in the Ancient Forest and Wildspire Waste.",
+        "it can spew poison from its mouth and tail",
+        "covered in green, feather-like scales"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Thunder is best. Fire and ice also work. Do not use water, it does nothing. Sleep and paralysis work very well on it.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The table is under that heading.",
+     "drawn_from": [
+      {
+       "page": "Pukei-Pukei",
+       "revision": "828404",
+       "quoted": [
+        "=== Monster Hunter: World !! Element !! Effectiveness || Fire || ★★ || Water || ✖ || Thunder || ★★★ || Ice || ★★ || Dragon || ★",
+        "|| Sleep || ★★★ || Paralysis || ★★★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It spits poison from its mouth and tail, and what it last ate changes the poison. After eating Scatternuts, its poison can stun. Carry Antidotes.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Pukei-Pukei",
+       "revision": "828404",
+       "quoted": [
+        "This poison varies depending on its previous meal.",
+        "if Pukei-Pukei eats a Scatternut then its poison will gain similar stunning abilities"
+       ]
+      },
+      {
+       "page": "MHW: Item List",
+       "revision": "784117",
+       "quoted": [
+        "Antidote 解毒薬"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can wound its head, back and wings, and you can cut off its tail.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Pukei-Pukei",
+       "revision": "828404",
+       "quoted": [
+        "Pukei-Pukei's head, back, and wings can be wounded, and its tail severed."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Looks like: A bit like a chameleon, with eyes like a frog and a pair of wings. The feathers on its head and wings turn red when it is angry.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Pukei-Pukei",
+       "revision": "828404",
+       "quoted": [
+        "slightly resembles a chameleon",
+        "its eyes are similar to frogs",
+        "When enraged, the head and wing feathers of the Pukei-Pukei will turn red."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5315,
+   "name": "Barroth",
+   "kind": "boss",
+   "main_page": "Barroth",
+   "main_revision": "823265",
+   "lines": [
+    {
+     "line": "Summary: Barroth is a Brute Wyvern with a heavy crown on its head that armors itself in mud. In World you find it in the Wildspire Waste.",
+     "world_basis": "The page is about an older monster. Mud armor comes from the World notes, and Wildspire Waste is a World map in its habitat list.",
+     "drawn_from": [
+      {
+       "page": "Barroth",
+       "revision": "823265",
+       "quoted": [
+        "large crown structure atop its skull",
+        "While it uses hardened mud as armor",
+        "Wildspire Waste"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: On muddy parts use water, and do not use fire there. On clean parts use fire, and do not use water. Ice works on it too. Thunder does nothing.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The table is under that heading.",
+     "drawn_from": [
+      {
+       "page": "Barroth",
+       "revision": "823265",
+       "quoted": [
+        "=== Monster Hunter: World !! Element !! Effectiveness || Fire || ★★★(✖) || Water || ✖(★★★) || Thunder || ✖ || Ice || ★★ || Dragon || ★",
+        "() when covered in Mud."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Poison, paralysis and Blast work very well on it.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The table is under that heading.",
+     "drawn_from": [
+      {
+       "page": "Barroth",
+       "revision": "823265",
+       "quoted": [
+        "|| Poison || ★★★ || Sleep || ★★ || Paralysis || ★★★ || Blast || ★★★ || Stun || ★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Wash the mud off with water weapons or your Slinger. Watermoss, a kind of Slinger ammo, breaks mud off. Look for green clumps beside water or acid.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. Watermoss from the Slinger page.",
+     "drawn_from": [
+      {
+       "page": "Barroth",
+       "revision": "823265",
+       "quoted": [
+        "Use water element weapons or your slinger to gradually knock off its mud."
+       ]
+      },
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "Will also break mud off monsters.",
+        "Seen frequently in green clumps near water or acid pools"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It also throws mud off its body as an attack, so be ready to dodge it. Its legs can be wounded.",
+     "world_basis": "From the part of the page headed Monster Hunter: World.",
+     "drawn_from": [
+      {
+       "page": "Barroth",
+       "revision": "823265",
+       "quoted": [
+        "Barroth can also fling it off its body as an attack.",
+        "Barroth's legs can now be wounded."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5316,
+   "name": "Tobi-Kadachi",
+   "kind": "boss",
+   "main_page": "Tobi-Kadachi",
+   "main_revision": "827491",
+   "lines": [
+    {
+     "line": "Summary: Tobi-Kadachi is a Fanged Wyvern of the Ancient Forest that charges its fur with static electricity and can glide long distances.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "This monster flies among the trees of the Ancient Forest.",
+        "it picks up static electricity in its fur",
+        "a membrane between its limbs that allow it to glide for long distances"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Water is best. Fire and ice also work. Never use thunder, it does nothing. Poison works very well.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "|| Fire || ★★ || Water || ★★★ || Thunder || ✖ || Ice || ★★ || Dragon || ★",
+        "|| Poison || ★★★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Brushing against trees and the ground charges it, and the charge makes its attacks stronger. The fur on its back stands up when it is fully charged.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "by brushing against trees and the ground",
+        "uses this static electricity to increase the strength of its attacks",
+        "When the monster is fully charged the fur on its back will stand up."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Thunderproof Mantle cuts its thunder damage and stops Thunderblight.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne. Mantle from the World tools page.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "Thunderblight"
+       ]
+      },
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Reduces thunder damage and nullifies thunderblight and paralysis."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In Master Rank, one left clinging to a wall for a long time overcharges, glows silvery and hits much harder with thunder, though it moves slower. Breaking its tail stops this.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "gains the ability to overcharge themselves if they are allowed to cling on a wall surface",
+        "glow silvery",
+        "considerable reduce in movement speed",
+        "Part-breaking their tail can disable this ability entirely."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Looks like: Grayish blue scales, white fur on its back and a bushy tail covered in spikes.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Tobi-Kadachi",
+       "revision": "827491",
+       "quoted": [
+        "grayish blue scales",
+        "patches of white fur as well as a bushy tail covered in rows of spikes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5317,
+   "name": "Anjanath",
+   "kind": "boss",
+   "main_page": "Anjanath",
+   "main_revision": "813009",
+   "lines": [
+    {
+     "line": "Summary: Anjanath is a large, T. rex-like Brute Wyvern that breathes fire. It lives in the Ancient Forest and Wildspire Waste.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Anjanath",
+       "revision": "813009",
+       "quoted": [
+        "Anjanath resembles a Tyrannosaurus",
+        "breathe fire from its mouth",
+        "Anjanaths can be seen inhabiting the Ancient Forest and Wildspire Waste."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Water is best, then thunder and ice. Do not use fire, it does nothing. Hit the nose and head. Wounding its legs makes them softer.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The hitzone table is headed for World.",
+     "drawn_from": [
+      {
+       "page": "Anjanath",
+       "revision": "813009",
+       "quoted": [
+        "Water (★★★) Thunder (★★) Ice (★★)",
+        "Anjanath Physiology for Monster Hunter: World",
+        "|| Nose || 80 || 75 || 90 || Head || 70 || 70 || 65",
+        "30 (45 when wounded)"
+       ]
+      },
+      {
+       "page": "Anjanath",
+       "revision": "813009",
+       "quoted": [
+        "|| Nose || 0 || 30 || 15 || 20 || 10"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it is angry and breathing fire, puffs of flame near its head hurt you and cause Fireblight. Stay away from the head then, or wear the Fireproof Mantle.",
+     "world_basis": "From the part of the page headed Monster Hunter: World.",
+     "drawn_from": [
+      {
+       "page": "Anjanath",
+       "revision": "922087",
+       "quoted": [
+        "When Anjanath is enraged and starts breathing fire, puffs of flame will periodically damage and inflict Fireblight to anyone close to its head."
+       ]
+      },
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Reduces fire damage, nullifies fireblight"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Once you provoke it, it chases you even into other areas, unless you hide very well.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Anjanath",
+       "revision": "813009",
+       "quoted": [
+        "It will even chase hunters into other areas, following them without a second thought."
+       ]
+      },
+      {
+       "page": "Anjanath",
+       "revision": "922087",
+       "quoted": [
+        "until they become hidden very well"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: You can wound its head and legs, and cut off its tail. Its footprints and mucus help you track it.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Anjanath",
+       "revision": "813009",
+       "quoted": [
+        "Anjanath's head and legs can be wounded. Its tail can also be severed.",
+        "can be tracked by their footprints and mucus trails"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5318,
+   "name": "Odogaron",
+   "kind": "boss",
+   "main_page": "Odogaron",
+   "main_revision": "832119",
+   "lines": [
+    {
+     "line": "Summary: Odogaron is a fast, very aggressive red Fanged Wyvern with a double row of claws. It lives in the Rotten Vale and also hunts up in the Coral Highlands.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Odogaron",
+       "revision": "832119",
+       "quoted": [
+        "capable of moving at fast speeds",
+        "aggressively attacking",
+        "double row of claws",
+        "makes its home in the lower depths of the Rotten Vale",
+        "venture up to the Coral Highlands",
+        "covered in red scales"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Ice is best, then thunder. Dragon does nothing. Paralysis works very well.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Odogaron",
+       "revision": "832119",
+       "quoted": [
+        "|| Fire || ★ || Water || ★ || Thunder || ★★ || Ice || ★★★ || Dragon || ✖",
+        "|| Paralysis || ★★★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Its claws make you bleed. While bleeding, do not run, roll or attack. Walk away and crouch until it stops.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne. Bleeding cure from the status page, which lists MHW.",
+     "drawn_from": [
+      {
+       "page": "Odogaron",
+       "revision": "832119",
+       "quoted": [
+        "Odogaron's double set of claws allow it to leave deep cuts in prey, causing them to bleed to death."
+       ]
+      },
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "Running, rolling, and attacking will all cause the affected Hunter to take damage due to bleeding.",
+        "Crouch down to heal Bleed Status after a while."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it is exhausted it attacks much less, so hit it then. In that state it eats meat you drop. Do not give it plain Raw Meat, which puts it into a special rage. Drugged, Tinged or Poisoned Meat is the better pick.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Odogaron",
+       "revision": "832119",
+       "quoted": [
+        "Odogaron’s exhausted state causes it to only attack once or twice.",
+        "Odogaron will also eat dropped raw meat left by the Hunter when its exhausted, Raw Meat will cause it to transform into its special enraged state.",
+        "Drugged, Tinged and Poisoned Meat is highly recommended"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: If you stagger it, be ready, because it may get straight up and attack. You can break its head and front claws and sever its tail.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Odogaron",
+       "revision": "832119",
+       "quoted": [
+        "Staggering the monster may result in Odogaron getting up immediately and aggressively attacking",
+        "Odogaron's head and front claws can be broken and its tail can wounded and severed."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5319,
+   "name": "Diablos",
+   "kind": "boss",
+   "main_page": "Diablos",
+   "main_revision": "824704",
+   "lines": [
+    {
+     "line": "Summary: Diablos is a horned Flying Wyvern that burrows under the ground. In World you find it in the Wildspire Waste.",
+     "world_basis": "World notes speak of its horn and of it coming up in the Wildspire Waste.",
+     "drawn_from": [
+      {
+       "page": "Diablos",
+       "revision": "824704",
+       "quoted": [
+        "massive, solid bull-like horns",
+        "the ability to burrow into the earth",
+        "it will have a horn broken in the aftermath"
+       ]
+      },
+      {
+       "page": "Diablos",
+       "revision": "923014",
+       "quoted": [
+        "Area 8's sand fissure in the Wildspire Waste require Diablos"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Ice is best. Water and dragon also work. Do not use fire, it does nothing. Paralysis works very well.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The table is under that heading.",
+     "drawn_from": [
+      {
+       "page": "Diablos",
+       "revision": "824704",
+       "quoted": [
+        "=== Monster Hunter: World !! Element !! Effectiveness || Fire || ✖ || Water || ★★ || Thunder || ★ || Ice || ★★★ || Dragon || ★★",
+        "|| Paralysis || ★★★ || Blast || ★★ || Stun || ★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it is underground, fire a Screamer Pod to force it up.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "causing burrowing monsters to resurface in pain and confusion"
+       ]
+      },
+      {
+       "page": "Diablos",
+       "revision": "923014",
+       "quoted": [
+        "when a Screamer Pod is fired or a Noios is hit over the trap, Diablos will emerge"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: In the Wildspire Waste, Area 8 has a sand trap. With Diablos below in Area 13 or 14, fire a Screamer Pod or hit a Noios over the trap. It comes up, and whatever stands on the trap falls in, you too. Only monsters get hurt.",
+     "world_basis": "From the part of the page headed Monster Hunter: World.",
+     "drawn_from": [
+      {
+       "page": "Diablos",
+       "revision": "923014",
+       "quoted": [
+        "Area 8's sand fissure in the Wildspire Waste require Diablos or Black Diablos in Area 13/14 below to work",
+        "any hunters or monsters will be pulled down into the pitfall",
+        "it hurts monsters but not hunters"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Watch the Noios. They can copy the roar of Diablos and call it in when they feel threatened.",
+     "world_basis": "Noios first appeared in World.",
+     "drawn_from": [
+      {
+       "page": "Noios",
+       "revision": "816674",
+       "quoted": [
+        "mimic the roar of Diablos",
+        "call for Diablos when they feel threatened"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5320,
+   "name": "Rathalos",
+   "kind": "boss",
+   "main_page": "Rathalos",
+   "main_revision": "832756",
+   "lines": [
+    {
+     "line": "Summary: Rathalos is a red flying wyvern that breathes fire. In World it is the top monster of the Ancient Forest.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. Its looks and fire are the same in all games.",
+     "drawn_from": [
+      {
+       "page": "Rathalos",
+       "revision": "832756",
+       "quoted": [
+        "Rathalos is the apex monster of the Ancient Forest.",
+        "It is primarily bright red",
+        "deadly flaming projectiles from the mouth"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Dragon is best, then thunder. Do not use fire, it does nothing. Sleep, paralysis and stun work well.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. The table is headed MHW.",
+     "drawn_from": [
+      {
+       "page": "Rathalos",
+       "revision": "832756",
+       "quoted": [
+        "=== MHW Damage Effectiveness !! Element !! Effectiveness || Fire || ✖ || Water || ★ || Thunder || ★★ || Ice || ★ || Dragon || ★★★",
+        "|| Sleep || ★★ || Paralysis || ★★ || Blast || ★ || Stun || ★★"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: When it is flying, shoot a Flash Pod to knock it out of the air.",
+     "world_basis": "The Slinger is a World tool. The page describes only World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Slinger",
+       "revision": "898591",
+       "quoted": [
+        "knocking airborne monsters out of the sky"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: It can poison and stun you. Its talons are poisonous, so carry Antidotes. Watch for its attacks from the sky.",
+     "world_basis": "The status page lists Rathalos for poison and stun in every game.",
+     "drawn_from": [
+      {
+       "page": "Status Effects",
+       "revision": "918469",
+       "quoted": [
+        "Rathalos, Azure Rathalos"
+       ]
+      },
+      {
+       "page": "Rathalos",
+       "revision": "832756",
+       "quoted": [
+        "The talons upon their feet are highly poisonous",
+        "By launching a surprise aerial attack, they can inflict poisonous wounds with their talons"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The Fireproof Mantle cuts its fire damage and stops Fireblight. If it has a turf war with Anjanath, one or both of them take heavy damage.",
+     "world_basis": "From the part of the page headed Monster Hunter: World. Mantle from the World tools page.",
+     "drawn_from": [
+      {
+       "page": "MHW: Specialized Tools",
+       "revision": "842619",
+       "quoted": [
+        "Reduces fire damage, nullifies fireblight"
+       ]
+      },
+      {
+       "page": "Rathalos",
+       "revision": "832756",
+       "quoted": [
+        "It has Turf War's with Anjanath"
+       ]
+      },
+      {
+       "page": "Turf War",
+       "revision": "921405",
+       "quoted": [
+        "either one or both monsters take significant damage"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5321,
+   "name": "Jagras and Girros",
+   "kind": "enemy",
+   "main_page": "Jagras",
+   "main_revision": "825938",
+   "lines": [
+    {
+     "line": "Summary: Jagras and Girros are small pack monsters. Jagras swarm around the Great Jagras in the Ancient Forest. Girros live in the Rotten Vale and paralyze with their fangs.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Jagras",
+       "revision": "825938",
+       "quoted": [
+        "will swarm around their leader the Great Jagras",
+        "Jagras have been seen inhabiting the Ancient Forest"
+       ]
+      },
+      {
+       "page": "Girros",
+       "revision": "806638",
+       "quoted": [
+        "inhabit the poison mist in the Rotten Vale",
+        "Girros have a paralyzing venom in their fangs"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Jagras are weak to fire and thunder. Girros are weak to thunder, and water does nothing to them.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Jagras",
+       "revision": "825938",
+       "quoted": [
+        "Weakest to || Fire Thunder"
+       ]
+      },
+      {
+       "page": "Girros",
+       "revision": "806638",
+       "quoted": [
+        "Girros are vulnerable to the Thunder Element, but take no damage from the Water Element"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Both kinds flee when they see one of their pack die.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Girros",
+       "revision": "806638",
+       "quoted": [
+        "Like Jagras, Girros will flee when one of them dies."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Both gang up on a large monster that is knocked down. Girros often paralyze it that way.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Jagras",
+       "revision": "825938",
+       "quoted": [
+        "if large monsters are knocked down, Jagras packs will attack them"
+       ]
+      },
+      {
+       "page": "Girros",
+       "revision": "806638",
+       "quoted": [
+        "attack any nearby large monster (except the Great Girros) that has fallen over or been immobilized, often paralyzing the victim"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Jagras are drawn to raw meat you drop, and they hide in the trees while a large monster is around.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Jagras",
+       "revision": "825938",
+       "quoted": [
+        "Jagras are attracted to raw meat dropped by the hunter.",
+        "Jagras will hide in the trees if a large monster is in the area."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5322,
+   "name": "Shamos",
+   "kind": "enemy",
+   "main_page": "Shamos",
+   "main_revision": "811423",
+   "lines": [
+    {
+     "line": "Summary: Shamos are small, aggressive hunters of the Coral Highlands that attack in packs. They see well in the dark.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Shamos",
+       "revision": "811423",
+       "quoted": [
+        "Shamos are aggressive hunters that will attack in small packs.",
+        "allow it to see in pure darkness",
+        "Coral Highlands"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Fire and thunder.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Shamos",
+       "revision": "811423",
+       "quoted": [
+        "Weakest to || Fire Thunder"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: Light blinds them easily, and most of the time they back off. Throwing fire their way works too.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Shamos",
+       "revision": "811423",
+       "quoted": [
+        "They are blinded easily and will retreat most of the time when they are exposed to light sources, or if a hunter throws fire in their direction."
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: By day they stay in dark caves and under overhangs, and they come out to hunt at night.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Shamos",
+       "revision": "811423",
+       "quoted": [
+        "inhabiting dark caves and overhangs in the Coral Highlands during the day, only venturing out to hunt at night"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Looks like: A wolf-like body with huge orange eyes, red scales on the face and a small fin on the back.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Shamos",
+       "revision": "811423",
+       "quoted": [
+        "a wolf-like body shape with huge orange eyes",
+        "Its face is covered in red scales",
+        "a small fin on its back"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": 5323,
+   "name": "Gajalaka",
+   "kind": "enemy",
+   "main_page": "Gajalaka",
+   "main_revision": "832069",
+   "lines": [
+    {
+     "line": "Summary: Gajalaka are small masked folk who turn hostile when you come close. They fight both hunters and large monsters.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Gajalaka",
+       "revision": "832069",
+       "quoted": [
+        "They become immediately hostile when approached to close range.",
+        "aggressive towards large monsters and hunters"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Weak points: Thunder.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Gajalaka",
+       "revision": "832069",
+       "quoted": [
+        "Weakest to || Thunder"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: The color trim on a mask tells you what the weapon does. Blue puts you to sleep, yellow paralyzes and purple poisons.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Gajalaka",
+       "revision": "832069",
+       "quoted": [
+        "blue represents sleep, yellow represents paralysis, and purple represents poison"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Tips: A beaten Gajalaka digs away, so there is nothing to carve. It can leave supplies such as Poison, Sleep or Paralysis Knives.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Gajalaka",
+       "revision": "832069",
+       "quoted": [
+        "will bury into the ground and escape",
+        "drop no craftable parts of their own",
+        "Poison Knife",
+        "Sleep Knife",
+        "Paralysis Knife"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "Looks like: Short, human-like figures in big tribal masks that show only their bright yellow eyes.",
+     "world_basis": "Read from the 2020 version of the page. This monster first appeared in World and was then only in World and Iceborne.",
+     "drawn_from": [
+      {
+       "page": "Gajalaka",
+       "revision": "832069",
+       "quoted": [
+        "Gajalaka are short humanoids",
+        "large tribal masks which leave only their bright yellow eyes visible"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

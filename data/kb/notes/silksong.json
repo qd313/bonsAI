@@ -1,0 +1,271 @@
+{
+ "games": [
+  {
+   "game_id": 42,
+   "app_id": "1030300",
+   "igdb_id": null,
+   "canonical_title": "Hollow Knight: Silksong",
+   "edition": null,
+   "platform": "Steam",
+   "genres": [
+    "metroidvania",
+    "action",
+    "platformer"
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "alias": "hollow knight silksong",
+   "game_id": 42
+  },
+  {
+   "alias": "silksong",
+   "game_id": 42
+  }
+ ],
+ "sections": [
+  {
+   "section_id": 4900,
+   "game_id": 42,
+   "section_type": "starting_out",
+   "name": "Starting out in Hollow Knight: Silksong",
+   "card": "Summary: Starting out in Hollow Knight: Silksong, you play Hornet in the kingdom of Pharloom. You begin at the very bottom, in the Moss Grotto, and you fight with her Needle.\nTips: You have 5 masks at first, which are your health, and you can heal with Bind from the start. Each Needle hit on an enemy fills your silk spool, which powers Bind.\nTips: The first boss is Moss Mother, in the Grotto. Above the Grotto is Bone Bottom, a small camp and your first hub, with a gate to the Marrow.\nTips: Sit on benches. You can restore your health, refill your tool and change your equipment there, and a bench is where you come back after you die.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Moss_Grotto",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120721",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4901,
+   "game_id": 42,
+   "section_type": "mechanic",
+   "name": "Healing with Bind (how to heal)",
+   "card": "Summary: Bind is how you heal. It spends 9 strands of silk and gives back 3 masks almost instantly, and you can do it on the ground or in the air.\nTips: The spool glows brightly when you have enough silk to Bind. Fill it by hitting enemies with the Needle.\nTips: Some tools change it. With Multibinder you heal 4 masks instead of 3, but over a longer time. Warding Bell shields you from one hit while you heal.\nTips: Crests change it too. With the Reaper Crest you heal as normal, and for about 10 seconds your hits then knock extra silk out of enemies. With the Beast Crest you go into a short fury and heal by hitting enemies, up to 3 masks.\nTips: Two Crests heal another way. With the Witch Crest, roots come out around you and drain health from enemies. With the Shaman Crest you slam to the ground first, so you cannot Bind in mid air.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Bind",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "119935",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4902,
+   "game_id": 42,
+   "section_type": "mechanic",
+   "name": "Silk and Silk Skills",
+   "card": "Summary: Silk is the thread in the spool under your health. It pays for healing with Bind and for Silk Skills, which are special attacks.\nTips: A Needle hit on an enemy gives 1 strand. Silk Spindles give 3 strands per strike until they run out, and each web on the vines gives 3 too.\nTips: Tap the Silk and tool button to cast your Silk Skill. Each cast costs 4 strands. The skill icon glows white when you have enough. A skill goes in a Crest's Silk Skill slot.\nUses: Silkspear is a forward stab with the needle that hits from a distance and clears silk walls that grow back. Other skills include Thread Storm, Sharpdart, Rune Rage and Cross Stitch, which parries and hits back.\nTips: When you die your spool breaks, and it can then hold only 9 strands.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Silk",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120821",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4903,
+   "game_id": 42,
+   "section_type": "mechanic",
+   "name": "Crests",
+   "card": "Summary: A Crest changes how Hornet attacks and which tools she can equip. There are 7 Crests, and you can change Crests and tools when you sit on a bench.\nTips: You start with the Hunter Crest, which has 1 Silk Skill slot. At the start it has one of each tool color open. Wanderer, from the Chapel of the Wanderer off the Moss Grotto, strikes in quick succession and has 3 yellow, 1 red and 2 blue slots.\nTips: Reaper, from the Chapel of the Reaper, swings slower and heavier, with slightly more reach than Hunter and more knockback. Beast, found at Hunter's March in its own chapel, slashes like claws at short range and has no blue slots.\nTips: Memory Lockets found around Pharloom add slots. Eva, in Weavenest Atla in the Moss Grotto, upgrades your Crests once you have enough unlocked slots.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Crests",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120984",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4904,
+   "game_id": 42,
+   "section_type": "mechanic",
+   "name": "Benches, tool refills and Shell Shards",
+   "card": "Summary: Shell Shards are the material that repairs and crafts your tools. You use them while resting at a bench, which is also your checkpoint.\nTips: Red tools run out of uses. Different tools cost different numbers of Shell Shards to refill.\nTips: Get Shell Shards by defeating enemies, smashing Shell Shard deposits and breaking down Shard Bundles.\nTips: Tool Pouch upgrades give your red tools more uses, and the Crafting Kit raises their damage. To get the Crafting Kit, finish the Crawbug Clearing wish for Creige at the Halfway Home. It asks you to hunt Crawbugs in Greymoor.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Shell_Shards",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "119590",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4905,
+   "game_id": 42,
+   "section_type": "mechanic",
+   "name": "Rosaries (money)",
+   "card": "Summary: Rosaries are the money of Pharloom. You get them from enemies, rosary caches, characters and wish rewards.\nUses: Spend them at vendors. Toll machines also take them to open up certain benches, doors and Bell Beast stations.\nTips: Put Rosaries on a string so you do not lose them when you die. Strung Rosaries cannot be spent until you break the string.\nTips: A vendor or a toll machine will string them for a payment. You can also find strings lying around or earn them from quests.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Rosaries",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120784",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4906,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Cling Grip (wall jump) and Drifter's Cloak (float)",
+   "card": "Summary: Cling Grip is the wall jump, and the Drifter's Cloak lets Hornet float. With Cling Grip she can grab walls and jump off them.\nUses: You get Cling Grip by defeating Sister Splinter in Shellwood. For the Drifter's Cloak, finish the Flexile Spines wish. It asks you to hunt Hokers in Far Fields and hand in 25 Spine Cores.\nTips: While you cling, press dash to climb a short way, and jump if you reach an edge. The Ascendant's Grip tool lets you cling to a wall for as long as you like.\nTips: The Scuttlebrace tool is another way up. Hold down and press dash to scuttle backward, up walls in your way.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Cling_Grip",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120458",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4908,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Needolin",
+   "card": "Summary: The Needolin is the ability that lets Hornet play music, using up silk as she does. Hold its button to play until you let go or run out of silk.\nUses: Play it near a Weavenest Door to get in. Characters nearby start singing and reveal hidden lines. In a fight it calms enemies.\nTips: You can only use it on the ground, and getting attacked stops it. It drains silk while you play, so check you have enough left to heal.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Needolin",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120741",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4909,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Needle upgrades",
+   "card": "Summary: The Needle is Hornet's weapon, and Pinmaster Plinney can upgrade it up to four times so it hits harder.\nUses: Find Plinney in upper Bellhart after you defeat Widow.\nTips: Damage starts at 5 and each upgrade adds 4, up to 21. The first upgrade is free. The later three need Pale Oil, and the last two also cost 450 and then 680.\nTips: Keep hitting enemies with it, since that fills the silk you need to heal and cast skills.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Needle",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120649",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4910,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Red tools: pins, traps and bombs",
+   "card": "Summary: Red tools are items with a limited number of uses, such as throwing pins, traps and bombs. Most are refilled at a bench with Shell Shards.\nUses: Straight Pin throws one pin and Threefold Pin throws three in a spread. Longpin is a heavy throw that arcs downward.\nUses: Sting Shard hangs a trap in mid air, and you can bounce off it with the Needle to reach platforms. Tacks scatter on the ground and can hurt an enemy more than once.\nTips: Pimpillo explodes on impact or when its fuse sets it off. Stand clear, because the blast can hurt you too.\nTips: Tacks are the reward for the Roach Guts wish from Crull and Benjin in Sinner's Road.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Category:Tools",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120661",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4911,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Blue tools: Warding Bell, Fractured Mask and more",
+   "card": "Summary: Blue tools improve things you already do, such as healing with Bind, gaining silk or using red tools.\nUses: Warding Bell blocks one hit while you heal and hurts enemies close by. Fractured Mask saves you once from a deadly hit, then breaks, and resting at a bench repairs it.\nUses: Multibinder heals 4 masks instead of 3. Quick Sling doubles the number of tools you throw. Claw Mirror damages enemies around you when you Bind.\nTips: Druid's Eye gives you silk when you take damage. Get it from the Moss Druid for the Mossberry Brew wish.\nTips: Pollip Pouch adds poison to your equipped tools. To get it, gather Pollip Hearts for Greyroot. They come from the purple flowers in Shellwood.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Category:Tools",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120661",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4912,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Yellow tools: Compass, Magnetite Brooch and more",
+   "card": "Summary: Yellow tools are tools you equip for small bonuses that work on their own.\nUses: Compass shows your spot on the map. Magnetite Brooch pulls rosaries toward you. Shard Pendant makes enemies drop more Shell Shards.\nUses: Weighted Belt reduces how far you are knocked back, both when you strike and when you are hit. Silkspeed Anklets speed up your sprint but slowly use silk.\nTips: Be careful with Barbed Bracelet. It doubles the damage you take, in return for a stronger Needle.\nTips: Scuttlebrace lets you hold down and dash to scuttle backward and up walls in the way.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Category:Tools",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120661",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4913,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "Maps and the mapmaker Shakra",
+   "card": "Summary: Shakra is your source of maps in Pharloom. She provides charts, compasses and other tools.\nTips: Watch for golden rings scattered around. They show that she is near.\nTips: If you cannot find her, go to her camp in Bellhart. Above the bell station and to its right is a platform with a ring. Strike it to call her.\nUses: Equip the Compass, a yellow tool, to see where you are on the map.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Shakra",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120539",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4914,
+   "game_id": 42,
+   "section_type": "item",
+   "name": "More masks and silk (health upgrades)",
+   "card": "Summary: Masks are your health and your spool holds your silk. You start with 5 masks and can get more, and Spool Fragments make the spool longer.\nTips: The Hidden Hunter wish rewards a Mask Shard. In it you hunt down the thief who took a keepsake from Gilly. Look by the Bellshrine that sits between the Deep Docks and the Far Fields. The Deep Docks also hold mask pieces.\nTips: Two Spool Fragments make one Silk Spool, which holds 1 more strand. You can complete 9 Silk Spools, and the Balm for the Wounded wish rewards a fragment.\nUses: Lifeblood masks are extra health that does not last. The Plasmium Phial tool gives one, and up to 3 stack.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Hornet_(Silksong)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120991",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4915,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Moss Mother",
+   "card": "Summary: Moss Mother is the first boss, in the Old Church in the Moss Grotto. She bursts out of a cocoon and then flies around a small arena.\nPhases: Swoop: she dives with her stinger toward you, then slides across about half the floor. Headbutt: she rams the ceiling, and either 3 stalactites or 1 to 2 small spiny moss grubs fall.\nTips: Slash down on her halfway through the swoop. A small puff of dust shows where something will fall, about half a second before it does.\nTips: The falling things do not always drop together, so keep watching. She always tries to drift back to the middle of the room before attacking.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Moss_Mother",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "121063",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4916,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Bell Beast",
+   "card": "Summary: Bell Beast is a boss in the Marrow. She is trapped in silk that only Silkspear can clear, and she attacks once you free her.\nPhases: Charge: she digs without a growl, then rushes you. Launch: she growls, then leaps in an arc to the other side. Throw: she digs quietly in a smaller patch and throws a bell to each side, which bounces once and rolls off.\nPhases: After about 15 hits she screams, and bells also start to drop from the ceiling.\nTips: All her attacks do double damage, falling bells too. Listen for the growl to tell the leap from the charge, and watch for dust that warns of a ceiling bell.\nTips: She always opens with a charge from the right. She goes down after about 30 hits, and one Silkspear counts as 3. Beating her opens travel between bell stations.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Bell_Beast",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120775",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4917,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Lace",
+   "card": "Summary: Lace is a fencer who fights with a pin. You fight her in the Deep Docks, where she lunges, slashes and counters.\nPhases: Lunge: a dash covering about half the platform. Double Cut: two big overhead slashes that carry her forward. Balestra: she leaps, slashes a full circle, then jabs down at an angle and may change aim to follow you.\nPhases: After she staggers she also does Whirlwind. A white circle appears in the air, she slashes 4 times inside it, then slams down.\nTips: Do not hit her while she holds her pin up. She blocks for about half a second, and a hit then makes her answer with a flurry that can cost 2 masks.\nTips: Stay out of the white circle. The small flourish at the end of an attack can also hurt you, and it knocks away thrown tools.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Lace",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120910",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4918,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Fourth Chorus",
+   "card": "Summary: Fourth Chorus is a metal machine boss in the Deep Docks, fought over lava. It appears after you finish the Flexile Spines wish and get the Drifter's Cloak.\nWeak points: Only hits on its head hurt it.\nPhases: It slams a top hand down, which removes that bit of platform for a while, or swipes a lower hand across the screen. After a stagger, lava balls also rain from the ceiling. After 3 staggers, updrafts appear on both sides of a smaller platform.\nTips: Falling in the lava costs 2 masks and a lava ball costs 1.\nTips: In the last stage you can ride an updraft up and hit the magma blocks in the ceiling, one on each side. A boulder then falls and crushes its head. You can also just keep hitting the head.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Fourth_Chorus",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "119940",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4919,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Moorwing",
+   "card": "Summary: Moorwing is a flying boss in Greymoor, to the left of the Bellway station.\nPhases: Phase 1: a side dive, many quick downward slashes and a bone saw thrown along the ground. Phase 2: it can also throw two saws along the ground at once, or two in a circle downward that make you jump twice.\nTips: Do not be under it when it falls, or you lose 2 masks. Its attacks start out a bit sideways, so dash out of the way. In phase 1 you can stay under it and strike up. You can also pogo on top of it.\nTips: With the Drifter's Cloak, float over the saws instead of jumping. Staying below it while it throws the circular saws means you only jump once.\nTips: Heal during the multi-slash or right after you dodge the dive. Keep it mid-arena, since objects get in your way too far right. You can ask Zaza and its rider to help you fight it.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Moorwing",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120475",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4920,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Sister Splinter",
+   "card": "Summary: Sister Splinter is a boss in Shellwood. Beating her gives you Cling Grip, the wall jump.\nPhases: Phase 1: claw slams on the ground, and sharp vines that shrink your space. Phase 2: she also summons Splinterbarks. Phase 3: vine bars split the arena into tiny parts.\nTips: Three normal hits or one Silkspear break a vine. Break the vine bars fast. You can stop her for a moment by knocking her off the ceiling, but do not stand under her, or you lose 2 masks.\nTips: Slash upward and keep the Splinterbarks above you. Her attacks can destroy her own Splinterbarks and vines, so lure her into doing it. Dust at the top shows where bars will come.\nTips: You can get a few hits in before the fight starts by jumping up and striking her.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Sister_Splinter",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120797",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4921,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Widow",
+   "card": "Summary: Widow is a boss in Bellhart who attacks with bells and slashes.\nPhases: Phase 1: she fires bells straight or at an angle, slashes diagonally down from the air and then at you, and runs along the floor before calling bells up from the ground.\nPhases: Phase 2: she comes back faster. Her slashes start on the floor.\nTips: Her air slash and the bells from the ground cost 2 masks each. When she scuttles in the air a slash is coming, so climb a wall or pogo on her as she lands.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Widow",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120798",
+   "crawled_at": "2026-12-31"
+  },
+  {
+   "section_id": 4922,
+   "game_id": 42,
+   "section_type": "boss",
+   "name": "Last Judge",
+   "card": "Summary: Last Judge is a boss in the Blasted Steps who fights with a bell swung like a flail. You reach it after you find and activate all five grand bells of Pharloom.\nPhases: Phase 1: spins the bell around, throws it forward and reels it back, jumps over you, or slams it down on you.\nPhases: Phase 2 sets the bell on fire: rings of sparks ignite, the thrown bell explodes, slams set the whole floor alight and a dash leaves pillars of fire.\nPhases: Phase 3 is the same but much faster. It opens with a spin of about 8 seconds that ends with the Judge stumbling to its knees.\nTips: Be off the floor when a flaming slam lands. Do not relax when its health runs out. Smoke and a huge cloud of sparks follow and explode about 10 times, and dying there means fighting it again.",
+   "source_url": "https://hollowknight.fandom.com/wiki/Last_Judge",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "120603",
+   "crawled_at": "2026-12-31"
+  }
+ ]
+}

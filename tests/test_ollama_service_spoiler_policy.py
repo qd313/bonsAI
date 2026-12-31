@@ -169,7 +169,7 @@ class OllamaServiceSpoilerPolicyTests(OllamaServiceHelpers, unittest.TestCase):
             False,
             asked_entity="",
             kb_entity_match=False,
-            app_id="413150",
+            app_id="105600",
         )
         self.assertIn("late-game boss names", block)
 
@@ -222,7 +222,7 @@ class OllamaServiceSpoilerPolicyTests(OllamaServiceHelpers, unittest.TestCase):
             False,
             asked_entity="",
             kb_entity_match=False,
-            app_id="413150",
+            app_id="105600",
         )
         self.assertNotIn("LOW-SPOILER-RISK CONTEXT", block)
         self.assertNotIn("NAMED-ENTITY CONSENT", block)

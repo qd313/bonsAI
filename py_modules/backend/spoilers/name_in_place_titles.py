@@ -63,6 +63,26 @@ _GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
     "beady long legs, man-at-legs and raging long legs": (("Raging Long Legs",), ("Beady Long Legs",), ("Man-at-Legs", "Man at Legs")),
     "bowser: the three fights": (("Bowser",),),
     "game guy and the game guy space": (("Game Guy",),),
+    # The ten games of 2026-12-31.
+    "margit, the fell omen": (("Margit",),),
+    "rennala, queen of the full moon": (("Rennala",),),
+    "divine beast dancing lion (shadow of the erdtree)": (("Divine Beast Dancing Lion", "Dancing Lion"),),
+    "ceremonial beast (act 1 boss)": (("Ceremonial Beast",),),
+    "the kin (act 1 boss)": (("The Kin",),),
+    "vantom (act 1 boss)": (("Vantom",),),
+    "waterfall giant (act 1 boss)": (("Waterfall Giant",),),
+    "soul fysh (act 1 boss)": (("Soul Fysh",),),
+    "lagavulin matriarch (act 1 boss)": (("Lagavulin Matriarch", "Lagavulin"),),
+    "bygone effigy and byrdonis (overgrowth elites)": (("Bygone Effigy",), ("Byrdonis",)),
+    "phrog parasite (act 1 elite)": (("Phrog Parasite",),),
+    "skulking colony (act 1 elite)": (("Skulking Colony",),),
+    "phantasmal gardener (act 1 elite)": (("Phantasmal Gardener",),),
+    "terror eel (act 1 elite)": (("Terror Eel",),),
+    "royal griffin (white orchard)": (("Royal Griffin",),),
+    "noonwraith (devil by the well)": (("Noonwraith",),),
+    "leshen (forest monster)": (("Leshen",),),
+    "fiend (third eye monster)": (("Fiend",),),
+    "nesufritto and hag": (("Nesufritto",), ("Hag",)),
 }
 
 

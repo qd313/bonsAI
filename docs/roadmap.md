@@ -327,6 +327,9 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   A list of phrases catches about half. Asking the AI first missed twice on 26 December (39 of 50, bar 40). Asked whether to take it anyway. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★ `[reply]` **A cover on a bullet ends at a mark four spaces in, on answers with no protected name** — **OPEN, found 2026-12-26 (plan 118).**
   The screen reads it as the end; names are covered. Found building the cover marks.
+- ★★ `[reply]` **Beside a boss you typed earlier, a few hints about a hidden boss can show, and a short name does not count** — **OPEN, found 2026-12-31 (plan 118 package 86).**
+  "Margit is weak. Morgott is his true name." is not caught, as no word points back to him. Nor is the next paragraph.
+  "radahn" typed does not count for "Starscourge Radahn", also in the question being asked (older than this). How far a mere mention counts is asked on board 26, tab 10.
 - ★★ `[reply]` **A cover the AI wrote itself can open and tell an ending, when it names the boss you asked about** — **OPEN, found 2026-12-31 (plan 118), by reading. Also in 0.7.1.**
   Made-up example: "How do I beat Wheatley?" and a cover telling how he ends. Only the name is looked at (`unwrapAskedEntitySpoilerFences.ts`).
   A name marked in the notes keeps it shut. The ending check caught none of the 5 made-up sentences tried, and 2 of them tell an ending. Not seen in a real answer yet.
@@ -677,6 +680,9 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   **Still owed (own screen):** Tiny with the AI on the Deck and most of the Large walk. Row **P111-MR-MODELS-IN-VIEW-01** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-3.md#one-model-row-on-the-decks-own-screen)
 - ★★ `[chips]` **While a game runs, suggested questions name late bosses and areas** — **VERIFY, fixed 2026-12-23 (plan 114).**
   Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md); the on-screen look closes after a library is published. [Long notes](roadmap-details-3.md#suggested-questions-name-late-bosses)
+- ★★ `[reply]` **A boss you typed earlier in the chat stays readable** — **VERIFY, built 2026-12-31 (plan 118 package 86).**
+  After "how do i beat the soul master", the answer to "and in the second phase?" no longer hides his name. Same game only, and only words you typed.
+  A boss you never typed stays hidden. **Still owed:** rows starting **T9-TYPED** in [testing-plan-118.md](testing-plan-118.md), none run.
 - ★★ `[reply]` **Hidden words could still be read in a few more shapes** — **VERIFY, fixed 2026-12-26; found by the builders (plan 118).**
   T2-THINK and T2-ENDING passed (`workshop:test-evidence/plan118-T2-THINK.json`, `workshop:test-evidence/plan118-T2-ENDING.json`). **Still owed:** **T2-NO-NOTES**. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **VERIFY, fixed 2026-12-27 (`8a06917a2`, `9ccd56db1`, `38e5833ca`, `8b6e906cb`).**

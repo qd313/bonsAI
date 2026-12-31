@@ -408,3 +408,16 @@ The wish used below: "i'm on the tv from the couch and can't read a thing, blow 
 | T9-RESTART | After "Leave it", reload the plugin with no game running: the card does not come back and nothing is sent. | NOT RUN |
 | T9-GAME | With Hollow Knight running, the wish gets the card, then "how do i beat the false knight" gets a normal answer with its notes. Note both times. | NOT RUN |
 | T9-LOST | T9-OFFER, T9-CHANGE and T9-LEAVE with the panel's focus lost: the same. | NOT RUN |
+
+### D, a boss typed earlier in the same chat stays open
+
+A new chat for each row, covers on, notes on. T9-TYPED to T9-TYPED-LIST are read on every frame, with the stand-in writing slowly for those, and the real small AI for the rest. A hidden word readable for a tenth of a second is a miss.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T9-TYPED | Hollow Knight running, once in Quick and once in Strategy: "how do i beat the soul master", "and in the second phase?", "why do i keep losing there?". His name can be read in all three with no cover on his sentences. Each sentence comes when it is finished, the answer does not stand still for long, and another boss's name stays covered. | NOT RUN |
+| T9-TYPED-NOT | "how do i beat the boss that teleports in the soul sanctum", then "and in the second phase?": his name is covered in the second answer. | NOT RUN |
+| T9-TYPED-BESIDE | Stand-in. After "how do i beat broken vessel" and "and in the second phase?", the sentence "Broken Vessel jumps more often." can be read. "Radiance" is on no frame, also not in the thinking, Copy, or the chat opened again. | NOT RUN |
+| T9-TYPED-BOX | Stand-in. After "where do i find the broken vessel", then "who moves him?", a cover the AI wrote about him stays shut. | NOT RUN |
+| T9-TYPED-LIST | "hollow knight tips please", then "which bosses are there?": "The Hollow Knight" as a boss stays covered, the first bosses can be read. | NOT RUN |
+| T9-TYPED-OTHER | "how do i beat the soul master" with Hollow Knight running, close it, start Hades, "what now in this part?" with a stand-in reply "Soul Master waits.": "Soul Master" stays covered. | NOT RUN |

@@ -519,6 +519,13 @@ class WhileItLooks(_Base):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
         self.ai.look_hangs = True
+        self.addAsyncCleanup(self.over)
+
+    async def over(self) -> None:
+        """The question's run writes its end into the chat: the folder may go only after that."""
+        settings_wish_look.stop_settings_wish()
+        if self.plugin._background_task is not None:
+            await asyncio.wait([self.plugin._background_task], timeout=5)
 
     async def looking(self, chat: str) -> None:
         await self.press(chat)

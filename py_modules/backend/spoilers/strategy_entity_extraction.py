@@ -374,6 +374,14 @@ _BEHIND_A_NAME = rf"(?:[\s,]+(?:please|pls|plz|boss\s+fight|boss|fight|{_PHASE}|
 _THE_NAME = "bonsainamehere"
 
 
+# A question with a fight word in it that asks for no way to win: "should i kill him", "why does arthur fight him".
+_ASKS_SOMETHING_ELSE_RE = re.compile(
+    r"^\W*(?:(?:so|and|but|ok|wait)\W+)?(?:should|shall|must|why|who|where|when|did|was|were|do i (?:have|need) to|"
+    r"what (?:happens|happened|if)|is it (?:ok|okay|worth|bad|better))\b",
+    re.IGNORECASE,
+)
+
+
 def _fight_phrases(question: str, alone: bool) -> list[str]:
     """What the question asks how to fight, or wants tips on: the words behind each fight word up to the end of
     their clause, and the name in front of "boss fight", "tips" and the like. ``alone``: the whole rest of the
@@ -405,5 +413,7 @@ def asks_how_to_fight(question: str, name: str, *, alone: bool = False, longer: 
         question = re.sub(
             rf"(?<![A-Za-z0-9]){re.escape(other)}(?=s?(?![A-Za-z0-9]))", becomes, question, flags=re.IGNORECASE
         )
+    sentences = re.split(r"(?<=[?!\n])|(?<=\.)(?=\s)", question)
+    question = "".join(one for one in sentences if not _ASKS_SOMETHING_ELSE_RE.match(one))
     wanted = _BEFORE_A_NAME + _THE_NAME + "s?" + _BEHIND_A_NAME if alone else _THE_NAME
     return any(re.search(wanted, phrase, flags=re.IGNORECASE) for phrase in _fight_phrases(question, alone))

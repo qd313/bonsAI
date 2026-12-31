@@ -504,6 +504,22 @@ class TheFightQuestion(unittest.TestCase):
                 self.assertFalse(asks_how_to_fight(question, name, alone=True))
         self.assertFalse(asks_how_to_fight("how do i beat phantom ganon", "Ganon", longer=("Phantom Ganon",)))
 
+    def test_a_fight_word_in_another_kind_of_question_asks_for_no_way_to_win(self) -> None:
+        for question, name in (
+            ("should i kill shaun", "Shaun"), ("so what happens if i kill the emperor?", "The Emperor"),
+            ("why does arthur fight dutch", "Dutch"), ("where do i farm runes to beat margit", "Margit"),
+            ("should i kill minthara or save her", "Minthara"),
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(asks_how_to_fight(question, name))
+                self.assertFalse(asks_how_to_fight(question, name, alone=True))
+        for question, name in (
+            ("why is he so fast? how do i beat margit", "Margit"), ("what is the best way to beat margit", "Margit"),
+            ("how do i kill Mr. House", "Mr. House"), ("i am stuck. tips for margit please", "Margit"),
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(asks_how_to_fight(question, name))
+
 
 class AButtonsWordsWithMoreAdded(Shut):
     async def test_type_no_name(self) -> None:

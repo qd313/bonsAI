@@ -327,6 +327,9 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   A list of phrases catches about half. Asking the AI first missed twice on 26 December (39 of 50, bar 40). Asked whether to take it anyway. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★ `[reply]` **A cover on a bullet ends at a mark four spaces in, on answers with no protected name** — **OPEN, found 2026-12-26 (plan 118).**
   The screen reads it as the end; names are covered. Found building the cover marks.
+- ★★ `[reply]` **A cover the AI wrote itself can open and tell an ending, when it names the boss you asked about** — **OPEN, found 2026-12-31 (plan 118), by reading. Also in 0.7.1.**
+  Made-up example: "How do I beat Wheatley?" and a cover telling how he ends. Only the name is looked at (`unwrapAskedEntitySpoilerFences.ts`).
+  A name marked in the notes keeps it shut. The ending check missed such words in 0 of 5 sentences tried. Not seen in a real answer yet.
 - ★★ `[reply]` **A name written with dots, such as "T.T.", is covered alone and the rest of its sentence shows** — **OPEN, found 2026-12-27 (plan 118).**
   The sentence is cut after the last dot (tried on this PC).
 - ★★ `[ask]` **A follow-up asked with no game running can be answered as about no game** — **OPEN, found 2026-12-27 (plan 118).**
@@ -747,6 +750,9 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★★★ `[reply]` **Asked "Which bosses are there?", the answer names them** — **VERIFY, built 2026-12-28 (`ed4b47066`, `7a1fb0cf0`, `0cbbc2e50`), your yes.**
   The last or secret boss stays hidden. **T8-LIST-NOT** passed (`workshop:test-evidence/plan118-T8-LIST-NOT.json`).
   **Still owed:** **T8-LIST-Q**, unclear as the small AI wrote no list (`workshop:test-evidence/plan118-T8-LIST-Q.json`). A few made-up story lines in a list still open.
+- ★★★★ `[ask]` **A wish about a setting gets the offer in the place of an answer** — **VERIFY, built 2026-12-31 (plan 118 package 85, board 29 way A).**
+  "Change Text size to Large?" with "Change it", "Leave it" and "Ask the AI instead", and no answer is written. English only.
+  It replaces the offer under an answer. **Still owed:** every **T9-** row in [testing-plan-118.md](testing-plan-118.md), none run.
 - ★★★★ `[ask]` `[ollama]` **Auto mode: bonsAI picks the mode and the model for you** — **VERIFY, version one built 2026-12-11 (plan 110b); the small-model half was dropped 2026-12-10 ([D147](audit/maintainer-decisions-locked.md), section 2b).**
   **Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line). [Long notes](roadmap-details.md#auto-mode)
 - ★★★★ `[tabs]` **Fewer tabs and plainer names** — **VERIFY, built 2026-12-24 (plan 117).**

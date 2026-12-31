@@ -87,6 +87,9 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 **2026-11-16: Deck blocks D0a to D2c of plan 104 have run.** A row no block reached stays owed, named in its entry. The rest of this paragraph (what did not run, and the one unclear sighting) is [here](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02); the earlier full text is in [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16).
 
+- ★★★ `[KB]` **Ten new games have notes (Elden Ring, The Witcher 3, Stardew Valley, GTA 6 and six more)** — **VERIFY, built 2026-12-31 (plan 120, `ed09971b9`), your yes for the next version. Not yet published.**
+  245 notes. The source now holds 48 games and 1,177 notes. **Still owed:** the Deck check and your read of the notes, neither done.
+  Publish the library only after a plugin version that holds `ed09971b9` is public ([why](knowledge-base.md#building-checking-and-publishing)).
 - ★ `[KB]` **The AI flips what two Deep Rock notes say (the Dreadnought Twins, the Witch)** — **VERIFY, fixed 2026-12-25 in the new notes library (`57068a9bf`); not yet published.**
   Six notes now word a warning as a warning (PC: none of 24 Quick answers turned round). Check on the Deck with the new library, before it is published with 0.7.0.
 - ★ `[KB]` **A game whose name carries file tags, such as "(USA)", gets no notes** — **VERIFY, fixed 2026-12-23 (plan 114, `3a2f33bcb`, `296be7344`, `f8dee7102`, `b3c89eb0b`, `5bb32c93e`); was found 2026-12-23 (plan 114, lane YS2).**

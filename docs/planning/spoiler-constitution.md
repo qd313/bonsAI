@@ -89,6 +89,13 @@ game is an open call (plan 78, questions).
 2. Else `low_narrative` **by AppID** → all fences.
 3. Else named entity in question → fences mentioning that entity only.
 
+**A boss typed earlier in the same chat (2026-12-31, plan 118 package 86).** His name, typed by the player in an
+earlier question about the same game, stays in the open in later answers. A button's words are not typing, and a
+game's own title is never a boss. A sentence that also names a boss never typed stays covered. A cover the AI
+wrote itself opens for him only after a question about how to beat him. A last or secret boss without a note
+counts only after such a question. While an answer is written, a sentence with him shows once it is finished.
+Code: `named_earlier.py`.
+
 Shipped 2026-08-15: a fence the turn already qualifies to open now streams as plain text from its
 first word, instead of showing a "Spoiler hidden until complete…" chip while it arrives. The
 mid-stream check reuses the same three rules above, so both gaps below apply while an answer is
